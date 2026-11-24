@@ -34,6 +34,17 @@
      2) En un paso concreto con "info", p. ej.  { cmd:"ls -l", out:"...", info:"Lista en formato largo." }
         (tiene prioridad sobre el diccionario). Si un comando no tiene descripción, no sale globo.
 
+   
+-PANEL (botón dentro de la explicación): en cualquier diapositiva puedes añadir el campo "mini".
+   Sale un botón al final de la explicación que abre un panel pequeño con un comando simulado a un lado
+   y su explicación al otro. Usa el mismo patrón que una diapositiva (el motor está en mini-panel.js):
+     mini:{ boton:"Probar con -b",           ← texto del botón (opcional)
+            titulo:"whereis -b",             ← título de la ventana (opcional)
+            cmd:"whereis -b whoami", out:'whoami: /usr/bin/whoami',   ← o pasos:[...] o cast:"cast/x.cast"
+            exp:'<h3>Solo el ejecutable</h3><p>Explicación junto al comando.</p>' }
+   Para varios botones en la misma diapositiva, mini puede ser una lista: mini:[ {...}, {...} ].
+   Sin "exp" el panel muestra solo la terminal. Los globos (info / FUNCION_COMANDOS) también funcionan dentro.
+
    Plantilla para copiar y pegar un comando nuevo:
 
    { nombre:"mkdir", resumen:"Crear carpetas", diapositivas:[
@@ -101,7 +112,11 @@ const GRUPOS = [
 	{ nombre:"whereis", resumen:"Ruta de un comando", diapositivas:[
       { cmd:"whereis whoami",
         out:'whoami: /usr/bin/whoami /usr/share/man/man1/whoami.1.gz',
-        exp:'Podremos ver la ruta donde se aloja un comando.' }
+        exp:'Podremos ver la ruta donde se aloja un comando.',
+        // Ejemplo de mini-panel: botón al final de la explicación que abre un comando simulado con su propia explicación
+        mini:{ boton:"Probar con -b", titulo:"whereis -b",
+               cmd:"whereis -b whoami", out:'whoami: /usr/bin/whoami',
+               exp:'<h3>Solo el ejecutable</h3><p>Con <code>-b</code> (de <em>binary</em>) <code>whereis</code> enseña solo la ruta del ejecutable, sin la página del manual.</p>' } }
     ]}
   ]},
 
@@ -412,7 +427,8 @@ const GRUPOS = [
         ],
         exp:'<h3>Ejemplo 2 con wc</h3><p>Es practicamente lo mismo que el primer ejemplo solo que hemos especificado que el canal de entrada es el fichero <code>resultado.txt</code>.</p>' }
     ]}
-]},
+
+  ]},
     
   { titulo:"Expresiones Regulares y complejas", tema:"Tema 2", comandos:[
     { nombre:"Clases", resumen:"Uso de clases", diapositivas:[
@@ -423,6 +439,58 @@ const GRUPOS = [
       { cast:"cast/expresiones_regulares/clases_digit.cast",
         exp:'<h3>Tipos de clases | digit</h3><p>La clase <code>[[:digit:]]</code> lo ponemos para especificar un dígito.</p>' }  
     ]}
-    
+  
+  ]},
+
+  { titulo:"Varios Comandos 2", tema:"Tema 2", comandos:[
+    { nombre:"apt", resumen:"Paquetes", diapositivas:[
+      { cast:"cast/tema2/aptinstall.cast",
+        exp:'<h3>apt</h3><p>El comando <code>apt</code> nos permite instalar o localizar paquetes dentro de las posibilidades de nuestro sistema.</p>' },
+      { cast:"cast/tema2/aptsearch.cast",
+        exp:'<h3>apt | search</h3><p>El parametro <code>search</code> nos permite buscar un paquete dentro de los repositorios a los que puede acceder nuestro sistema.</p>' },
+      { cast:"cast/tema2/aptpolicy.cast",
+        exp:'<h3>apt | policy</h3><p>El parametro <code>policy</code> lo usaremos cuando queramos comprobar si un paquete lo tenemos instalado en nuestro sistema.</p>' },
+      { cast:"cast/tema2/aptlist.cast",
+        exp:'<h3>apt | list</h3><p>El parametro <code>list</code> sirve para listar los paquetes relacionado con otros paquetes.</p>' },
+      { cast:"cast/tema2/aptupdate.cast",
+        exp:'<h3>apt | update</h3><p>El parametro <code>update</code> nos sirve para actualizar los enlaces de los repositorios a los que descargara nuestro gestor de paquetes.</p>',
+        mini:{ boton:"¿Como actualizo todo definitivamente?", titulo:"apt upgrade",
+               cast:'cast/tema2/aptupgrade.cast',
+               exp:'<h3>Actualizar todo</h3><p>Con <code>upgrade</code> actualizamos todo de verdad gracias a hacer anteriormente un <code>update</code>.</p>' } },        
+      { cast:"cast/tema2/aptpurge.cast",
+        exp:'<h3>apt | purge</h3><p>El parametro <code>purge</code> se usa para eliminar paquetes, al igual que podemos usar tambien de la misma forma el <code>remove</code>.</p>' }
+    ]},
+    { nombre:"ssh", resumen:"SSH", diapositivas:[
+      { cast:"cast/tema2/ssh/sshnormal.cast",
+        exp:'<h3>Conexion SSH</h3><p>El comando <code>ssh</code> nos permite conectarnos a traves del protocolo SSH a un equipo de una red diferente o de la misma red.</p>' },
+      { cast:"cast/tema2/ssh/sshkey.cast",
+        exp:'<h3>SSH pero con clave</h3><p>Podemos copiar nuestra clave pública a una máquina que queramos, mediante este comando.</p><p>Con el parametro <code>-i</code> en el comando <code>ssh</code> nos permitira usar una clave publica o privada para conectarnos sin necesidad de contraseña a un equipo.</p>',
+        mini:{ boton:"¿Como creo una clave?", titulo:"Crear una clave SSH",
+               cast:'cast/tema2/ssh/sshkeygen.cast',
+               exp:'<h3>Solo el ejecutable</h3><p>Con <code>-b</code> (de <em>binary</em>) <code>whereis</code> enseña solo la ruta del ejecutable, sin la página del manual.</p>' } },
+      { cast:"cast/tema2/ssh/sshcomando.cast",
+        exp:'<h3>Ejecutar un comando por SSH</h3><p>Podremos ejecutar un comando si usamos comillas despues de la dirección IP.</p>' },
+      { cast:"cast/tema2/ssh/sshcomando2.cast",
+        exp:'<h3>Sin pseudo-terminal</h3><p>Podemos usar un comando sin pseudo-terminal con el parametro <code>-t<code>.</p>' },
+    ]},
+    { nombre:"sed", resumen:"Editor de texto", diapositivas:[
+      { cast:"cast/tema2/sed/sed1.cast",
+        exp:'<h3>Editor de texto SED</h3><p>El comando <code>sed</code> es un editor de texto no interactivo que procesa datos línea por línea desde un archivo o la entrada estándar.</p><p>Normalmente se suele emplear con expresiones regulares.</p>' },
+      { cast:"cast/tema2/sed/sed2.cast",
+        exp:'<h3>Borrando líneas</h3><p>Podemos borrar líneas de un fichero con el parametro <code>d</code> dentro de la expresión regular que vayamos a poner.</p><p>Si ponemos un digito antes del parametro podremos eliminar una línea que queramos (o las que queramos)...</p>',
+        mini:{ boton:"Formas de borrar líneas", titulo:"Formas de eliminación",
+               cast:'cast/tema2/sed/lineas/sedlin1.cast',
+               exp:'<h3>Expresiones regulares</h3><p>Con expresiones regulares podremos eliminar líneas de diferentes tipos, como las que se muestran en pantalla.</p>' } },
+      { cast:"cast/tema2/sed/sed3.cast",
+        exp:'<h3>Imprimir resultado del SED</h3><p>Podemos imprimir en pantalla el resultado de un comando <code>sed</code> con el mini parametro de <code>p</code>.</p>',
+        mini:{ boton:"Formas de imprimir líneas", titulo:"Formas de imprimir",
+               cast:'cast/tema2/sed/lineas/sedlin2.cast',
+               exp:'<h3>Expresiones regulares</h3><p>Con expresiones regulares podremos imprimir líneas tambien.</p>' } },
+      { cast:"cast/tema2/sed/sed4.cast",
+        exp:'<h3>Sustituir líneas</h3><p>Podemos sustituir cualquier parte de un documento con <code>s</code> y tambien líneas enteras.</p><p>Se tiene que seguir una sintaxis especifica en donde primero va la parte antigua, y despues la parte nueva a reemplazar.</p>',
+        mini:{ boton:"Más formas de sustitución", titulo:"Formas de sustituir",
+               cast:'cast/tema2/sed/lineas/sedlin3.cast',
+               exp:'<h3>Expresiones regulares</h3><p>Con expresiones regulares podremos sustituir líneas tambien.</p>' } },
+    ]}
   ]}
 ];
