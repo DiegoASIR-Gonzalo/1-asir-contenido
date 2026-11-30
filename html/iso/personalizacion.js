@@ -12,7 +12,8 @@
    como valores por defecto; si no existen, se toma "" (degradado, sin animación).
 
    Expone window.Personalizacion. Al cambiar la velocidad o restablecer, lanza el
-   evento "personalizacion:cambio" sobre document por si la página necesita reaccionar.
+   evento "personalizacion:cambio" sobre document por si la página necesita reaccionar; al restablecer lanza además
+   "personalizacion:restablecer" (linux-terminal.html lo usa para devolver el orden del panel lateral al original).
    ===================================================================== */
 (function(){
 const $ = id => document.getElementById(id);
@@ -107,7 +108,7 @@ $('vel').onchange = () => { guardar(); document.dispatchEvent(new Event('persona
 $('restablecer').onclick = () => {
   if (!confirm('¿Restablecer los colores, la velocidad, el fondo de pantalla y la animación?')) return;
   ajustes.colores = {...TEMAS.Ubuntu}; ajustes.vel = VEL_DEFECTO; ajustes.fondo = ''; ajustes.animado = '';
-  aplicar(); guardar(); document.dispatchEvent(new Event('personalizacion:cambio')); avisar('Ajustes restablecidos');
+  aplicar(); guardar(); document.dispatchEvent(new Event('personalizacion:cambio')); document.dispatchEvent(new Event('personalizacion:restablecer')); avisar('Ajustes restablecidos');
 };
 
 // Abrir y cerrar el panel (botón, clic fuera o Escape)

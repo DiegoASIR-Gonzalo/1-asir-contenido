@@ -96,6 +96,20 @@
   .lat-tema:hover{background:rgba(255,255,255,.14);color:#fff}
   .lat-tema.activo{background:var(--acento);border-color:var(--acento);color:#fff}
   @media (prefers-reduced-motion:reduce){.lat-tema{transition:none}}
+  /* Pestañas de temas arriba: barra de herramientas con el icono sobre la etiqueta; la activa se ve "hundida".
+     Son los mismos botones .lat-tema que en el panel lateral (allí se ven como píldoras y sin icono). */
+  .lat-tema svg{display:none}
+  .pestanas{padding:0 12px;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);
+    background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.02))}
+  .pestanas[hidden]{display:none}
+  .pestanas .lat-temas{flex-wrap:nowrap;gap:0;margin-top:0;overflow-x:auto}
+  .pestanas .lat-tema{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;min-width:88px;padding:8px 16px 7px;
+    border:0;border-left:1px solid transparent;border-right:1px solid transparent;border-radius:0;background:none;color:#c0bfbc;white-space:nowrap}
+  .pestanas .lat-tema[hidden]{display:none}
+  .pestanas .lat-tema svg{display:block}
+  .pestanas .lat-tema:hover{background:rgba(255,255,255,.07);color:#fff}
+  .pestanas .lat-tema.activo{color:#fff;background:linear-gradient(rgba(0,0,0,.28),rgba(255,255,255,.05));
+    border-left-color:rgba(255,255,255,.16);border-right-color:rgba(255,255,255,.16);box-shadow:inset 0 2px 5px rgba(0,0,0,.35)}
 
   /* Zona principal: terminal + explicación */
   .principal{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--papel)}
@@ -386,6 +400,66 @@
   .atj-nota code{font:12px "Ubuntu Mono","DejaVu Sans Mono",monospace;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px}
   .atj-prueba{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#26a269;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
   @media (prefers-reduced-motion:reduce){.atj-ventana{transition:none}}
+
+  /* ===== Organización de los apartados (Otras Cosas › Configuración) =====
+     "barra"   = Actividades, Aventura, Duelo… en la barra superior (como siempre)
+     "lateral" = dock a la izquierda con un icono por apartado, como en Ubuntu.
+     El script mueve los mismos botones de un sitio a otro: no se duplican ni pierden sus eventos. */
+  :root{--dock-w:72px}
+  @media (max-width:720px){:root{--dock-w:56px}}
+  .dock{position:fixed;left:0;top:30px;bottom:0;z-index:16;width:var(--dock-w);display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0;
+    background:rgba(26,26,26,.94);border-right:1px solid rgba(255,255,255,.08)}
+  .dock[hidden]{display:none}
+  /* !important: Aventura y Duelo ponen estilos propios a sus botones por #id (más fuertes que una clase); en el dock mandan estas reglas */
+  .dock .barra-btn{position:relative!important;display:grid!important;place-items:center!important;flex:none!important;box-sizing:border-box!important;
+    width:calc(var(--dock-w) - 24px)!important;height:calc(var(--dock-w) - 24px)!important;min-width:0!important;min-height:0!important;max-width:none!important;
+    margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;box-shadow:none!important;transform:none!important;animation:none!important;
+    background:none!important;color:#fff!important;font-size:0!important;line-height:1!important;text-indent:0!important;overflow:visible!important}
+  .dock .barra-btn:hover,.dock .barra-btn[aria-expanded="true"]{background:rgba(255,255,255,.16)!important}
+  .dock .barra-btn > :not(.dock-ico){display:none!important}   /* adornos internos del botón (contadores, texto…): el dock solo muestra el icono */
+  .dock-ico{display:grid!important;place-items:center;color:#fff!important;opacity:1!important;font:700 18px system-ui,sans-serif}
+  .dock-ico svg{width:60%;height:60%;min-width:24px;min-height:24px}
+  /* punto naranja del apartado abierto (como las apps abiertas del dock de Ubuntu) */
+  .dock > :not(.barra-btn){display:contents!important}   /* contenedores ajenos (duelo.js mete sus botones en un div flex): no deben alterar la columna del dock */
+  .dock .barra-btn::before{content:none!important}
+  .dock .barra-btn[aria-expanded="true"]::before{content:""!important;position:absolute;left:-12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--acento)}
+  /* nombre del apartado al pasar el ratón o enfocar con el teclado */
+  .dock .barra-btn::after{content:attr(data-etiqueta)!important;position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);z-index:3;
+    background:#241f31;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:500;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .15s ease}
+  .dock .barra-btn:hover::after,.dock .barra-btn:focus-visible::after{opacity:1}
+  body.org-lateral{padding-left:var(--dock-w)}
+  body.org-lateral .barra{margin-left:calc(-1 * var(--dock-w));justify-content:center}   /* la barra sigue ocupando todo el ancho; el reloj queda centrado */
+  body.org-lateral #btn-otras{position:absolute;right:14px}
+  body.org-lateral #btn-restaurar{position:absolute;left:calc(var(--dock-w) + 14px)}
+  body.org-lateral .act-panel:not(.otras-panel){left:var(--dock-w)}   /* el panel de actividades sale desde el borde del dock */
+  @media (prefers-reduced-motion:reduce){.dock .barra-btn::after{transition:none}}
+
+  /* Ventana de Configuración (flota sin bloquear la página) */
+  .org-ventana{position:fixed;left:50%;top:50%;z-index:35;width:min(520px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;border-radius:12px;
+    background:var(--ventana);box-shadow:0 20px 60px rgba(0,0,0,.55);opacity:0;transform:translate(-50%,-48%);transition:opacity .2s ease,transform .2s ease}
+  .org-ventana[hidden]{display:none}
+  .org-ventana.visible{opacity:1;transform:translate(-50%,-50%)}
+  .org-cuerpo{padding:4px 20px 20px}
+  .org-cuerpo h3{font-size:15px;margin-bottom:4px}
+  .org-cuerpo p{font-size:13px;color:#c0bfbc;margin-bottom:14px}
+  .org-opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .org-op{display:block;cursor:pointer}
+  .org-card{display:flex;flex-direction:column;gap:6px;height:100%;padding:10px;border:2px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(0,0,0,.18);transition:border-color .2s ease,background .2s ease}
+  .org-op:hover .org-card{background:rgba(255,255,255,.07)}
+  .org-op input:checked + .org-card{border-color:var(--acento);background:rgba(195,65,19,.16)}
+  .org-op input:focus-visible + .org-card{outline:2px solid var(--marca);outline-offset:2px}
+  .org-card b{font-size:14px}
+  .org-card small{font-size:12px;color:#c0bfbc;line-height:1.35}
+  /* Miniatura de cada organización */
+  .org-mini{position:relative;height:76px;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,var(--escritorio-1),var(--escritorio-2))}
+  .org-mini .m-top{position:absolute;left:0;right:0;top:0;height:9px;background:#1a1a1a;display:flex;align-items:center;gap:4px;padding:0 6px}
+  .org-mini .m-top i{width:14px;height:4px;border-radius:2px;background:#bbb}
+  .org-mini .m-dock{position:absolute;left:0;top:9px;bottom:0;width:15%;background:rgba(26,26,26,.94);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:7px}
+  .org-mini .m-dock i{width:9px;height:9px;border-radius:3px;background:#bbb}
+  .org-mini .m-win{position:absolute;left:10%;right:8%;top:24%;bottom:12%;border-radius:3px;background:var(--ventana);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .org-mini.lat .m-win{left:24%}
+  @media (prefers-reduced-motion:reduce){.org-ventana,.org-card{transition:none}}
 </style>
 <!-- Aventura guiada: pantalla completa con lecciones cortas (contenido en aventura/aventura-datos.js) -->
 <link rel="stylesheet" href="aventura/aventura.css">
@@ -404,6 +478,8 @@
        Para añadir subapartados nuevos mira el bloque "OTRAS COSAS" del script (array OTRAS_COSAS). -->
   <button class="barra-btn" id="btn-otras" type="button" aria-expanded="false" aria-controls="panel-otras">Otras Cosas</button>
 </header>
+<!-- Dock lateral (solo se ve con la organización "Barra lateral", Otras Cosas › Configuración). Lo rellena el script de ORGANIZACIÓN. -->
+<nav class="dock" id="dock" aria-label="Apartados" hidden></nav>
 
 <main class="ventana">
   <div class="titulo">
@@ -443,8 +519,11 @@
       <button class="reset" id="fondo-quitar" type="button">Quitar</button>
     </div>
     <input type="file" id="fondo-archivo" accept="image/*" hidden>
+    <div id="lateral-ajustes"></div>   <!-- ajuste "Pestañas de temas" (lo crea el script si hay temas) -->
     <button class="reset" id="restablecer">Restablecer todo</button>
   </div>
+  <!-- Pestañas de temas (General, Tema 1, Tema 2…): se rellenan desde el campo "tema" de ejemplos.js -->
+  <div class="pestanas" id="pestanas" hidden></div>
   <div class="cuerpo">
     <!-- El panel lateral se genera solo a partir de GRUPOS (ver más abajo) -->
     <nav class="lateral" id="lateral" aria-label="Comandos">
@@ -556,6 +635,19 @@
   </div>
 </section>
 
+<!-- Configuración (Otras Cosas › Configuración): las opciones se generan desde ORGANIZACIONES en el script de ORGANIZACIÓN -->
+<section class="org-ventana" id="org-ventana" role="dialog" aria-modal="false" aria-labelledby="org-titulo" hidden>
+  <div class="titulo">
+    <span id="org-titulo">Configuración</span>
+    <button class="min" id="org-cerrar" type="button" aria-label="Cerrar la configuración">✕</button>
+  </div>
+  <div class="org-cuerpo">
+    <h3>Organización de los apartados</h3>
+    <p>Elige dónde se colocan Actividades, Aventura, Duelo y el resto de apartados.</p>
+    <div class="org-opciones" id="org-opciones" role="radiogroup" aria-label="Organización de los apartados"></div>
+  </div>
+</section>
+
 <!-- Avisos flotantes y anuncios para lectores de pantalla -->
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <div class="globo" id="globo" role="tooltip"></div>
@@ -655,11 +747,16 @@ grupos.forEach((gr, gi) => {
 
 // Temas del panel lateral: cada grupo de ejemplos.js puede llevar  tema:"Nombre". Salen pestañas bajo el buscador y la
 // pestaña "Todos" lo muestra todo. Si ningún grupo tiene "tema" no aparece nada y el panel es el de siempre.
-const SIN_TEMA = 'Otros';   // los grupos sin "tema" (cuando otros sí lo tienen) van aquí
+const SIN_TEMA = 'General';   // los grupos sin "tema" (cuando otros sí lo tienen) van a esta pestaña
 const temaDeGrupo = gr => (typeof gr.tema === 'string' && gr.tema.trim()) || SIN_TEMA;
 const listaTemas = grupos.some(gr => typeof gr.tema === 'string' && gr.tema.trim()) ? [...new Set(grupos.map(temaDeGrupo))] : [];
 let temaActivo = '';        // '' = Todos
 let barraTemas = null;
+// Dónde se muestran las pestañas de temas: "arriba" = barra bajo el título y el panel lateral solo lista los
+// subapartados del tema elegido · "lateral" = bajo el buscador, como antes (con la pestaña "Todos"). Se cambia en Personalizar.
+const POS_PESTANAS_DEFECTO = 'arriba';
+let posPestanas = POS_PESTANAS_DEFECTO, selPos = null;
+try { const gd = localStorage.getItem('lateral-pestanas'); if (gd === 'arriba' || gd === 'lateral') posPestanas = gd; } catch (e) {}
 function aplicarTema(t, recordar = true){
   temaActivo = t;
   if (barraTemas) barraTemas.querySelectorAll('.lat-tema').forEach(b => {
@@ -668,18 +765,78 @@ function aplicarTema(t, recordar = true){
   filtrarLateral();
   if (recordar) try { localStorage.setItem('lateral-tema', t || '*'); } catch (e) {}   // se recuerda la pestaña elegida
 }
+// Iconos de las pestañas de arriba. EDITABLE: ICONOS_TEMAS asigna un icono a cada tema por su nombre
+// (p. ej. { 'Redes':'red', 'Archivos':'carpeta' }); los temas sin asignar reciben uno de ICONOS_ORDEN, por turnos.
+const ICONOS = {
+  caja:      '<path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/>',
+  terminal:  '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/>',
+  carpeta:   '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  archivo:   '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  red:       '<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="m11 7-5 9M13 7l5 9M7.2 18h9.6"/>',
+  disco:     '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  usuario:   '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
+  candado:   '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+  engranaje: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
+  reloj:     '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'
+};
+const ICONOS_TEMAS = {};
+const ICONOS_ORDEN = ['terminal', 'carpeta', 'archivo', 'red', 'disco', 'usuario', 'candado', 'engranaje', 'reloj'];
+const claveIcono = t => {
+  if (!t || t === SIN_TEMA) return 'caja';                                             // "Todos" y "General"
+  if (Object.prototype.hasOwnProperty.call(ICONOS, ICONOS_TEMAS[t])) return ICONOS_TEMAS[t];
+  return ICONOS_ORDEN[Math.max(0, listaTemas.filter(x => x !== SIN_TEMA).indexOf(t)) % ICONOS_ORDEN.length];
+};
+const iconoSvg = t => '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS[claveIcono(t)] + '</svg>';
 if (listaTemas.length){
   barraTemas = document.createElement('div');
   barraTemas.className = 'lat-temas'; barraTemas.setAttribute('role', 'group'); barraTemas.setAttribute('aria-label', 'Temas');
   ['', ...listaTemas].forEach(t => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'lat-tema'; b.dataset.tema = t; b.textContent = t || 'Todos';
+    b.type = 'button'; b.className = 'lat-tema'; b.dataset.tema = t;
+    b.innerHTML = iconoSvg(t) + '<span></span>'; b.lastChild.textContent = t || 'Todos';   // icono (solo se ve arriba) + etiqueta
     b.onclick = () => aplicarTema(t);
     barraTemas.appendChild(b);
   });
   document.querySelector('.lat-cab').appendChild(barraTemas);
   let guardado = null; try { guardado = localStorage.getItem('lateral-tema'); } catch (e) {}
   aplicarTema(guardado === '*' ? '' : listaTemas.includes(guardado) ? guardado : temaDeGrupo(grupos[0]), false);
+}
+
+// Coloca las pestañas arriba o en el panel lateral. Son los mismos botones: solo cambian de sitio.
+// Arriba no hay "Todos": la primera pestaña es "General" (los grupos sin tema) y después los temas.
+function colocarPestanas(){
+  if (!barraTemas) return;
+  const arriba = posPestanas === 'arriba';
+  (arriba ? $('pestanas') : document.querySelector('.lat-cab')).appendChild(barraTemas);
+  $('pestanas').hidden = !arriba;
+  const orden = arriba ? [SIN_TEMA, ...listaTemas.filter(t => t !== SIN_TEMA)] : ['', ...listaTemas];
+  const botones = [...barraTemas.children];
+  orden.forEach(t => { const b = botones.find(x => x.dataset.tema === t); if (b) barraTemas.appendChild(b); });
+  botones.forEach(b => { if (b.dataset.tema === '') b.hidden = arriba; });
+  if (arriba && !temaActivo) aplicarTema(orden.find(t => listaTemas.includes(t)));   // "Todos" no existe arriba
+  else filtrarLateral();
+}
+function restablecerPestanas(){
+  if (!barraTemas) return;
+  posPestanas = POS_PESTANAS_DEFECTO;
+  try { localStorage.removeItem('lateral-pestanas'); } catch (e) {}
+  if (selPos) selPos.value = posPestanas;
+  colocarPestanas();
+}
+if (barraTemas){
+  const titulo = document.createElement('h3'); titulo.textContent = 'Panel lateral';
+  const fila = document.createElement('label'); fila.className = 'fila'; fila.append('Pestañas de temas');
+  selPos = document.createElement('select'); selPos.id = 'pestanas-pos';
+  [['arriba', 'Arriba'], ['lateral', 'En el panel']].forEach(([v, t]) => selPos.add(new Option(t, v)));
+  selPos.value = posPestanas;
+  selPos.onchange = () => {
+    posPestanas = selPos.value;
+    try { localStorage.setItem('lateral-pestanas', posPestanas); } catch (e) {}
+    colocarPestanas();
+    avisar(posPestanas === 'arriba' ? 'Pestañas de temas arriba' : 'Pestañas de temas en el panel lateral');
+  };
+  fila.append(selPos); $('lateral-ajustes').append(titulo, fila);
+  colocarPestanas();
 }
 
 // Buscador: con texto, solo se ven los comandos que coinciden (y sus subapartados, desplegados); sin texto, todo vuelve a como estaba
@@ -693,7 +850,7 @@ function filtrarLateral(){
     det.open = q ? true : (estadoLat.has(gr.titulo) ? estadoLat.get(gr.titulo) : !PLEGAR_GRUPOS_LATERAL);
     if (enTema) total += coinciden.length;
   });
-  if (barraTemas) barraTemas.hidden = !!q;
+  if (barraTemas) barraTemas.hidden = !!q && posPestanas !== 'arriba';
   $('lat-vacio').hidden = !!total;
   $('lat-vacio').textContent = 'Ningún comando coincide con «' + bruto + '».';
 }
@@ -927,8 +1084,9 @@ $('vel').oninput = () => { ajustes.vel = +$('vel').value; aplicar(); };
 $('vel').onchange = () => { guardar(); pintar(); };
 
 $('restablecer').onclick = () => {
-  if (!confirm('¿Restablecer los colores, la velocidad, el fondo de pantalla y la animación?')) return;
+  if (!confirm('¿Restablecer los colores, la velocidad, el fondo de pantalla, la animación y la posición de las pestañas?')) return;
   ajustes.colores = {...TEMAS.Ubuntu}; ajustes.vel = VEL_DEFECTO; ajustes.fondo = ''; ajustes.animado = '';
+  restablecerPestanas();
   aplicar(); guardar(); pintar(); avisar('Ajustes restablecidos');
 };
 
@@ -4944,7 +5102,8 @@ const OTRAS_COSAS = [
   { titulo: 'Chuleta', desc: 'Consulta rápida', href: 'chuleta.html' },
   { titulo: 'Examen · tema 3', desc: 'Regex, sed, awk y ejercicios resueltos', href: 'chuleta.html#s-tema3' },
   { titulo: 'Particionado', desc: 'Manual de particiones', href: 'particiones/particiones.html' },
-  { titulo: 'Desglosador BRE y ERE', desc: 'Desglosador de expresiones regulares', href: 'regex-desglose.html' }
+  { titulo: 'Desglosador BRE y ERE', desc: 'Desglosador de expresiones regulares', href: 'regex-desglose.html' },
+  { titulo: 'Configuración', desc: 'Organización de los apartados', icono: '⚙', accion: () => window.Organizacion && Organizacion.abrirConfig() }
   // Ejemplos (quita las // para probarlos):
   // { titulo: 'Glosario', desc: 'Términos de Linux explicados', href: 'glosario.html', icono: 'G' },
   // { titulo: 'Documentación', desc: 'Se abre en otra pestaña', href: 'https://www.gnu.org/manual/', nueva: true },
@@ -5151,6 +5310,167 @@ else {
   $('pantalla').innerHTML = '<span class="c"># No hay comandos cargados. Revisa ejemplos.js.</span>\n';
   $('explicacion').innerHTML = '<h3>No se han podido cargar los comandos</h3><p>Comprueba que <code>ejemplos.js</code> está en la misma carpeta que este HTML y que no tiene errores de sintaxis.</p>';
 }
+</script>
+
+<script>
+/* =====================================================================
+   ORGANIZACIÓN DE LOS APARTADOS (Otras Cosas › Configuración)
+   ---------------------------------------------------------------------
+   Decide dónde viven los botones de apartados (Actividades, Aventura, Duelo…).
+   Se mueven los MISMOS botones de la barra superior al dock lateral y se devuelven
+   a su sitio exacto (un comentario HTML marca el hueco), así conservan sus eventos
+   y el estado que les ponen los demás scripts.
+
+   · Un "apartado" es cualquier <button class="barra-btn"> de la barra superior,
+     salvo #btn-otras (siempre arriba, para poder volver a Configuración) y #btn-restaurar.
+   · Los que añadan después aventura.js o duelo.js a la barra se detectan solos
+     (MutationObserver). Si algún script crea su botón fuera de la barra, basta con
+     llamar a  Organizacion.registrar(boton, { icono:'<svg…>', etiqueta:'Nombre' }).
+
+   CÓMO AÑADIR OTRA ORGANIZACIÓN: añade una entrada a ORGANIZACIONES (nombre, desc, mini)
+   y trata su clave en aplicar(). La ventana de Configuración la mostrará sola.
+   ===================================================================== */
+(function(){
+  const $ = id => document.getElementById(id);
+  const barra = document.querySelector('.barra'), dock = $('dock');
+  const CLAVE = 'organizacion-apartados';
+
+  const ORGANIZACIONES = {
+    barra:   { nombre:'Barra superior', desc:'Los apartados van en la barra de arriba, a la izquierda del reloj.',
+               mini:'<span class="org-mini"><span class="m-top"><i></i><i></i><i></i></span><span class="m-win"></span></span>' },
+    lateral: { nombre:'Barra lateral', desc:'Un dock a la izquierda con un icono por apartado, como en Ubuntu.',
+               mini:'<span class="org-mini lat"><span class="m-top"></span><span class="m-dock"><i></i><i></i><i></i></span><span class="m-win"></span></span>' }
+  };
+
+  // Iconos del dock (24×24, trazo). Se eligen por el nombre del apartado; los desconocidos llevan su inicial.
+  const trazo = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICONOS = {
+    actividad: trazo('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>'),
+    aventura:  trazo('<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>'),
+    duelo:     trazo('<path d="M5 4l10 10M19 4 9 14"/><path d="M3.5 15.5l5 5M20.5 15.5l-5 5"/>')
+  };
+  const sinTildes = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+  let modo = 'barra';
+  const secciones = [];        // apartados conocidos, en orden de registro
+  const marcas = new Map();    // botón → comentario que guarda su hueco original
+  const datos = new Map();     // botón → { icono, etiqueta } indicados al registrar
+  const esSeccion = el => el && el.nodeType === 1 && el.matches('button.barra-btn') && el.id !== 'btn-otras' && el.id !== 'btn-restaurar';
+
+  function iconoDe(btn, etiqueta){
+    const d = datos.get(btn) || {};
+    if (d.icono) return d.icono;
+    const clave = Object.keys(ICONOS).find(k => sinTildes(etiqueta + ' ' + btn.id).includes(k));
+    return clave ? ICONOS[clave] : null;
+  }
+
+  // Pone icono, etiqueta y accesibilidad al botón (no lo mueve)
+  function decorar(btn, etiqueta){
+    if (btn.querySelector(':scope > .dock-ico')) return;
+    const ico = document.createElement('span');
+    ico.className = 'dock-ico'; ico.setAttribute('aria-hidden', 'true');
+    const svg = iconoDe(btn, etiqueta);
+    if (svg) ico.innerHTML = svg; else ico.textContent = (etiqueta[0] || '?').toUpperCase();
+    btn.prepend(ico);
+    btn.dataset.etiqueta = etiqueta;
+    if (!btn.hasAttribute('aria-label')){ btn.setAttribute('aria-label', etiqueta); btn.dataset.orgAria = '1'; }   // el texto se oculta con font-size:0
+  }
+  const etiquetaDe = btn => ((datos.get(btn) || {}).etiqueta || btn.textContent).trim().replace(/\s+/g, ' ');
+  function moverADock(btn){
+    if (btn.parentNode === dock) return;
+    const etiqueta = etiquetaDe(btn);
+    const marca = document.createComment('apartado ' + etiqueta);
+    if (btn.parentNode) btn.replaceWith(marca);
+    marcas.set(btn, marca);
+    decorar(btn, etiqueta);
+    dock.append(btn);
+  }
+  // Un script ajeno puede colocar su botón directamente en el dock, porque "Actividades" ya vive allí
+  // (aventura.js hace btnAct.before(btn); duelo.js hace btnAct.replaceWith(<div flex>) y mete dentro Actividades y Duelo).
+  // Se adopta: se registra, se decora y su hueco en la barra queda junto al de su vecino (antes/después de Actividades).
+  function adoptar(btn){
+    if (secciones.includes(btn)) return;
+    secciones.push(btn);
+    const marca = document.createComment('apartado ' + etiquetaDe(btn));
+    const ant = btn.previousElementSibling, sig = btn.nextElementSibling;
+    const mAnt = ant && marcas.get(ant), mSig = sig && marcas.get(sig);
+    if (mAnt && mAnt.parentNode) mAnt.after(marca);
+    else if (mSig && mSig.parentNode) mSig.before(marca);
+    else barra.prepend(marca);
+    marcas.set(btn, marca);
+    decorar(btn, etiquetaDe(btn));
+  }
+  function devolver(btn){
+    const marca = marcas.get(btn);
+    if (!marca) return;
+    const ico = btn.querySelector(':scope > .dock-ico'); if (ico) ico.remove();
+    delete btn.dataset.etiqueta;
+    if (btn.dataset.orgAria){ btn.removeAttribute('aria-label'); delete btn.dataset.orgAria; }
+    marca.replaceWith(btn);
+    marcas.delete(btn);
+  }
+
+  function aplicar(nuevo){
+    modo = ORGANIZACIONES[nuevo] ? nuevo : 'barra';
+    document.body.classList.toggle('org-lateral', modo === 'lateral');
+    dock.hidden = modo !== 'lateral';
+    secciones.forEach(b => modo === 'lateral' ? moverADock(b) : devolver(b));
+    if (modo === 'lateral')   // en el dock salen en el mismo orden que tenían en la barra (los huecos marcan su posición)
+      [...secciones].sort((a, b) => marcas.get(a).compareDocumentPosition(marcas.get(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+        .forEach(b => dock.append(b));
+    const r = document.querySelector('#org-opciones input[value="' + modo + '"]'); if (r) r.checked = true;
+  }
+
+  function registrar(btn, opciones){
+    if (!btn || secciones.includes(btn)) return;
+    if (opciones) datos.set(btn, opciones);
+    secciones.push(btn);
+    if (modo === 'lateral') moverADock(btn);
+  }
+
+  // Apartados que ya están en la barra + los que añadan después otros scripts (aventura.js, duelo.js…)
+  // Los botones pueden llegar sueltos o dentro de un contenedor que crea otro script (duelo.js los envuelve en un <div>),
+  // así que se vigila todo el árbol de la barra y del dock, no solo sus hijos directos.
+  const botonesDe = n => n.nodeType !== 1 ? [] : esSeccion(n) ? [n] : [...n.querySelectorAll('button.barra-btn')].filter(esSeccion);
+  const tratar = b => { if (!secciones.includes(b)) dock.contains(b) ? adoptar(b) : registrar(b); };
+  botonesDe(barra).forEach(tratar);
+  [barra, dock].forEach(zona => new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => botonesDe(n).forEach(tratar))))
+    .observe(zona, { childList: true, subtree: true }));
+
+  /* ---- Ventana de Configuración ---- */
+  const ven = $('org-ventana'), opciones = $('org-opciones');
+  Object.entries(ORGANIZACIONES).forEach(([clave, o]) => {
+    const et = document.createElement('label'); et.className = 'org-op';
+    et.innerHTML = '<input class="sr-only" type="radio" name="org-modo"><span class="org-card">' + o.mini + '<b></b><small></small></span>';
+    et.firstChild.value = clave;
+    et.querySelector('b').textContent = o.nombre; et.querySelector('small').textContent = o.desc;
+    et.firstChild.onchange = () => {
+      aplicar(clave);
+      try { localStorage.setItem(CLAVE, clave); } catch (e) {}
+      if (typeof avisar === 'function') avisar('Apartados: ' + o.nombre.toLowerCase());
+    };
+    opciones.append(et);
+  });
+
+  let cierre = 0;
+  function abrirConfig(){
+    clearTimeout(cierre);
+    ven.hidden = false; void ven.offsetWidth; ven.classList.add('visible');
+    const marcado = opciones.querySelector('input:checked'); if (marcado) marcado.focus({ preventScroll: true });
+  }
+  function cerrarConfig(){
+    ven.classList.remove('visible');
+    cierre = setTimeout(() => { ven.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+    if (ven.contains(document.activeElement)) $('btn-otras').focus();
+  }
+  $('org-cerrar').onclick = cerrarConfig;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !ven.hidden && ven.contains(document.activeElement)) cerrarConfig(); });
+
+  let guardado = null; try { guardado = localStorage.getItem(CLAVE); } catch (e) {}
+  aplicar(guardado);
+
+  window.Organizacion = { registrar, aplicar, abrirConfig, cerrarConfig, ORGANIZACIONES, get modo(){ return modo; } };
+})();
 </script>
 
 <!-- DUELO (multijugador con Firebase). Va DESPUÉS del script principal. Configuración y explicación dentro de duelo.js -->
