@@ -654,6 +654,125 @@
     .qz-rev > div { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: .8rem 1rem; font-size: .88rem; }
     .qz-rev small { display: block; color: var(--muted); font-size: .8rem; margin-top: .25rem; }
     .qz-rev small:first-child { margin: 0 0 .25rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; }
+    /* ---------- ORGANIZACIÓN PERSONAL: mismas secciones, cuatro presentaciones ---------- */
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #5b6cff; outline-offset: 3px; }
+    .hub-button, .hub-select { font: inherit; font-size: .875rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .6rem .8rem; }
+    .hub-button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; }
+    .hub-button:hover { border-color: #5b6cff; }
+    .hub-button:disabled { opacity: .4; cursor: default; }
+    .hub-button svg { width: 20px; height: 20px; }
+    #hub-settings-open { flex-shrink: 0; margin-left: auto; }
+    .hub-toolbar { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .hub-toolbar h2 { font-size: 1.1rem; margin-right: auto; }
+    .hub-muted { color: var(--muted); font-size: .875rem; }
+    .hub-content { display: grid; gap: 2rem; min-width: 0; align-content: start; }
+    .hub-workspace { min-width: 0; }
+    .hub-subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+    .hub-subject-card { text-align: left; justify-content: start; align-items: start; flex-direction: column; padding: 1.5rem; border-radius: 20px; box-shadow: var(--shadow); transition: transform .2s, border-color .2s; }
+    .hub-subject-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .hub-subject-card strong { font-size: 1.1rem; }
+    .hub-subject-card[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+    .hub-subject-card .num svg { width: 24px; height: 24px; }
+    body[data-hub-view="grid"] main, body[data-hub-view="explorer"] main { max-width: 1480px; }
+    body:not([data-hub-view="original"]) > header, body[data-hub-density="compact"] > header { padding: 2.5rem 1.5rem 4.5rem; }
+    body:not([data-hub-view="original"]) > header h1, body[data-hub-density="compact"] > header h1 { font-size: clamp(2rem, 5vw, 3rem); margin-top: .3rem; }
+    body:not([data-hub-view="original"]) .waves, body[data-hub-density="compact"] .waves { height: 45px; }
+    body[data-hub-view="list"] .hub-content, body[data-hub-density="compact"] .hub-content { gap: .6rem; }
+    body[data-hub-view="list"] .section, body[data-hub-density="compact"] .section { padding: 1rem; border-radius: 14px; }
+    body[data-hub-view="list"] .section::after, body[data-hub-density="compact"] .section::after { display: none; }
+    body[data-hub-view="list"] .s-head, body[data-hub-density="compact"] .s-head { margin-bottom: .7rem; gap: .7rem; }
+    body[data-hub-view="list"] .s-head h2, body[data-hub-density="compact"] .s-head h2 { font-size: 1.15rem; }
+    body[data-hub-view="list"] .grid, body[data-hub-density="compact"] .grid { grid-template-columns: 1fr; gap: .3rem; }
+    body[data-hub-view="list"] .card, body[data-hub-density="compact"] .card { padding: .5rem .7rem; align-items: center; border-radius: 9px; }
+    body[data-hub-view="list"] .card:hover, body[data-hub-density="compact"] .card:hover { transform: none; box-shadow: none; }
+    body[data-hub-view="list"] .topic + .topic, body[data-hub-density="compact"] .topic + .topic { margin-top: .6rem; }
+    body[data-hub-view="list"] .topic-title, body[data-hub-density="compact"] .topic-title { margin-bottom: .4rem; }
+    .hub-subject-toggle { margin-left: auto; }
+    body[data-hub-view="list"] .s-head { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; margin-bottom: 0; }
+    body[data-hub-view="list"] .s-head .num { width: 36px; height: 36px; border-radius: 10px; }
+    body[data-hub-view="list"] .s-head .tags { display: none; }
+    body[data-hub-view="list"] .s-head h2 { font-size: 1rem; }
+    body[data-hub-view="list"] .s-head:has(+ div:not([hidden])) { margin-bottom: .8rem; }
+    @media (min-width: 1100px) {
+      body[data-hub-view="grid"] main, body[data-hub-view="explorer"] main { padding-right: 3.5rem; }
+    }
+    .hub-sidebar { min-width: 0; overflow: auto; max-height: calc(100dvh - 150px); position: sticky; top: 80px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: .8rem; }
+    .hub-sidebar h3 { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; padding: .5rem; color: var(--muted); }
+    .hub-tree-row { display: flex; align-items: center; gap: .2rem; }
+    .hub-tree-row > button:last-child { flex: 1; min-width: 0; text-align: left; justify-content: start; }
+    .hub-tree .hub-button { background: transparent; border-color: transparent; padding: .45rem; line-height: 1.4; }
+    .hub-tree .hub-button:hover { background: var(--bg); }
+    .hub-tree .hub-button[aria-current] { background: color-mix(in srgb, #5b6cff 12%, var(--surface)); color: var(--text); border-color: #5b6cff; }
+    .hub-tree-children { margin-left: .7rem; padding-left: .5rem; border-left: 1px solid var(--border); }
+    .hub-tree-resource { display: flex; width: 100%; text-align: left; justify-content: start; }
+    .hub-tree-resource .icon { width: 25px; height: 25px; flex-shrink: 0; }
+    .hub-tree-resource span:last-child { overflow-wrap: anywhere; }
+    body[data-hub-view="explorer"] .hub-workspace { display: grid; grid-template-columns: min(var(--hub-sidebar-width, 280px), 42%) 12px minmax(0, 1fr); align-items: start; }
+    body[data-hub-view="explorer"] .hub-workspace.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+    .hub-resizer { cursor: col-resize; touch-action: none; align-self: stretch; min-height: 200px; border: 0; background: transparent; position: relative; }
+    .hub-resizer::after { content: ''; position: absolute; width: 3px; height: 70px; top: 70px; left: 4px; background: var(--border); border-radius: 3px; }
+    .hub-resizer:hover::after, .hub-resizer:focus::after { background: #5b6cff; }
+    .hub-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .875rem; }
+    .hub-breadcrumbs .hub-button { padding: .3rem .5rem; }
+    .hub-empty { border: 1px dashed var(--border); padding: 2rem; text-align: center; border-radius: 16px; }
+    .hub-resource { --accent: #5b6cff; min-width: 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); overflow: hidden; }
+    .hub-resource-head { padding: 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; border-bottom: 1px solid var(--border); }
+    .hub-resource-head h3 { margin-right: auto; font-size: 1rem; }
+    #hub-resource-body { padding: 1rem; min-height: 300px; }
+    #hub-resource-body iframe { width: 100%; height: 72dvh; border: 0; border-radius: 8px; background: var(--bg); }
+    #hub-resource-body video { width: 100%; max-height: 70dvh; }
+    .hub-view-enter { animation: hub-enter .22s ease-out; }
+    @keyframes hub-enter { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    html:has(#hub-settings[open]) { overflow: hidden; }
+    #hub-settings { margin: auto; width: min(960px, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 1px solid var(--border); border-radius: 24px; background: var(--bg); color: var(--text); box-shadow: var(--shadow); }
+    #hub-settings::backdrop { background: rgba(10,12,20,.55); backdrop-filter: blur(4px); }
+    .hub-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .hub-settings-head h2 { font-size: 1.1rem; }
+    .hub-settings-body { padding: 1.5rem; display: grid; gap: 1.5rem; }
+    .hub-settings-body h3 { font-size: 1.35rem; letter-spacing: -.025em; }
+    .hub-view-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+    .hub-view-option { padding: .7rem; border: 1px solid var(--border); background: var(--surface); border-radius: 16px; display: flex; flex-direction: column; gap: .6rem; }
+    .hub-view-option.active { border: 2px solid #5b6cff; padding: calc(.7rem - 1px); }
+    .hub-view-option .hub-button { width: 100%; }
+    .hub-view-option small { font-size: .8rem; color: var(--muted); flex: 1; }
+    .hub-mini { height: 85px; padding: 10px; border-radius: 9px; background: var(--bg); display: grid; gap: 5px; border: 1px solid var(--border); }
+    .hub-mini i { display: block; background: color-mix(in srgb, #5b6cff 18%, var(--surface)); border-radius: 3px; border: 1px solid color-mix(in srgb, #5b6cff 25%, var(--border)); }
+    .hub-mini-original { grid-template-columns: repeat(3, 1fr); }
+    .hub-mini-original i:first-child { grid-column: 1 / -1; }
+    .hub-mini-grid { grid-template-columns: repeat(2, 1fr); }
+    .hub-mini-list { grid-template-columns: 1fr; }
+    .hub-mini-explorer { grid-template-columns: 1fr 2fr; }
+    .hub-mini-explorer i:first-child { grid-row: span 3; }
+    .hub-preview { padding: 1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .hub-preview-layout { display: grid; gap: .4rem; margin-top: .7rem; font-size: .875rem; }
+    .hub-preview-layout > div { padding: .6rem; border: 1px solid var(--border); border-radius: 8px; }
+    .hub-preview-layout[data-mode="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hub-preview-layout[data-mode="explorer"] { grid-template-columns: 1fr 2fr; }
+    .hub-preview-layout[data-mode="list"] > div { padding: .3rem .6rem; }
+    .hub-setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .hub-setting { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: .875rem; }
+    .hub-setting select { max-width: 60%; }
+    .hub-setting input[type="checkbox"] { width: 19px; height: 19px; accent-color: #5b6cff; flex-shrink: 0; }
+    .hub-order-list { display: grid; gap: .5rem; margin-top: .8rem; list-style: none; }
+    .hub-order-row { display: flex; align-items: center; gap: .5rem; padding: .65rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+    .hub-order-row label { flex: 1; font-size: .875rem; cursor: pointer; }
+    .hub-order-row input { accent-color: #5b6cff; margin-right: .5rem; }
+    .hub-drag-handle { cursor: grab; color: var(--muted); padding: .3rem; }
+    .hub-order-row.drag-over { border-color: #5b6cff; background: color-mix(in srgb, #5b6cff 10%, var(--surface)); }
+    #hub-storage-status { font-size: .875rem; color: var(--muted); }
+    @media (max-width: 760px) {
+      .hub-view-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hub-setting-grid { grid-template-columns: 1fr; }
+      body[data-hub-view="explorer"] .hub-workspace { display: flex; flex-direction: column; gap: .8rem; }
+      .hub-sidebar { position: static; width: 100%; max-height: 45dvh; }
+      .hub-content { width: 100%; }
+      .hub-resizer { display: none; }
+      .hub-settings-body { padding: 1rem; }
+      .hub-order-row { flex-wrap: wrap; }
+      .hub-order-row .hub-button { padding: .5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
 </head>
 <body>
@@ -684,6 +803,9 @@
         <a href="#redes">Redes</a>
         <a href="#lm">Lenguaje de Marcas</a>
       </div>
+      <button type="button" class="hub-button" id="hub-settings-open" aria-haspopup="dialog" aria-controls="hub-settings" title="Ajustes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m9 3-.7 2.5-2.4 1L3.5 6l-2 3.5 1.8 1.8v2.8L1.5 16l2 3.5 2.4-.5 2.4 1L9 22h4l.7-2 2.4-1 2.4.5 2-3.5-1.8-1.9v-2.8l1.8-1.8-2-3.5-2.4.5-2.4-1L13 3z"/><circle cx="11" cy="12.5" r="3.2"/></svg><span>Ajustes</span>
+      </button>
     </div>
   </nav>
 
@@ -1051,6 +1173,24 @@
 
   </main>
 
+  <!-- Ajustes personales. El contenido sigue definido una única vez en main. -->
+  <dialog id="hub-settings" aria-labelledby="hub-settings-title">
+    <div class="hub-settings-head"><h2 id="hub-settings-title">Ajustes</h2><button type="button" class="hub-button" id="hub-settings-close" autofocus>Cerrar</button></div>
+    <div class="hub-settings-body">
+      <div><h3>Organización y visualización</h3><p class="hub-muted">Tu HUB, a tu manera. Los cambios se aplican al instante y se guardan en este navegador.</p></div>
+      <div class="hub-view-options" id="hub-view-options" role="group" aria-label="Modo de visualización"></div>
+      <div class="hub-preview" id="hub-preview" aria-live="polite"></div>
+      <div class="hub-setting-grid">
+        <label class="hub-setting" for="hub-compact">Modo compacto<input type="checkbox" id="hub-compact"></label>
+        <label class="hub-setting" for="hub-remember">Recordar el último contenido<input type="checkbox" id="hub-remember"></label>
+        <label class="hub-setting" for="hub-default-topics">Temas por defecto<select class="hub-select" id="hub-default-topics"><option value="original">Original: primer tema abierto</option><option value="expanded">Expandidos</option><option value="collapsed">Contraídos</option></select></label>
+        <label class="hub-setting" for="hub-sort">Ordenar asignaturas<select class="hub-select" id="hub-sort"><option value="manual">Orden manual</option><option value="alphabetical">Alfabéticamente</option><option value="exam">Próximo examen</option></select></label>
+      </div>
+      <div><h3>Asignaturas</h3><p class="hub-muted">Arrastra el asa o usa Subir y Bajar para ordenar. Desmarca una asignatura para ocultarla; sus recursos se conservan.</p><p class="hub-muted" id="hub-exam-sort-note"></p><ol id="hub-order-list" class="hub-order-list"></ol><button type="button" class="hub-button" id="hub-show-all">Mostrar todas las asignaturas</button></div>
+      <div class="hub-toolbar"><button type="button" class="hub-button" id="hub-reset">Restaurar configuración original</button><span id="hub-storage-status" role="status" aria-live="polite"></span></div>
+    </div>
+  </dialog>
+
   <footer>
     <svg viewBox="0 0 1440 80" preserveAspectRatio="none">
       <path d="M0 40c120 20 240 30 360 20S600 20 720 20s240 30 360 30 240-20 360-30v60H0z"/>
@@ -1167,100 +1307,567 @@
     <div class="v-body" id="v-body"></div>
   </dialog>
 
-  <script>
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-    // ---------- ACORDEÓN DE TEMAS ----------
-    document.querySelectorAll('.topic').forEach((topic) => {
-      const title = topic.querySelector('.topic-title');
-      if (!title) return;
-
-      const previous = topic.previousElementSibling;
-      const isFirstTopic = !previous || !previous.classList.contains('topic');
-      if (isFirstTopic) topic.classList.add('open');
-
-      title.setAttribute('role', 'button');
-      title.setAttribute('tabindex', '0');
-      title.setAttribute('aria-expanded', topic.classList.contains('open'));
-
-      const toggleTopic = () => {
-        topic.classList.toggle('open');
-        title.setAttribute('aria-expanded', topic.classList.contains('open'));
-      };
-
-      title.addEventListener('click', toggleTopic);
-      title.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          toggleTopic();
-        }
-      });
-    });
-
-    // ---------- BÚSQUEDA GENERAL ----------
-    const searchInput = document.getElementById('global-search');
-    const searchCount = document.getElementById('search-count');
-    const searchEmpty = document.getElementById('search-empty');
-    const sections = [...document.querySelectorAll('main > .section:not(.s-ex)')];
-
-    function normalize(text) {
-      return text
-        .toLocaleLowerCase('es')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function filterResources() {
-      const query = normalize(searchInput.value.trim());
-      let visibleCards = 0;
-      let totalCards = 0;
-
-      sections.forEach(section => {
-        let sectionVisible = false;
-
-        section.querySelectorAll('.topic').forEach(topic => {
-          let topicVisible = false;
-
-          topic.querySelectorAll('.card').forEach(card => {
-            totalCards++;
-            const searchable = normalize(card.textContent);
-            const matches = !query || searchable.includes(query);
-
-            card.classList.toggle('search-hidden', !matches);
-
-            if (matches) {
-              visibleCards++;
-              topicVisible = true;
-              sectionVisible = true;
-            }
-          });
-
-          topic.classList.toggle('search-hidden', !topicVisible);
-
-          if (query && topicVisible) {
-            topic.classList.add('open');
-            const title = topic.querySelector('.topic-title');
-            if (title) title.setAttribute('aria-expanded', 'true');
-          }
-        });
-
-        section.classList.toggle('search-hidden', !!query && !sectionVisible);
-      });
-
-      if (!query) {
-        searchCount.textContent = `${totalCards} recursos`;
-        searchEmpty.classList.remove('in');
-      } else {
-        searchCount.textContent = `${visibleCards} resultado${visibleCards === 1 ? '' : 's'}`;
-        searchEmpty.classList.toggle('in', visibleCards === 0);
+  <script id="hub-motion">
+    // Animación compartida, cancelable y compatible con movimiento reducido.
+    window.HubMotion = (() => {
+      const running = new Map();
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      function stop(node) {
+        const current = running.get(node);
+        if (current) { current.animation.cancel(); current.finish(); running.delete(node); }
       }
-    }
+      function play(node, frames, finish = () => {}) {
+        stop(node);
+        if (reduced.matches || !node.animate) { finish(); return; }
+        const animation = node.animate(frames, { duration: 280, easing: 'cubic-bezier(.22,1,.36,1)' });
+        running.set(node, { animation, finish });
+        animation.onfinish = () => { if (running.get(node)?.animation === animation) { finish(); running.delete(node); } };
+      }
+      function enter(node) {
+        play(node, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }]);
+      }
+      function expand(node, open, previousHeight) {
+        const previous = node.dataset.motionOpen;
+        if (previousHeight === undefined && previous === String(open)) return;
+        const from = previousHeight ?? (node.hidden ? 0 : node.getBoundingClientRect().height);
+        stop(node);
+        node.dataset.motionOpen = String(open);
+        node.inert = !open;
+        node.setAttribute('aria-hidden', String(!open));
+        node.hidden = false;
+        const to = open ? node.scrollHeight : 0;
+        const finish = () => { node.hidden = !open; node.style.removeProperty('overflow'); };
+        if (previous === undefined && previousHeight === undefined) { finish(); return; }
+        node.style.overflow = 'hidden';
+        play(node, [{ height: from + 'px', opacity: from ? 1 : 0 }, { height: to + 'px', opacity: open ? 1 : 0 }], finish);
+      }
+      reduced.addEventListener('change', () => { if (reduced.matches) [...running.keys()].forEach(stop); });
+      return { enter, expand, stop };
+    })();
+  </script>
+  <script id="hub-preferences">
+    // Preferencias puras y versionadas: sin acceso a DOM ni almacenamiento al definirlas.
+    // Los identificadores proceden del contenido; se reconcilian al cargar cada versión del HUB.
+    window.HubPreferences = (() => {
+      const KEY = 'hub-asir-preferences';
+      const VERSION = 1;
+      const modes = ['original', 'grid', 'list', 'explorer'];
+      function defaults(ids = []) {
+        return { version: VERSION, view: 'original', density: 'comfortable', order: [...ids], hidden: [],
+          expanded: {}, sort: 'manual', defaultTopics: 'original', rememberLast: false,
+          lastVisited: null, sidebarWidth: 280, sidebarCollapsed: false };
+      }
+      function validate(raw, catalog) {
+        const ids = catalog.map(s => s.id), base = defaults(ids);
+        if (!raw || typeof raw !== 'object' || raw.version !== VERSION) return base;
+        const uniqueIds = value => Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' && ids.includes(id)))] : [];
+        const order = uniqueIds(raw.order);
+        base.order = [...order, ...ids.filter(id => !order.includes(id))];
+        base.hidden = uniqueIds(raw.hidden);
+        if (modes.includes(raw.view)) base.view = raw.view;
+        if (['comfortable', 'compact'].includes(raw.density)) base.density = raw.density;
+        if (['manual', 'alphabetical', 'exam'].includes(raw.sort)) base.sort = raw.sort;
+        if (['original', 'expanded', 'collapsed'].includes(raw.defaultTopics)) base.defaultTopics = raw.defaultTopics;
+        for (const key of ['rememberLast', 'sidebarCollapsed']) if (typeof raw[key] === 'boolean') base[key] = raw[key];
+        if (Number.isFinite(raw.sidebarWidth)) base.sidebarWidth = Math.min(480, Math.max(200, raw.sidebarWidth));
+        const keys = new Set(catalog.flatMap(s => ['subject:' + s.id, ...s.topics.map(t => 'topic:' + t.id)]));
+        if (raw.expanded && typeof raw.expanded === 'object' && !Array.isArray(raw.expanded)) {
+          for (const [key, value] of Object.entries(raw.expanded)) if (keys.has(key) && typeof value === 'boolean') base.expanded[key] = value;
+        }
+        const last = raw.lastVisited;
+        const subject = last && catalog.find(s => s.id === last.subject);
+        if (subject) {
+          const topic = subject.topics.find(t => t.id === last.topic);
+          const resource = topic && topic.resources.find(r => r.id === last.resource);
+          base.lastVisited = { subject: subject.id, topic: topic ? topic.id : null, resource: resource ? resource.id : null };
+        }
+        return base;
+      }
+      function read(storage, catalog) {
+        try { return validate(JSON.parse(storage.getItem(KEY)), catalog); } catch { return defaults(catalog.map(s => s.id)); }
+      }
+      function write(storage, preferences) {
+        try { storage.setItem(KEY, JSON.stringify(preferences)); return true; } catch { return false; }
+      }
+      function sorted(catalog, prefs, exams = [], now = new Date()) {
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const nearest = id => exams.reduce((best, exam) => {
+          if (exam.asignatura !== id || !/^\d{4}-\d{2}-\d{2}$/.test(exam.fecha || '')) return best;
+          const date = new Date(exam.fecha + 'T' + (exam.hora || '23:59') + ':00').getTime();
+          return date >= Math.max(today, now.getTime()) ? Math.min(best, date) : best;
+        }, Infinity);
+        const rank = id => { const n = prefs.order.indexOf(id); return n < 0 ? catalog.findIndex(s => s.id === id) + catalog.length : n; };
+        return [...catalog].sort((a, b) => {
+          if (prefs.sort === 'alphabetical') return a.name.localeCompare(b.name, 'es') || rank(a.id) - rank(b.id);
+          if (prefs.sort === 'exam') { const delta = nearest(a.id) - nearest(b.id); if (delta && !Number.isNaN(delta)) return delta; }
+          return rank(a.id) - rank(b.id);
+        });
+      }
+      return { KEY, VERSION, modes, defaults, validate, read, write, sorted };
+    })();
+  </script>
 
-    searchInput.addEventListener('input', filterResources);
-    filterResources();
+  <script>
+    // ---------- CONTENIDO: el HTML original es la única fuente de datos ----------
+    window.HubOrganization = (() => {
+      const $ = id => document.getElementById(id);
+      const make = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children); return node;
+      };
+      const button = (text, action, props = {}) => {
+        const node = make('button', { type: 'button', className: 'hub-button', textContent: text, ...props });
+        node.addEventListener('click', action); return node;
+      };
+      const normalize = text => text.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const slug = text => normalize(text).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'contenido';
+      const main = document.querySelector('main');
+      const catalog = [...main.querySelectorAll(':scope > .section:not(.s-ex)')].map(section => {
+        const subject = { id: section.id, node: section, name: section.querySelector('h2').textContent.trim(),
+          accent: getComputedStyle(section).getPropertyValue('--accent').trim(),
+          icon: section.querySelector('.s-head .icon, .s-head .num'), topics: [] };
+        subject.topics = [...section.querySelectorAll('.topic')].map((node, index) => {
+          const title = node.querySelector('.topic-title');
+          const name = title.textContent.trim();
+          // Se puede fijar un id explícito si se renombra un tema o un recurso.
+          const topic = { id: node.id || subject.id + '-' + slug(name), name, node, title, index };
+          node.id = topic.id;
+          topic.resources = [...node.querySelectorAll('.card')].map(card => {
+            const name = (card.querySelector('strong') || card).textContent.trim();
+            return { id: card.id || topic.id + '-' + slug((card.dataset.quiz || card.dataset.anim || card.dataset.src || card.getAttribute('href')) + '-' + name),
+              name, node: card };
+          });
+          topic.resources.forEach(resource => { resource.node.id = resource.id; });
+          return topic;
+        });
+        return subject;
+      });
+      const P = window.HubPreferences;
+      let storage;
+      try { storage = window.localStorage; } catch { /* navegación privada o almacenamiento deshabilitado */ }
+      let prefs = P.read(storage, catalog), exams = [], examsLoaded = false;
+      let selected = null, inlineResource = null, temporarySubject = null;
+      const search = $('global-search'), settings = $('hub-settings');
+      const modes = [
+        ['original', 'Original', 'Asignaturas, temas y tarjetas. El diseño de siempre.'],
+        ['grid', 'Cuadrícula', 'Una tarjeta por asignatura. Elige qué quieres estudiar.'],
+        ['list', 'Lista compacta', 'Acordeones y filas para recorrer el contenido rápidamente.'],
+        ['explorer', 'Explorador', 'Árbol lateral y un panel de trabajo para tus recursos.']
+      ];
+
+      // ---------- PRESENTACIÓN: se conservan los nodos, enlaces y eventos existentes ----------
+      const toolbar = make('div', { className: 'hub-toolbar' });
+      const modeTitle = make('h2');
+      const sidebarToggle = button('Explorar asignaturas', () => { prefs.sidebarCollapsed = !prefs.sidebarCollapsed; save(); render(); });
+      sidebarToggle.setAttribute('aria-controls', 'hub-sidebar');
+      const overview = button('Todas las asignaturas', () => { clearResource(); selected = null; temporarySubject = null; setHash(null); render(); });
+      const expandAll = button('Expandir todo', () => setAll(true));
+      const collapseAll = button('Contraer todo', () => setAll(false));
+      toolbar.append(modeTitle, sidebarToggle, overview, expandAll, collapseAll);
+      const breadcrumbs = make('div', { className: 'hub-breadcrumbs', ariaLabel: 'Ubicación actual' });
+      const tiles = make('div', { className: 'hub-subject-grid' });
+      const workspace = make('div', { className: 'hub-workspace' });
+      const sidebar = make('aside', { id: 'hub-sidebar', className: 'hub-sidebar', ariaLabel: 'Explorador de contenidos' });
+      const tree = make('div', { className: 'hub-tree' });
+      sidebar.append(make('h3', { textContent: 'Explorador' }), tree);
+      const resizer = make('div', { className: 'hub-resizer', tabIndex: 0 });
+      for (const [key, value] of Object.entries({ role: 'separator', 'aria-label': 'Ancho de la barra lateral. Usa las flechas para ajustar.', 'aria-orientation': 'vertical', 'aria-valuemin': '200', 'aria-valuemax': '480', 'aria-controls': 'hub-sidebar' })) resizer.setAttribute(key, value);
+      const content = make('div', { className: 'hub-content' });
+      const resourcePanel = make('section', { className: 'hub-resource', id: 'hub-resource', hidden: true });
+      const resourceHead = make('div', { className: 'hub-resource-head' });
+      resourceHead.append(make('h3', { id: 'hub-resource-title', tabIndex: -1 }), make('a', { id: 'hub-resource-link', className: 'hub-button', target: '_blank', rel: 'noopener', textContent: 'Abrir aparte' }), button('Volver al tema', () => {
+        const target = selected; clearResource(); navigate({ ...target, resource: null });
+      }));
+      resourcePanel.append(resourceHead, make('div', { id: 'hub-resource-body' }));
+      catalog.forEach(s => content.append(s.node));
+      content.append(resourcePanel);
+      workspace.append(sidebar, resizer, content);
+      const empty = make('div', { className: 'hub-empty', hidden: true });
+      main.prepend(toolbar, breadcrumbs, tiles, workspace, empty);
+      const live = make('div', { className: 'hub-muted', role: 'status', ariaLive: 'polite' });
+      main.append(live);
+      const subjectButtons = new Map();
+      catalog.forEach(subject => {
+        const toggle = button('Contraer asignatura', () => {
+          prefs.expanded['subject:' + subject.id] = !isSubjectOpen(subject); save(); render();
+        }, { className: 'hub-button hub-subject-toggle' });
+        toggle.setAttribute('aria-label', 'Desplegar ' + subject.name);
+        const subjectBody = make('div', { id: 'hub-subject-' + subject.id });
+        subject.topics.forEach(t => subjectBody.append(t.node));
+        subject.node.append(subjectBody);
+        subject.body = subjectBody;
+        toggle.setAttribute('aria-controls', subjectBody.id);
+        subject.node.querySelector('.s-head').append(toggle);
+        subjectButtons.set(subject.id, toggle);
+        subject.topics.forEach(topic => {
+          const body = topic.node.querySelector('.topic-content');
+          body.id = topic.id + '-content';
+          topic.title.setAttribute('role', 'button'); topic.title.tabIndex = 0;
+          topic.title.setAttribute('aria-controls', body.id);
+          const toggleTopic = () => {
+            prefs.expanded['topic:' + topic.id] = !topic.node.classList.contains('open');
+            if (prefs.expanded['topic:' + topic.id]) remember({ subject: subject.id, topic: topic.id, resource: null });
+            save(); render();
+          };
+          topic.title.addEventListener('click', toggleTopic);
+          topic.title.addEventListener('keydown', event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); toggleTopic(); } });
+        });
+      });
+      function isSubjectOpen(s) { return prefs.expanded['subject:' + s.id] ?? true; }
+      function isTopicOpen(t) { return prefs.expanded['topic:' + t.id] ?? (prefs.defaultTopics === 'expanded' || (prefs.defaultTopics === 'original' && t.index === 0)); }
+      function ordered() { return P.sorted(catalog, prefs, exams); }
+      function visibleSubjects() { return ordered().filter(s => !prefs.hidden.includes(s.id) || s.id === temporarySubject); }
+      function save(message = 'Preferencias guardadas en este navegador.') {
+        $('hub-storage-status').textContent = P.write(storage, prefs) ? message : 'No se puede guardar en este navegador. Los ajustes funcionarán durante esta sesión.';
+      }
+      function remember(target) { if (prefs.rememberLast) prefs.lastVisited = { ...target }; }
+      function clearResource() {
+        inlineResource = null; resourcePanel.hidden = true;
+        document.dispatchEvent(new CustomEvent('hub:close-resource'));
+      }
+      function setAll(open) {
+        visibleSubjects().forEach(s => {
+          prefs.expanded['subject:' + s.id] = open;
+          s.topics.forEach(t => { prefs.expanded['topic:' + t.id] = open; });
+        });
+        save(); render();
+      }
+      function iconFor(subject) {
+        const icon = subject.icon ? subject.icon.cloneNode(true) : make('span', { className: 'num', textContent: subject.name.slice(0, 2) });
+        icon.removeAttribute('id'); icon.setAttribute('aria-hidden', 'true'); return icon;
+      }
+      function selectedButton(node, subject, topic = null, resource = null) {
+        if (selected && selected.subject === subject.id && selected.topic === (topic && topic.id) && selected.resource === (resource && resource.id)) node.setAttribute('aria-current', 'location');
+        return node;
+      }
+      function renderTree(subjects, query) {
+        const previousGroups = new Map([...tree.querySelectorAll('.hub-tree-children')].map(node => [node.id, { open: node.dataset.motionOpen ?? String(!node.hidden), height: node.getBoundingClientRect().height }]));
+        tree.querySelectorAll('.hub-tree-children').forEach(window.HubMotion.stop);
+        const focused = tree.contains(document.activeElement) ? document.activeElement.dataset.focusKey : null;
+        const frag = document.createDocumentFragment();
+        subjects.forEach(s => {
+          const row = make('div', { className: 'hub-tree-row' });
+          const group = make('div', { className: 'hub-tree-children', id: 'hub-tree-' + s.id });
+          row.style.setProperty('--accent', s.accent); group.style.setProperty('--accent', s.accent);
+          const open = query || isSubjectOpen(s);
+          const toggle = button(open ? '⌄' : '›', () => { prefs.expanded['subject:' + s.id] = !open; save(); render(); }, { ariaLabel: 'Desplegar ' + s.name });
+          toggle.dataset.focusKey = 'subject-toggle-' + s.id;
+          toggle.setAttribute('aria-expanded', !!open); toggle.setAttribute('aria-controls', group.id);
+          const link = selectedButton(button(s.name, () => navigate({ subject: s.id })), s);
+          link.dataset.focusKey = s.id;
+          row.append(toggle, link); frag.append(row, group); group.hidden = !open;
+          s.topics.filter(t => !query || !t.node.classList.contains('search-hidden')).forEach(t => {
+            const topicRow = make('div', { className: 'hub-tree-row' });
+            const resources = make('div', { className: 'hub-tree-children', id: 'hub-tree-' + t.id });
+            const topicOpen = query || isTopicOpen(t);
+            const toggle = button(topicOpen ? '⌄' : '›', () => { prefs.expanded['topic:' + t.id] = !topicOpen; save(); render(); }, { ariaLabel: 'Desplegar ' + t.name });
+            toggle.dataset.focusKey = 'topic-toggle-' + t.id;
+            toggle.setAttribute('aria-expanded', !!topicOpen); toggle.setAttribute('aria-controls', resources.id);
+            const link = selectedButton(button(t.name, () => navigate({ subject: s.id, topic: t.id })), s, t);
+            link.dataset.focusKey = t.id;
+            topicRow.append(toggle, link); group.append(topicRow, resources); resources.hidden = !topicOpen;
+            t.resources.filter(r => !query || !r.node.classList.contains('search-hidden')).forEach(r => {
+              const link = selectedButton(button('', () => r.node.click(), { className: 'hub-button hub-tree-resource' }), s, t, r);
+              link.dataset.focusKey = r.id;
+              const icon = r.node.querySelector('.icon'); if (icon) link.append(icon.cloneNode(true));
+              link.append(make('span', { textContent: r.name })); resources.append(link);
+            });
+          });
+        });
+        tree.replaceChildren(frag);
+        tree.querySelectorAll('.hub-tree-children').forEach(node => {
+          const open = !node.hidden, old = previousGroups.get(node.id);
+          window.HubMotion.expand(node, open, old && old.open !== String(open) ? old.height : undefined);
+        });
+        if (focused) [...tree.querySelectorAll('button')].find(b => b.dataset.focusKey === focused)?.focus({ preventScroll: true });
+      }
+      function renderBreadcrumbs() {
+        breadcrumbs.replaceChildren(); breadcrumbs.hidden = !selected;
+        if (!selected) return;
+        breadcrumbs.append(button('HUB', () => { clearResource(); selected = null; temporarySubject = null; setHash(null); render(); }));
+        const s = catalog.find(s => s.id === selected.subject);
+        if (!s) return;
+        breadcrumbs.append(' / ', button(s.name, () => navigate({ subject: s.id })));
+        const t = s.topics.find(t => t.id === selected.topic);
+        if (t) breadcrumbs.append(' / ', button(t.name, () => navigate({ subject: s.id, topic: t.id })));
+        const r = t?.resources.find(r => r.id === selected.resource);
+        if (r) breadcrumbs.append(' / ', make('span', { textContent: r.name }));
+      }
+      function render() {
+        document.body.dataset.hubView = prefs.view; document.body.dataset.hubDensity = prefs.density;
+        workspace.style.setProperty('--hub-sidebar-width', prefs.sidebarWidth + 'px');
+        resizer.setAttribute('aria-valuenow', Math.round(prefs.sidebarWidth));
+        const query = normalize(search.value.trim());
+        const subjects = visibleSubjects();
+        let matches = 0, total = 0;
+        catalog.forEach(s => {
+          const visible = subjects.includes(s); let found = 0;
+          s.topics.forEach(t => {
+            let topicMatches = 0;
+            t.resources.forEach(r => {
+              const match = !query || normalize(s.name + ' ' + t.name + ' ' + r.node.textContent).includes(query);
+              r.node.classList.toggle('search-hidden', !match);
+              if (match) topicMatches++;
+            });
+            found += topicMatches; if (visible) total += t.resources.length;
+            t.node.classList.toggle('search-hidden', !!query && !topicMatches);
+            const open = !!query && topicMatches > 0 || isTopicOpen(t);
+            t.node.classList.toggle('open', open); t.title.setAttribute('aria-expanded', open);
+            const topicContent = t.node.querySelector('.topic-content');
+            topicContent.inert = !open; topicContent.setAttribute('aria-hidden', !open);
+            t.node.hidden = prefs.view === 'explorer' && !query && !!selected?.topic && selected.subject === s.id && selected.topic !== t.id;
+          });
+          if (visible) matches += found;
+          s.node.classList.toggle('search-hidden', !!query && !found);
+          const scoped = prefs.view === 'grid' || prefs.view === 'explorer';
+          s.node.hidden = !visible || (!query && scoped && selected?.subject !== s.id) || !!inlineResource;
+          s.node.classList.add('in');
+          const open = !!query || prefs.view !== 'list' || isSubjectOpen(s);
+          window.HubMotion.expand(s.body, open);
+          const toggle = subjectButtons.get(s.id);
+          toggle.hidden = prefs.view !== 'list'; toggle.textContent = open ? 'Contraer' : 'Expandir'; toggle.setAttribute('aria-expanded', open);
+        });
+        // Reordenar los mismos nodos; nunca se clonan recursos ni se mantienen catálogos por vista.
+        // No mover nodos que ya están en su posición: preserva las transiciones de temas.
+        ordered().forEach((s, index) => {
+          if (content.children[index] !== s.node) content.insertBefore(s.node, content.children[index] || resourcePanel);
+        });
+        $('search-count').textContent = query ? `${matches} resultado${matches === 1 ? '' : 's'}` : `${total} recursos`;
+        $('search-empty').classList.toggle('in', !!query && !matches);
+        modeTitle.textContent = modes.find(m => m[0] === prefs.view)[1];
+        sidebarToggle.hidden = prefs.view !== 'explorer';
+        sidebarToggle.setAttribute('aria-expanded', !prefs.sidebarCollapsed);
+        sidebarToggle.textContent = prefs.sidebarCollapsed ? 'Explorar asignaturas' : 'Ocultar explorador';
+        overview.hidden = prefs.view !== 'grid' || !selected;
+        expandAll.hidden = collapseAll.hidden = prefs.view === 'grid' && !selected && !query;
+        tiles.hidden = prefs.view !== 'grid' || !!query;
+        tiles.replaceChildren();
+        if (!tiles.hidden) subjects.forEach(s => {
+          const tile = button('', () => navigate({ subject: s.id }), { className: 'hub-button hub-subject-card' });
+          tile.style.setProperty('--accent', s.accent); tile.setAttribute('aria-pressed', selected?.subject === s.id);
+          tile.append(iconFor(s), make('strong', { textContent: s.name }), make('span', { className: 'hub-muted', textContent: `${s.topics.length} ${s.topics.length === 1 ? 'tema' : 'temas'} · ${s.topics.reduce((n, t) => n + t.resources.length, 0)} recursos` }), make('span', { textContent: 'Ver contenido' }));
+          tiles.append(tile);
+        });
+        sidebar.hidden = resizer.hidden = prefs.view !== 'explorer' || prefs.sidebarCollapsed;
+        workspace.classList.toggle('sidebar-collapsed', prefs.sidebarCollapsed);
+        if (prefs.view === 'explorer') renderTree(subjects.filter(s => !query || !s.node.classList.contains('search-hidden')), query);
+        renderBreadcrumbs();
+        empty.hidden = !!query || (!!subjects.length && (prefs.view === 'original' || prefs.view === 'list' || !!selected));
+        empty.replaceChildren(make('p', { textContent: subjects.length ? 'Elige una asignatura para empezar a estudiar.' : 'Has ocultado todas las asignaturas. Puedes recuperarlas en Ajustes.' }));
+        if (!subjects.length) empty.append(button('Mostrar asignaturas', openSettings));
+        resourcePanel.hidden = !inlineResource;
+        document.querySelectorAll('.nav-links a').forEach(link => {
+          const s = catalog.find(s => '#' + s.id === link.getAttribute('href'));
+          if (s) link.hidden = prefs.hidden.includes(s.id);
+        });
+      }
+
+      // ---------- NAVEGACIÓN común: enlaces, calendario, historial y última visita ----------
+      function resolve(target) {
+        const s = catalog.find(s => s.id === target?.subject); if (!s) return null;
+        const t = s.topics.find(t => t.id === target.topic);
+        const r = t?.resources.find(r => r.id === target.resource);
+        return { subject: s.id, topic: t?.id || null, resource: r?.id || null };
+      }
+      function fromHash() {
+        let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return null; }
+        for (const s of catalog) {
+          if (s.id === id) return { subject: s.id };
+          for (const t of s.topics) {
+            if (t.id === id) return { subject: s.id, topic: t.id };
+            const r = t.resources.find(r => r.id === id);
+            if (r) return { subject: s.id, topic: t.id, resource: r.id };
+          }
+        }
+        return null;
+      }
+      function setHash(target) {
+        const hash = target ? '#' + encodeURIComponent(target.resource || target.topic || target.subject) : '';
+        if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
+      }
+      function navigate(target, { history = true, scroll = true, openResource = true, restoreSections = false } = {}) {
+        target = resolve(target); if (!target) return;
+        clearResource(); selected = target;
+        temporarySubject = prefs.hidden.includes(target.subject) ? target.subject : null;
+        search.value = '';
+        if (!restoreSections) {
+          prefs.expanded['subject:' + target.subject] = true;
+          if (target.topic) prefs.expanded['topic:' + target.topic] = true;
+        }
+        remember(target); save();
+        if (history) setHash(target);
+        if (prefs.view === 'explorer' && matchMedia('(max-width: 760px)').matches) { prefs.sidebarCollapsed = true; save(); }
+        render();
+        window.HubMotion.enter(content);
+        if (target.resource && openResource && prefs.view === 'explorer') {
+          const resource = catalog.find(s => s.id === target.subject).topics.find(t => t.id === target.topic).resources.find(r => r.id === target.resource);
+          showInline(resource.node);
+        }
+        if (scroll) {
+          const node = target.topic ? $(target.topic) : $(target.subject);
+          node.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+          const focus = target.topic ? node.querySelector('.topic-title') : node.querySelector('h2');
+          focus.tabIndex = focus.tabIndex < 0 ? -1 : focus.tabIndex; focus.focus({ preventScroll: true });
+        }
+        live.textContent = temporarySubject ? 'Asignatura oculta abierta temporalmente. Tu preferencia se conserva.' : '';
+      }
+      function showInline(card) {
+        const url = new URL(card.dataset.src || card.getAttribute('href'), location.href);
+        if (!card.dataset.modal && (url.origin !== location.origin || !/\.(html?|pdf)$/i.test(url.pathname))) return false;
+        inlineResource = card.id; render();
+        document.dispatchEvent(new CustomEvent('hub:open-resource', { detail: { card, inline: true } }));
+        $('hub-resource-title').focus({ preventScroll: true });
+        return true;
+      }
+      document.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const card = event.target.closest('.card');
+        if (card && main.contains(card)) {
+          const s = catalog.find(s => s.node.contains(card)), t = s?.topics.find(t => t.node.contains(card));
+          if (!t) return;
+          selected = { subject: s.id, topic: t.id, resource: card.id }; remember(selected); save();
+          if (prefs.view === 'explorer') {
+            navigate(selected, { scroll: false, openResource: false });
+            if (showInline(card)) event.preventDefault();
+          } else if (!card.dataset.modal && !card.hasAttribute('download') && card.target !== '_blank') {
+            const url = new URL(card.getAttribute('href'), location.href);
+            if (url.origin === location.origin && /\.(html?|pdf)$/i.test(url.pathname)) {
+              event.preventDefault();
+              document.dispatchEvent(new CustomEvent('hub:open-resource', { detail: { card, inline: false } }));
+            }
+          }
+          return;
+        }
+        const link = event.target.closest('a[href^="#"]'); if (!link) return;
+        const id = link.getAttribute('href').slice(1);
+        const s = catalog.find(s => s.id === id);
+        if (s) { event.preventDefault(); navigate({ subject: s.id }); }
+      });
+      window.addEventListener('popstate', () => {
+        const target = fromHash();
+        if (target) navigate(target, { history: false });
+        else { clearResource(); selected = null; temporarySubject = null; render(); }
+      });
+      search.addEventListener('input', () => { clearResource(); render(); });
+      document.addEventListener('hub:exams-updated', event => {
+        exams = Array.isArray(event.detail) ? event.detail : []; examsLoaded = true;
+        if (prefs.sort === 'exam') { render(); if (settings.open) renderOrder(); }
+        examNote();
+      });
+      function examNote() {
+        $('hub-exam-sort-note').textContent = prefs.sort === 'exam'
+          ? (examsLoaded ? 'Los próximos exámenes del calendario van primero; sin examen se conserva el orden manual.' : 'Esperando al calendario. Mientras tanto se conserva el orden manual.') : 'Al reordenar se activa el orden manual.';
+      }
+
+      // ---------- AJUSTES y vista previa; solo metadatos, nunca copias de recursos ----------
+      function preview(mode) {
+        const description = modes.find(m => m[0] === mode);
+        const box = $('hub-preview'); box.replaceChildren(make('strong', { textContent: 'Vista previa · ' + description[1] }));
+        const layout = make('div', { className: 'hub-preview-layout' }); layout.dataset.mode = mode;
+        const sample = ordered().slice(0, mode === 'grid' ? 4 : 2);
+        if (mode === 'explorer') {
+          layout.append(make('div', { textContent: sample.map(s => '⌄ ' + s.name).join(' · ') }), make('div', { textContent: (sample[0]?.topics[0]?.name || 'Tema seleccionado') + ' · ' + (sample[0]?.topics[0]?.resources[0]?.name || 'Panel del recurso seleccionado') }));
+        } else sample.forEach(s => layout.append(make('div', { textContent: (mode === 'list' ? '› ' : '') + s.name + (mode === 'grid' ? ` · ${s.topics.length} ${s.topics.length === 1 ? 'tema' : 'temas'}` : ' / ' + (s.topics[0]?.name || 'Sin temas')) })));
+        box.append(layout, make('p', { className: 'hub-muted', textContent: description[2] }));
+      }
+      function setView(mode) {
+        clearResource(); if (selected?.resource) { selected = { ...selected, resource: null }; setHash(selected); }
+        prefs.view = mode; save(); render(); syncSettings(); preview(mode);
+        main.classList.remove('hub-view-enter'); void main.offsetWidth; main.classList.add('hub-view-enter');
+      }
+      modes.forEach(([id, name, description]) => {
+        const option = make('div', { className: 'hub-view-option' }); option.dataset.mode = id;
+        const mini = make('div', { className: 'hub-mini hub-mini-' + id }); mini.setAttribute('aria-hidden', 'true');
+        for (let n = 0; n < 4; n++) mini.append(make('i'));
+        const choose = button(name, () => setView(id)); choose.dataset.choose = id;
+        const peek = button('Vista previa', () => preview(id), { ariaLabel: 'Vista previa de ' + name });
+        option.append(mini, choose, make('small', { textContent: description }), peek); $('hub-view-options').append(option);
+      });
+      function renderOrder(focusKey) {
+        const list = $('hub-order-list'); list.replaceChildren();
+        ordered().forEach((s, index, all) => {
+          const row = make('li', { className: 'hub-order-row' }); row.dataset.subject = s.id;
+          const handle = make('span', { className: 'hub-drag-handle', textContent: '⠿', draggable: true, title: 'Arrastrar ' + s.name });
+          handle.setAttribute('aria-hidden', 'true');
+          handle.addEventListener('dragstart', event => { event.dataTransfer.setData('text/plain', s.id); event.dataTransfer.effectAllowed = 'move'; });
+          row.addEventListener('dragover', event => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; row.classList.add('drag-over'); });
+          row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+          row.addEventListener('drop', event => { event.preventDefault(); row.classList.remove('drag-over'); reorder(event.dataTransfer.getData('text/plain'), s.id); });
+          handle.addEventListener('dragend', () => list.querySelectorAll('.drag-over').forEach(r => r.classList.remove('drag-over')));
+          const checkbox = make('input', { type: 'checkbox', checked: !prefs.hidden.includes(s.id) }); checkbox.dataset.focusKey = s.id + '-visible';
+          checkbox.addEventListener('change', () => {
+            prefs.hidden = checkbox.checked ? prefs.hidden.filter(id => id !== s.id) : [...prefs.hidden, s.id];
+            if (!checkbox.checked && selected?.subject === s.id) { clearResource(); selected = null; setHash(null); }
+            temporarySubject = null; save(); render();
+          });
+          const label = make('label', {}, checkbox, s.name);
+          const up = button('Subir', () => reorder(s.id, all[index - 1]?.id, false, s.id + '-up'), { disabled: index === 0, ariaLabel: 'Subir ' + s.name }); up.dataset.focusKey = s.id + '-up';
+          const down = button('Bajar', () => reorder(s.id, all[index + 1]?.id, true, s.id + '-down'), { disabled: index === all.length - 1, ariaLabel: 'Bajar ' + s.name }); down.dataset.focusKey = s.id + '-down';
+          row.append(handle, label, up, down); list.append(row);
+        });
+        if (focusKey) {
+          const target = [...list.querySelectorAll('[data-focus-key]')].find(n => n.dataset.focusKey === focusKey);
+          (target?.disabled ? target.closest('li').querySelector('input') : target)?.focus();
+        }
+      }
+      function reorder(id, target, after = false, focusKey) {
+        if (id === target || !catalog.some(s => s.id === id) || !catalog.some(s => s.id === target)) return;
+        const order = ordered().map(s => s.id).filter(key => key !== id);
+        order.splice(order.indexOf(target) + (after ? 1 : 0), 0, id);
+        prefs.order = order; prefs.sort = 'manual'; save('Orden de asignaturas guardado.'); render(); syncSettings(false); renderOrder(focusKey);
+      }
+      function syncSettings(withOrder = true) {
+        $('hub-compact').checked = prefs.density === 'compact'; $('hub-remember').checked = prefs.rememberLast;
+        $('hub-default-topics').value = prefs.defaultTopics; $('hub-sort').value = prefs.sort;
+        document.querySelectorAll('.hub-view-option').forEach(option => {
+          const active = option.dataset.mode === prefs.view;
+          option.classList.toggle('active', active);
+          const choose = option.querySelector('[data-choose]'); choose.setAttribute('aria-pressed', active);
+          choose.textContent = (active ? '✓ ' : '') + modes.find(m => m[0] === option.dataset.mode)[1];
+        });
+        if (withOrder) renderOrder(); examNote();
+      }
+      function openSettings() { syncSettings(); preview(prefs.view); settings.showModal(); window.HubMotion.enter(settings); }
+      $('hub-settings-open').addEventListener('click', openSettings);
+      $('hub-settings-close').addEventListener('click', () => settings.close());
+      settings.addEventListener('click', event => { if (event.target === settings) { const r = settings.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) settings.close(); } });
+      $('hub-compact').addEventListener('change', event => { prefs.density = event.target.checked ? 'compact' : 'comfortable'; save(); render(); });
+      $('hub-remember').addEventListener('change', event => { prefs.rememberLast = event.target.checked; prefs.lastVisited = prefs.rememberLast && selected ? { ...selected } : null; save(); });
+      $('hub-default-topics').addEventListener('change', event => {
+        prefs.defaultTopics = event.target.value;
+        for (const key of Object.keys(prefs.expanded)) if (key.startsWith('topic:')) delete prefs.expanded[key];
+        save(); render();
+      });
+      $('hub-sort').addEventListener('change', event => { prefs.sort = event.target.value; save(); render(); syncSettings(); });
+      $('hub-show-all').addEventListener('click', () => { prefs.hidden = []; temporarySubject = null; save(); render(); syncSettings(); });
+      $('hub-reset').addEventListener('click', () => {
+        clearResource(); prefs = P.defaults(catalog.map(s => s.id)); selected = null; temporarySubject = null; search.value = ''; setHash(null);
+        save('Configuración original restaurada.'); render(); syncSettings(); preview(prefs.view);
+      });
+      function resize(width) { prefs.sidebarWidth = Math.max(200, Math.min(480, width)); workspace.style.setProperty('--hub-sidebar-width', prefs.sidebarWidth + 'px'); resizer.setAttribute('aria-valuenow', Math.round(prefs.sidebarWidth)); }
+      let drag = null;
+      resizer.addEventListener('pointerdown', event => { if (event.button !== 0) return; drag = { x: event.clientX, width: sidebar.getBoundingClientRect().width }; resizer.setPointerCapture(event.pointerId); event.preventDefault(); });
+      resizer.addEventListener('pointermove', event => { if (drag) resize(drag.width + event.clientX - drag.x); });
+      resizer.addEventListener('lostpointercapture', () => { if (drag) { drag = null; save(); } });
+      resizer.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault(); resize(event.key === 'Home' ? 200 : event.key === 'End' ? 480 : prefs.sidebarWidth + (event.key === 'ArrowLeft' ? -20 : 20)); save();
+      });
+      window.addEventListener('storage', event => {
+        if (event.key !== P.KEY && event.key !== null) return;
+        prefs = P.read(storage, catalog); clearResource(); temporarySubject = null;
+        if (selected && prefs.hidden.includes(selected.subject)) selected = null;
+        render(); if (settings.open) { syncSettings(); preview(prefs.view); }
+      });
+      render();
+      // El visor se registra en el siguiente script, antes de restaurar recursos.
+      window.addEventListener('DOMContentLoaded', () => {
+        const explicit = fromHash();
+        const last = prefs.rememberLast && prefs.lastVisited && !prefs.hidden.includes(prefs.lastVisited.subject) ? prefs.lastVisited : null;
+        if (explicit || last) navigate(explicit || last, { history: false, scroll: !!explicit, restoreSections: !explicit?.resource });
+      }, { once: true });
+      return { catalog, navigate };
+    })();
     // ---------- PANEL LATERAL DE EXÁMENES ----------
     (() => {
       /* ============================================================
@@ -1411,25 +2018,11 @@
 
       /* ---------- navegación al hacer clic en un examen ---------- */
       function goTo(e) {
-        const search = document.getElementById('global-search');
-        if (search && search.value) { search.value = ''; search.dispatchEvent(new Event('input')); }
-        const sec = document.getElementById(e.asignatura);
-        if (!sec) return;
+        const subject = window.HubOrganization.catalog.find(s => s.id === e.asignatura);
+        if (!subject) return;
+        const topic = subject.topics.find(t => new RegExp('^Tema\\s*' + e.tema + '\\b', 'i').test(t.name));
         if (!window.matchMedia(WIDE).matches) setOpen(false, false);
-        sec.classList.add('in');
-        let target = sec;
-        if (e.tema) {
-          const re = new RegExp('^Tema\\s*' + e.tema + '\\b', 'i');
-          const title = [...sec.querySelectorAll('.topic-title')].find(t => re.test(t.textContent.trim()));
-          if (title) {
-            title.closest('.topic').classList.add('open');
-            title.setAttribute('aria-expanded', 'true');
-            target = title;
-          }
-        }
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
-        setTimeout(() => target.classList.remove('flash'), 1700);
+        window.HubOrganization.navigate({ subject: subject.id, topic: topic?.id || null });
       }
 
       /* ---------- render ---------- */
@@ -1489,6 +2082,7 @@
         const today = startOfToday();
         const subj = subjFilter.value;
         const all = Object.values(exams);
+        document.dispatchEvent(new CustomEvent('hub:exams-updated', { detail: all }));
         const bySubj = all.filter(e => !subj || e.asignatura === subj);
         const isPast = (e) => parseDate(e.fecha) < today;
         const cmp = (a, b) => a.fecha.localeCompare(b.fecha) || (a.hora || '').localeCompare(b.hora || '') || a.titulo.localeCompare(b.titulo, 'es');
@@ -1833,12 +2427,16 @@
       });
 
       function reset() {
+        document.getElementById('hub-resource-body').replaceChildren();
         if (cleanup) { try { cleanup(); } catch {} cleanup = null; }
         bodyEl.replaceChildren();      // al quitar el iframe/vídeo se detiene la reproducción
       }
 
-      function openViewer(card) {
-        const kind = card.dataset.modal;
+      function openViewer(card, inline = false) {
+        const kind = card.dataset.modal || 'frame';
+        const titleEl = document.getElementById(inline ? 'hub-resource-title' : 'v-title');
+        const bodyEl = document.getElementById(inline ? 'hub-resource-body' : 'v-body');
+        const linkEl = document.getElementById(inline ? 'hub-resource-link' : 'v-link');
         const title = card.dataset.title || (card.querySelector('strong') || {}).textContent || '';
         const src = card.dataset.src || card.getAttribute('href') || '';
         reset();
@@ -1865,8 +2463,13 @@
           linkEl.href = src;
           linkEl.hidden = false;
         }
-        dlg.showModal();
+        if (!inline) dlg.showModal();
+        else window.HubMotion.enter(document.getElementById('hub-resource'));
+        const frame = bodyEl.querySelector('iframe');
+        if (frame) frame.addEventListener('load', () => window.HubMotion.enter(frame), { once: true });
       }
+      document.addEventListener('hub:open-resource', event => openViewer(event.detail.card, event.detail.inline));
+      document.addEventListener('hub:close-resource', reset);
 
       document.addEventListener('click', (ev) => {
         const card = ev.target.closest('.card[data-modal]');
