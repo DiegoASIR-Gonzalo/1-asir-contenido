@@ -20,5 +20,4 @@
 [0.046, "o", "\u001b[0;94m               Local time:\u001b[0m Wed 2026-11-11 13:53:32 CET\r\n\u001b[0;94m           Universal time:\u001b[0m Wed 2026-11-11 12:53:32 UTC\r\n\u001b[0;94m                 RTC time:\u001b[0m Wed 2026-11-11 12:53:32\r\n\u001b[0;94m                Time zone:\u001b[0m Europe/Madrid (CET, +0100)\r\n\u001b[0;94mSystem clock synchronized:\u001b[0m yes\r\n\u001b[0;94m              NTP service:\u001b[0m active\r\n\u001b[0;94m          RTC in local TZ:\u001b[0m no\r\n"]
 [0.000, "o", "\u001b]0;diego@diego:~\u0007"]
 [0.000, "o", "\u001b[?2004h[diego@diego ~]$ "]
-[1.586, "o", "\u001b[?2004l\r\r\nexit\r\n"]
-[0.001, "x", "0"]
+
