@@ -209,6 +209,49 @@
   .otras-panel{left:auto;right:0;border-right:0;border-left:1px solid rgba(255,255,255,.12);box-shadow:-8px 0 28px rgba(0,0,0,.45);transform:translateX(100%)}
   a.act-item{text-decoration:none}
 
+  /* ===== Barra lateral de apartados (Otras Cosas › Configuración › "Barra lateral"), al estilo del dock de GNOME ===== */
+  .dock{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:16;display:flex;flex-direction:column;gap:4px;padding:6px;
+    background:var(--barra);border:1px solid rgba(255,255,255,.12);border-left:0;border-radius:0 10px 10px 0;box-shadow:8px 0 28px rgba(0,0,0,.45)}
+  .dock[hidden]{display:none}
+  .dock-btn{position:relative;width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;border:0;border-radius:8px;color:#fff;cursor:pointer;transition:background .2s ease}
+  .dock-btn:hover,.dock-btn.abierto{background:rgba(255,255,255,.14)}
+  .dock-sep{height:1px;margin:4px 6px;background:rgba(255,255,255,.12)}
+  /* Nombre del apartado al pasar el ratón (mismo aspecto que los globos de ayuda) */
+  .dock-btn::after{content:attr(data-nombre);position:absolute;left:calc(100% + 12px);top:50%;transform:translate(-4px,-50%);white-space:nowrap;pointer-events:none;
+    background:#241f31;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 12px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.45);
+    opacity:0;transition:opacity .2s ease,transform .2s ease}
+  .dock-btn:hover::after,.dock-btn:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+  /* En modo lateral los apartados se abren desde el dock. Se oculta también el grupo
+     que duelo.js crea después y donde aventura.js inserta su botón, sin eliminar sus eventos. */
+  body.con-dock .barra > :not(.sr-only):not(#reloj):not(#btn-restaurar){display:none!important} /* duelo.js asigna display:flex en línea */
+  body.con-dock #btn-atajos{display:none}
+  /* Columnas simétricas: restaurar la ventana no desplaza el reloj del centro. */
+  body.con-dock .barra{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  body.con-dock #reloj{grid-column:2;grid-row:1}
+  body.con-dock #btn-restaurar{grid-column:1;grid-row:1;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media (min-width:721px){
+    body.con-dock .ventana{width:min(1100px,calc(100% - 140px))}   /* deja sitio a la barra lateral a ambos lados */
+    /* El panel empieza en el borde de la pantalla y la barra lateral va encima: así no queda una franja vacía a su izquierda.
+       Se deja un margen de 58 px para que el contenido no quede tapado por la barra (310 px de contenido + 58 px). */
+    body.con-dock .act-panel:not(.otras-panel){padding-left:58px;width:min(368px,88vw)}
+  }
+  @media (max-width:720px){   /* en pantallas estrechas la barra pasa abajo, en horizontal */
+    .dock{top:auto;bottom:0;left:50%;transform:translateX(-50%);flex-direction:row;border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:10px 10px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.45)}
+    .dock-sep{width:1px;height:auto;margin:6px 4px}
+    .dock-btn::after{display:none}
+    body.con-dock .ventana{margin-bottom:76px}
+    body.con-dock .act-panel{bottom:64px}
+    body.con-dock .aviso{bottom:78px}
+  }
+  @media (prefers-reduced-motion:reduce){.dock-btn,.dock-btn::after{transition:none}}
+  /* Configuración › Colores de la interfaz: mismos controles que el panel de personalización */
+  .cfg-colores{padding:2px 16px 6px}
+  .cfg-colores .fila{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:14px}
+  .cfg-colores input[type=color]{width:42px;height:26px;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:none;cursor:pointer}
+  .cfg-colores p{font-size:12px;color:#c0bfbc;margin-bottom:8px}
+  .cfg-colores .reset{width:100%;font:inherit;background:#2e2c33;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 8px;cursor:pointer}
+  .cfg-colores .reset:hover{background:var(--acento);border-color:var(--acento)}
+
   /* ===== Ventana de actividad: enunciado + terminal (misma terminal que la principal) ===== */
   /* La ventana flota sobre el escritorio (sin fondo oscuro): la posición y el tamaño los pone el script */
   .act-fondo{position:fixed;inset:0;z-index:30;pointer-events:auto}
@@ -400,66 +443,6 @@
   .atj-nota code{font:12px "Ubuntu Mono","DejaVu Sans Mono",monospace;background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px}
   .atj-prueba{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#26a269;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
   @media (prefers-reduced-motion:reduce){.atj-ventana{transition:none}}
-
-  /* ===== Organización de los apartados (Otras Cosas › Configuración) =====
-     "barra"   = Actividades, Aventura, Duelo… en la barra superior (como siempre)
-     "lateral" = dock a la izquierda con un icono por apartado, como en Ubuntu.
-     El script mueve los mismos botones de un sitio a otro: no se duplican ni pierden sus eventos. */
-  :root{--dock-w:72px}
-  @media (max-width:720px){:root{--dock-w:56px}}
-  .dock{position:fixed;left:0;top:30px;bottom:0;z-index:16;width:var(--dock-w);display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0;
-    background:rgba(26,26,26,.94);border-right:1px solid rgba(255,255,255,.08)}
-  .dock[hidden]{display:none}
-  /* !important: Aventura y Duelo ponen estilos propios a sus botones por #id (más fuertes que una clase); en el dock mandan estas reglas */
-  .dock .barra-btn{position:relative!important;display:grid!important;place-items:center!important;flex:none!important;box-sizing:border-box!important;
-    width:calc(var(--dock-w) - 24px)!important;height:calc(var(--dock-w) - 24px)!important;min-width:0!important;min-height:0!important;max-width:none!important;
-    margin:0!important;padding:0!important;border:0!important;border-radius:12px!important;box-shadow:none!important;transform:none!important;animation:none!important;
-    background:none!important;color:#fff!important;font-size:0!important;line-height:1!important;text-indent:0!important;overflow:visible!important}
-  .dock .barra-btn:hover,.dock .barra-btn[aria-expanded="true"]{background:rgba(255,255,255,.16)!important}
-  .dock .barra-btn > :not(.dock-ico){display:none!important}   /* adornos internos del botón (contadores, texto…): el dock solo muestra el icono */
-  .dock-ico{display:grid!important;place-items:center;color:#fff!important;opacity:1!important;font:700 18px system-ui,sans-serif}
-  .dock-ico svg{width:60%;height:60%;min-width:24px;min-height:24px}
-  /* punto naranja del apartado abierto (como las apps abiertas del dock de Ubuntu) */
-  .dock > :not(.barra-btn){display:contents!important}   /* contenedores ajenos (duelo.js mete sus botones en un div flex): no deben alterar la columna del dock */
-  .dock .barra-btn::before{content:none!important}
-  .dock .barra-btn[aria-expanded="true"]::before{content:""!important;position:absolute;left:-12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--acento)}
-  /* nombre del apartado al pasar el ratón o enfocar con el teclado */
-  .dock .barra-btn::after{content:attr(data-etiqueta)!important;position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);z-index:3;
-    background:#241f31;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 10px;font-size:13px;font-weight:500;white-space:nowrap;
-    opacity:0;pointer-events:none;transition:opacity .15s ease}
-  .dock .barra-btn:hover::after,.dock .barra-btn:focus-visible::after{opacity:1}
-  body.org-lateral{padding-left:var(--dock-w)}
-  body.org-lateral .barra{margin-left:calc(-1 * var(--dock-w));justify-content:center}   /* la barra sigue ocupando todo el ancho; el reloj queda centrado */
-  body.org-lateral #btn-otras{position:absolute;right:14px}
-  body.org-lateral #btn-restaurar{position:absolute;left:calc(var(--dock-w) + 14px)}
-  body.org-lateral .act-panel:not(.otras-panel){left:var(--dock-w)}   /* el panel de actividades sale desde el borde del dock */
-  @media (prefers-reduced-motion:reduce){.dock .barra-btn::after{transition:none}}
-
-  /* Ventana de Configuración (flota sin bloquear la página) */
-  .org-ventana{position:fixed;left:50%;top:50%;z-index:35;width:min(520px,calc(100% - 24px));max-height:calc(100% - 80px);overflow:auto;border-radius:12px;
-    background:var(--ventana);box-shadow:0 20px 60px rgba(0,0,0,.55);opacity:0;transform:translate(-50%,-48%);transition:opacity .2s ease,transform .2s ease}
-  .org-ventana[hidden]{display:none}
-  .org-ventana.visible{opacity:1;transform:translate(-50%,-50%)}
-  .org-cuerpo{padding:4px 20px 20px}
-  .org-cuerpo h3{font-size:15px;margin-bottom:4px}
-  .org-cuerpo p{font-size:13px;color:#c0bfbc;margin-bottom:14px}
-  .org-opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-  .org-op{display:block;cursor:pointer}
-  .org-card{display:flex;flex-direction:column;gap:6px;height:100%;padding:10px;border:2px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(0,0,0,.18);transition:border-color .2s ease,background .2s ease}
-  .org-op:hover .org-card{background:rgba(255,255,255,.07)}
-  .org-op input:checked + .org-card{border-color:var(--acento);background:rgba(195,65,19,.16)}
-  .org-op input:focus-visible + .org-card{outline:2px solid var(--marca);outline-offset:2px}
-  .org-card b{font-size:14px}
-  .org-card small{font-size:12px;color:#c0bfbc;line-height:1.35}
-  /* Miniatura de cada organización */
-  .org-mini{position:relative;height:76px;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,var(--escritorio-1),var(--escritorio-2))}
-  .org-mini .m-top{position:absolute;left:0;right:0;top:0;height:9px;background:#1a1a1a;display:flex;align-items:center;gap:4px;padding:0 6px}
-  .org-mini .m-top i{width:14px;height:4px;border-radius:2px;background:#bbb}
-  .org-mini .m-dock{position:absolute;left:0;top:9px;bottom:0;width:15%;background:rgba(26,26,26,.94);display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:7px}
-  .org-mini .m-dock i{width:9px;height:9px;border-radius:3px;background:#bbb}
-  .org-mini .m-win{position:absolute;left:10%;right:8%;top:24%;bottom:12%;border-radius:3px;background:var(--ventana);box-shadow:0 2px 6px rgba(0,0,0,.4)}
-  .org-mini.lat .m-win{left:24%}
-  @media (prefers-reduced-motion:reduce){.org-ventana,.org-card{transition:none}}
 </style>
 <!-- Aventura guiada: pantalla completa con lecciones cortas (contenido en aventura/aventura-datos.js) -->
 <link rel="stylesheet" href="aventura/aventura.css">
@@ -478,8 +461,6 @@
        Para añadir subapartados nuevos mira el bloque "OTRAS COSAS" del script (array OTRAS_COSAS). -->
   <button class="barra-btn" id="btn-otras" type="button" aria-expanded="false" aria-controls="panel-otras">Otras Cosas</button>
 </header>
-<!-- Dock lateral (solo se ve con la organización "Barra lateral", Otras Cosas › Configuración). Lo rellena el script de ORGANIZACIÓN. -->
-<nav class="dock" id="dock" aria-label="Apartados" hidden></nav>
 
 <main class="ventana">
   <div class="titulo">
@@ -567,7 +548,30 @@
     <h2>Otras Cosas</h2><p>Recursos extra de la guía.</p>
   </div>
   <div class="act-lista" id="otras-lista"></div>
+  <!-- Vista "Configuración" del panel (se muestra al pulsar su fila; lógica en el bloque "ORGANIZACIÓN DE LOS APARTADOS") -->
+  <div class="act-lista" id="otras-config" hidden>
+    <button class="act-item" id="config-volver" type="button"><span class="act-num">←</span><span class="act-txt"><b>Volver</b></span></button>
+    <div class="act-cab">
+      <h2>Organización de los apartados</h2>
+      <p id="config-desc"></p>
+      <select id="config-org" aria-label="Organización de los apartados"></select>
+    </div>
+    <div class="act-cab">
+      <h2>Colores de la interfaz</h2>
+      <p>Barra superior, ventana, paneles y acento. El escritorio solo se ve si no hay imagen ni animación de fondo, y los colores de la terminal se cambian en el botón cuadriculado.</p>
+      <select id="config-tema" aria-label="Tema de colores de la interfaz"></select>
+    </div>
+    <div class="cfg-colores">
+      <div id="config-colores"></div>
+      <p id="config-contraste" hidden></p>
+      <button class="reset" id="config-reset-colores" type="button">Restablecer colores</button>
+    </div>
+  </div>
 </aside>
+
+<!-- Barra lateral de apartados: se rellena y se muestra desde el script (Otras Cosas › Configuración). Va aquí, en el HTML, para que
+     el diálogo de una actividad también la bloquee mientras está abierto. -->
+<nav class="dock" id="dock" aria-label="Apartados" hidden></nav>
 
 <!-- Ventana de una actividad: enunciado arriba y terminal interactiva debajo.
      Flota sobre el escritorio: se mueve arrastrando la barra de título y se redimensiona desde bordes y esquinas
@@ -632,19 +636,6 @@
     <div class="atj-lista" id="atj-lista" tabindex="0" aria-label="Lista de atajos de teclado">
       <p class="atj-vacio" id="atj-vacio" hidden></p>
     </div>
-  </div>
-</section>
-
-<!-- Configuración (Otras Cosas › Configuración): las opciones se generan desde ORGANIZACIONES en el script de ORGANIZACIÓN -->
-<section class="org-ventana" id="org-ventana" role="dialog" aria-modal="false" aria-labelledby="org-titulo" hidden>
-  <div class="titulo">
-    <span id="org-titulo">Configuración</span>
-    <button class="min" id="org-cerrar" type="button" aria-label="Cerrar la configuración">✕</button>
-  </div>
-  <div class="org-cuerpo">
-    <h3>Organización de los apartados</h3>
-    <p>Elige dónde se colocan Actividades, Aventura, Duelo y el resto de apartados.</p>
-    <div class="org-opciones" id="org-opciones" role="radiogroup" aria-label="Organización de los apartados"></div>
   </div>
 </section>
 
@@ -5103,7 +5094,7 @@ const OTRAS_COSAS = [
   { titulo: 'Examen · tema 3', desc: 'Regex, sed, awk y ejercicios resueltos', href: 'chuleta.html#s-tema3' },
   { titulo: 'Particionado', desc: 'Manual de particiones', href: 'particiones/particiones.html' },
   { titulo: 'Desglosador BRE y ERE', desc: 'Desglosador de expresiones regulares', href: 'regex-desglose.html' },
-  { titulo: 'Configuración', desc: 'Organización de los apartados', icono: '⚙', accion: () => window.Organizacion && Organizacion.abrirConfig() }
+  { titulo: 'Configuración', desc: 'Cómo se organizan los apartados', icono: '⚙', accion: () => { alternarOtras(true); mostrarConfigOtras(true); } }
   // Ejemplos (quita las // para probarlos):
   // { titulo: 'Glosario', desc: 'Términos de Linux explicados', href: 'glosario.html', icono: 'G' },
   // { titulo: 'Documentación', desc: 'Se abre en otra pestaña', href: 'https://www.gnu.org/manual/', nueva: true },
@@ -5136,6 +5127,7 @@ OTRAS_COSAS.forEach((sub, i) => {
 
 // Abre/cierra el panel. Al abrir, el foco va a la primera fila; al cerrar, vuelve al botón de la barra.
 function alternarOtras(abierto){
+  if (abierto) mostrarConfigOtras(false);   // se abre siempre por la lista de subapartados
   panelOtras.classList.toggle('abierto', abierto);
   btnOtras.setAttribute('aria-expanded', abierto);
   if (abierto){ const primera = listaOtras.firstElementChild; if (primera) primera.focus({ preventScroll: true }); }
@@ -5145,6 +5137,182 @@ btnOtras.onclick = () => alternarOtras(!panelOtras.classList.contains('abierto')
 addEventListener('click', e => {   // clic fuera = cerrar (así también se cierra al abrir el panel de Actividades, y al revés)
   if (panelOtras.classList.contains('abierto') && !panelOtras.contains(e.target) && !btnOtras.contains(e.target)) alternarOtras(false);
 });
+
+/* =====================================================================
+   ORGANIZACIÓN DE LOS APARTADOS  (Otras Cosas › Configuración)
+   ---------------------------------------------------------------------
+   Los apartados de la guía (Actividades, Duelo, Aventura, Atajos reales y Otras Cosas) se pueden
+   colocar de varias formas. La elección se guarda en el navegador y se cambia en
+   Otras Cosas › Configuración › "Organización de los apartados":
+     · "Barra superior": como siempre (botones "Actividades" y "Otras Cosas" en la barra de arriba).
+     · "Barra lateral":  una barra con iconos pegada al borde izquierdo, como el dock de GNOME. El botón de
+                         cuadrícula de abajo abre "Otras Cosas" (donde sigue estando "Configuración").
+   AÑADIR OTRA FORMA: añade una entrada a ORGANIZACIONES (clave, nombre y descripción) y reacciona a ella en
+   aplicarOrganizacion() (hoy solo pone la clase "con-dock" en <body> y muestra u oculta la barra #dock).
+
+   AÑADIR UN APARTADO A LA BARRA LATERAL: añade un objeto a SECCIONES con
+     titulo   Nombre (sale al pasar el ratón y lo lee el lector de pantalla).
+     icono    Clave de ICONOS_DOCK (o añade un icono nuevo allí: el contenido de un <svg> de 24×24).
+     abrir    (opcional) Función que abre el apartado; recibe true si ya estaba abierto (para cerrarlo).
+     activo   (opcional) Función que dice si está abierto; ilumina su icono.
+     boton    (si no hay "abrir") Palabra del texto de su botón en la página, p. ej. 'duelo': se busca el botón
+              que la contenga y se pulsa. Así funcionan Duelo y Aventura sin tocar duelo.js ni aventura.js.
+              Si conoces su función de apertura, mejor usa "abrir: () => ...".
+   ===================================================================== */
+const ORGANIZACIONES = {
+  barra:   { t: 'Barra superior', desc: 'Actividades y Otras Cosas son botones de la barra superior, como hasta ahora.' },
+  lateral: { t: 'Barra lateral',  desc: 'Los apartados (Actividades, Duelo, Aventura…) van en una barra con iconos en el borde izquierdo. El botón de cuadrícula de abajo abre Otras Cosas.' }
+};
+const ORGANIZACION_DEFECTO = 'barra';
+const ICONOS_DOCK = {
+  lista:      '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',
+  rayo:       '<path d="M13 3 5 13h6l-1 8 8-11h-6z"/>',
+  brujula:    '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  teclado:    '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10.5 10h.01M14.5 10h.01M17.5 10h.01M7 14h10"/>',
+  cuadricula: '<path stroke-width="3" d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"/>'
+};
+const btnAtajosDock = $('btn-atajos');
+const SECCIONES = [
+  { titulo: 'Actividades', icono: 'lista',
+    abrir: abierto => alternarAct(!abierto), activo: () => panelAct.classList.contains('abierto') },
+  { titulo: 'Duelo',    icono: 'rayo',    boton: 'duelo' },
+  { titulo: 'Aventura', icono: 'brujula', boton: 'aventura' },
+  { titulo: 'Atajos reales', icono: 'teclado',
+    abrir: () => btnAtajosDock.click(), activo: () => btnAtajosDock.getAttribute('aria-expanded') === 'true' }
+];
+// El botón de cuadrícula (abajo, separado) es siempre "Otras Cosas": desde ahí se llega a Configuración
+const SECCION_OTRAS = { titulo: 'Otras Cosas', icono: 'cuadricula',
+  abrir: abierto => alternarOtras(!abierto), activo: () => panelOtras.classList.contains('abierto') };
+
+// Busca el botón de un apartado por una palabra de su texto (fuera de la barra lateral, los ajustes y los contenidos de la guía)
+function buscarBotonApartado(palabra){
+  const fuera = '#dock, .ajustes, #lateral, #act-lista, #otras-config, .principal, #act-ventana, #atj-ventana';
+  return [...document.querySelectorAll('button, a, [role="tab"], [role="button"]')]
+    .filter(el => !el.closest(fuera) && normLat(el.textContent).includes(palabra))
+    .sort((a, b) => a.textContent.length - b.textContent.length)[0] || null;
+}
+function pulsarApartado(nombre, palabra){
+  const el = buscarBotonApartado(palabra);
+  if (!el){ avisar('No encuentro el apartado «' + nombre + '»'); return; }
+  if (panelAct.contains(el)) alternarAct(true);   // p. ej. la pestaña "Duelo" vive dentro del panel de Actividades
+  el.click();
+}
+
+// Construye la barra lateral. Cada acción se ejecuta tras el clic: los paneles se cierran con "clic fuera" y, si no, se cerrarían al abrirse.
+const dock = $('dock');
+const iconoDock = k => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONOS_DOCK[k] + '</svg>';
+function botonDock(s){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'dock-btn'; b.dataset.nombre = s.titulo; b.setAttribute('aria-label', s.titulo);
+  b.innerHTML = iconoDock(s.icono);
+  b.onclick = () => {
+    const abierto = s.activo ? s.activo() : false;   // se lee ahora: el "clic fuera" lo cerrará enseguida
+    setTimeout(() => s.abrir ? s.abrir(abierto) : pulsarApartado(s.titulo, s.boton), 0);
+  };
+  s.el = b; return b;
+}
+SECCIONES.forEach(s => dock.append(botonDock(s)));
+const sepDock = document.createElement('div'); sepDock.className = 'dock-sep'; sepDock.setAttribute('role', 'separator');
+dock.append(sepDock, botonDock(SECCION_OTRAS));
+const refrescarDock = () => [...SECCIONES, SECCION_OTRAS].forEach(s => s.el.classList.toggle('abierto', !!(s.activo && s.activo())));
+const vigiaDock = new MutationObserver(refrescarDock);
+[panelAct, panelOtras, btnAtajosDock].forEach(el => vigiaDock.observe(el, { attributes: true, attributeFilter: ['class', 'aria-expanded'] }));
+
+// Elección guardada y selector de la vista "Configuración"
+let organizacion = ORGANIZACION_DEFECTO;
+try { const g = localStorage.getItem('organizacion-apartados'); if (Object.prototype.hasOwnProperty.call(ORGANIZACIONES, g)) organizacion = g; } catch (e) {}
+function aplicarOrganizacion(){
+  document.body.classList.toggle('con-dock', organizacion === 'lateral');
+  dock.hidden = organizacion !== 'lateral';
+  $('config-org').value = organizacion;
+  $('config-desc').textContent = ORGANIZACIONES[organizacion].desc;
+}
+Object.entries(ORGANIZACIONES).forEach(([k, o]) => $('config-org').add(new Option(o.t, k)));
+$('config-org').onchange = () => {
+  organizacion = $('config-org').value;
+  try { localStorage.setItem('organizacion-apartados', organizacion); } catch (e) {}
+  aplicarOrganizacion(); avisar('Apartados: ' + ORGANIZACIONES[organizacion].t.toLowerCase());
+};
+// Vista "Configuración" dentro del panel de Otras Cosas (sustituye a la lista hasta pulsar "Volver")
+function mostrarConfigOtras(si){
+  listaOtras.hidden = si; $('otras-config').hidden = !si;
+  if (si) $('config-org').focus({ preventScroll: true });
+}
+$('config-volver').onclick = () => { mostrarConfigOtras(false); const primera = listaOtras.firstElementChild; if (primera) primera.focus({ preventScroll: true }); };
+aplicarOrganizacion();
+
+/* =====================================================================
+   COLORES DE LA INTERFAZ  (Otras Cosas › Configuración › "Colores de la interfaz")
+   ---------------------------------------------------------------------
+   Cambian las variables de color de :root que usa toda la interfaz (barra superior, ventana, paneles
+   laterales, acento y zona de explicación). Los colores de la terminal y el fondo se siguen cambiando
+   en el botón cuadriculado (panel de personalización): son variables distintas y no se pisan.
+   Se guardan en el navegador (clave "colores-interfaz"); un dato corrupto se ignora.
+   El texto de la interfaz es blanco, así que barra, ventana, paneles y acento deben ser colores oscuros:
+   si se elige uno con poco contraste (menos de 4,5:1) sale un aviso, pero no se impide.
+   EDITABLE: añade colores a INTERFAZ_COLORES (v = variable CSS de :root, t = etiqueta) o temas a
+   INTERFAZ_TEMAS (cada tema da un valor #rrggbb a TODAS las variables de INTERFAZ_COLORES).
+   ===================================================================== */
+const INTERFAZ_COLORES = [
+  { v: '--escritorio-1', t: 'Escritorio · inicio' }, { v: '--escritorio-2', t: 'Escritorio · final' },
+  { v: '--barra', t: 'Barra superior' }, { v: '--ventana', t: 'Marco de la ventana' }, { v: '--lateral', t: 'Paneles laterales' },
+  { v: '--acento', t: 'Color de acento' }, { v: '--papel', t: 'Zona de explicación' }, { v: '--papel-txt', t: 'Texto de la explicación' }
+];
+const INTERFAZ_TEMAS = {
+  'Ubuntu':       { '--escritorio-1':'#2c001e', '--escritorio-2':'#5e2750', '--barra':'#1a1a1a', '--ventana':'#2e2c33', '--lateral':'#38353f', '--acento':'#c34113', '--papel':'#f6f5f4', '--papel-txt':'#241f31' },
+  'Azul noche':   { '--escritorio-1':'#0b1730', '--escritorio-2':'#1d3a6b', '--barra':'#0a0f1c', '--ventana':'#1e2433', '--lateral':'#273044', '--acento':'#2a6fdb', '--papel':'#f3f6fb', '--papel-txt':'#15213a' },
+  'Verde bosque': { '--escritorio-1':'#0c2415', '--escritorio-2':'#2f5d3a', '--barra':'#101a13', '--ventana':'#1f2b24', '--lateral':'#29382f', '--acento':'#2e7d32', '--papel':'#f4f7f2', '--papel-txt':'#1b2a1f' },
+  'Violeta':      { '--escritorio-1':'#1d0b33', '--escritorio-2':'#4a2a7a', '--barra':'#150a24', '--ventana':'#2b2438', '--lateral':'#362d47', '--acento':'#7b3fc4', '--papel':'#f6f3fa', '--papel-txt':'#251a36' },
+  'Grafito':      { '--escritorio-1':'#1c1c1e', '--escritorio-2':'#3a3a3f', '--barra':'#111113', '--ventana':'#2a2a2e', '--lateral':'#343439', '--acento':'#6b6b70', '--papel':'#f5f5f5', '--papel-txt':'#202020' }
+};
+const INTERFAZ_TEMA_DEFECTO = 'Ubuntu';
+const interfaz = { ...INTERFAZ_TEMAS[INTERFAZ_TEMA_DEFECTO] };
+try {
+  const gd = JSON.parse(localStorage.getItem('colores-interfaz')) || {};
+  INTERFAZ_COLORES.forEach(o => { if (typeof gd[o.v] === 'string' && /^#[0-9a-f]{6}$/i.test(gd[o.v])) interfaz[o.v] = gd[o.v]; });
+} catch (e) {}
+const guardarInterfaz = () => { try { localStorage.setItem('colores-interfaz', JSON.stringify(interfaz)); } catch (e) {} };
+
+// Contraste entre dos colores (fórmula de las pautas WCAG: de 1 a 21)
+const luzColor = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map(c => c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4)).reduce((a, c, i) => a + c * [.2126, .7152, .0722][i], 0);
+const contrasteColores = (a, b) => { const x = luzColor(a), y = luzColor(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const PARES_CONTRASTE = [   // [nombre, color del texto, color del fondo]
+  ['barra superior',     () => '#ffffff',            () => interfaz['--barra']],
+  ['marco de la ventana', () => '#ffffff',           () => interfaz['--ventana']],
+  ['paneles laterales',  () => '#ffffff',            () => interfaz['--lateral']],
+  ['acento',             () => '#ffffff',            () => interfaz['--acento']],
+  ['zona de explicación', () => interfaz['--papel-txt'], () => interfaz['--papel']]
+];
+
+// Aplica los colores a la página y sincroniza los controles (selector de tema, selectores de color y aviso de contraste)
+function aplicarInterfaz(){
+  for (const k in interfaz) document.documentElement.style.setProperty(k, interfaz[k]);
+  INTERFAZ_COLORES.forEach((o, i) => { $('icol' + i).value = interfaz[o.v]; });
+  const coincide = Object.keys(INTERFAZ_TEMAS).find(n => INTERFAZ_COLORES.every(o => INTERFAZ_TEMAS[n][o.v].toLowerCase() === interfaz[o.v].toLowerCase()));
+  $('config-tema').value = coincide || '';
+  const malos = PARES_CONTRASTE.filter(([, t, f]) => contrasteColores(t(), f()) < 4.5).map(x => x[0]);
+  $('config-contraste').hidden = !malos.length;
+  $('config-contraste').textContent = malos.length
+    ? '⚠ Poco contraste en: ' + malos.join(', ') + '. El texto de la interfaz es blanco: usa tonos oscuros en la barra, la ventana, los paneles y el acento.' : '';
+}
+INTERFAZ_COLORES.forEach((o, i) => {
+  const fila = document.createElement('label'); fila.className = 'fila'; fila.append(o.t);
+  const inp = document.createElement('input'); inp.type = 'color'; inp.id = 'icol' + i;
+  inp.oninput = () => { interfaz[o.v] = inp.value; aplicarInterfaz(); guardarInterfaz(); };
+  fila.append(inp); $('config-colores').append(fila);
+});
+$('config-tema').add(new Option('Personalizado', ''));
+Object.keys(INTERFAZ_TEMAS).forEach(n => $('config-tema').add(new Option(n, n)));
+$('config-tema').onchange = () => {
+  const t = INTERFAZ_TEMAS[$('config-tema').value];
+  if (!t){ aplicarInterfaz(); return; }   // "Personalizado" no es un tema: se queda como está
+  Object.assign(interfaz, t); aplicarInterfaz(); guardarInterfaz(); avisar('Colores: ' + $('config-tema').value);
+};
+$('config-reset-colores').onclick = () => {
+  Object.assign(interfaz, INTERFAZ_TEMAS[INTERFAZ_TEMA_DEFECTO]); aplicarInterfaz(); guardarInterfaz(); avisar('Colores de la interfaz restablecidos');
+};
+aplicarInterfaz();
 
 /* =====================================================================
    ATAJOS REALES (botón junto al de configuración)
@@ -5310,167 +5478,6 @@ else {
   $('pantalla').innerHTML = '<span class="c"># No hay comandos cargados. Revisa ejemplos.js.</span>\n';
   $('explicacion').innerHTML = '<h3>No se han podido cargar los comandos</h3><p>Comprueba que <code>ejemplos.js</code> está en la misma carpeta que este HTML y que no tiene errores de sintaxis.</p>';
 }
-</script>
-
-<script>
-/* =====================================================================
-   ORGANIZACIÓN DE LOS APARTADOS (Otras Cosas › Configuración)
-   ---------------------------------------------------------------------
-   Decide dónde viven los botones de apartados (Actividades, Aventura, Duelo…).
-   Se mueven los MISMOS botones de la barra superior al dock lateral y se devuelven
-   a su sitio exacto (un comentario HTML marca el hueco), así conservan sus eventos
-   y el estado que les ponen los demás scripts.
-
-   · Un "apartado" es cualquier <button class="barra-btn"> de la barra superior,
-     salvo #btn-otras (siempre arriba, para poder volver a Configuración) y #btn-restaurar.
-   · Los que añadan después aventura.js o duelo.js a la barra se detectan solos
-     (MutationObserver). Si algún script crea su botón fuera de la barra, basta con
-     llamar a  Organizacion.registrar(boton, { icono:'<svg…>', etiqueta:'Nombre' }).
-
-   CÓMO AÑADIR OTRA ORGANIZACIÓN: añade una entrada a ORGANIZACIONES (nombre, desc, mini)
-   y trata su clave en aplicar(). La ventana de Configuración la mostrará sola.
-   ===================================================================== */
-(function(){
-  const $ = id => document.getElementById(id);
-  const barra = document.querySelector('.barra'), dock = $('dock');
-  const CLAVE = 'organizacion-apartados';
-
-  const ORGANIZACIONES = {
-    barra:   { nombre:'Barra superior', desc:'Los apartados van en la barra de arriba, a la izquierda del reloj.',
-               mini:'<span class="org-mini"><span class="m-top"><i></i><i></i><i></i></span><span class="m-win"></span></span>' },
-    lateral: { nombre:'Barra lateral', desc:'Un dock a la izquierda con un icono por apartado, como en Ubuntu.',
-               mini:'<span class="org-mini lat"><span class="m-top"></span><span class="m-dock"><i></i><i></i><i></i></span><span class="m-win"></span></span>' }
-  };
-
-  // Iconos del dock (24×24, trazo). Se eligen por el nombre del apartado; los desconocidos llevan su inicial.
-  const trazo = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
-  const ICONOS = {
-    actividad: trazo('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/>'),
-    aventura:  trazo('<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>'),
-    duelo:     trazo('<path d="M5 4l10 10M19 4 9 14"/><path d="M3.5 15.5l5 5M20.5 15.5l-5 5"/>')
-  };
-  const sinTildes = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-  let modo = 'barra';
-  const secciones = [];        // apartados conocidos, en orden de registro
-  const marcas = new Map();    // botón → comentario que guarda su hueco original
-  const datos = new Map();     // botón → { icono, etiqueta } indicados al registrar
-  const esSeccion = el => el && el.nodeType === 1 && el.matches('button.barra-btn') && el.id !== 'btn-otras' && el.id !== 'btn-restaurar';
-
-  function iconoDe(btn, etiqueta){
-    const d = datos.get(btn) || {};
-    if (d.icono) return d.icono;
-    const clave = Object.keys(ICONOS).find(k => sinTildes(etiqueta + ' ' + btn.id).includes(k));
-    return clave ? ICONOS[clave] : null;
-  }
-
-  // Pone icono, etiqueta y accesibilidad al botón (no lo mueve)
-  function decorar(btn, etiqueta){
-    if (btn.querySelector(':scope > .dock-ico')) return;
-    const ico = document.createElement('span');
-    ico.className = 'dock-ico'; ico.setAttribute('aria-hidden', 'true');
-    const svg = iconoDe(btn, etiqueta);
-    if (svg) ico.innerHTML = svg; else ico.textContent = (etiqueta[0] || '?').toUpperCase();
-    btn.prepend(ico);
-    btn.dataset.etiqueta = etiqueta;
-    if (!btn.hasAttribute('aria-label')){ btn.setAttribute('aria-label', etiqueta); btn.dataset.orgAria = '1'; }   // el texto se oculta con font-size:0
-  }
-  const etiquetaDe = btn => ((datos.get(btn) || {}).etiqueta || btn.textContent).trim().replace(/\s+/g, ' ');
-  function moverADock(btn){
-    if (btn.parentNode === dock) return;
-    const etiqueta = etiquetaDe(btn);
-    const marca = document.createComment('apartado ' + etiqueta);
-    if (btn.parentNode) btn.replaceWith(marca);
-    marcas.set(btn, marca);
-    decorar(btn, etiqueta);
-    dock.append(btn);
-  }
-  // Un script ajeno puede colocar su botón directamente en el dock, porque "Actividades" ya vive allí
-  // (aventura.js hace btnAct.before(btn); duelo.js hace btnAct.replaceWith(<div flex>) y mete dentro Actividades y Duelo).
-  // Se adopta: se registra, se decora y su hueco en la barra queda junto al de su vecino (antes/después de Actividades).
-  function adoptar(btn){
-    if (secciones.includes(btn)) return;
-    secciones.push(btn);
-    const marca = document.createComment('apartado ' + etiquetaDe(btn));
-    const ant = btn.previousElementSibling, sig = btn.nextElementSibling;
-    const mAnt = ant && marcas.get(ant), mSig = sig && marcas.get(sig);
-    if (mAnt && mAnt.parentNode) mAnt.after(marca);
-    else if (mSig && mSig.parentNode) mSig.before(marca);
-    else barra.prepend(marca);
-    marcas.set(btn, marca);
-    decorar(btn, etiquetaDe(btn));
-  }
-  function devolver(btn){
-    const marca = marcas.get(btn);
-    if (!marca) return;
-    const ico = btn.querySelector(':scope > .dock-ico'); if (ico) ico.remove();
-    delete btn.dataset.etiqueta;
-    if (btn.dataset.orgAria){ btn.removeAttribute('aria-label'); delete btn.dataset.orgAria; }
-    marca.replaceWith(btn);
-    marcas.delete(btn);
-  }
-
-  function aplicar(nuevo){
-    modo = ORGANIZACIONES[nuevo] ? nuevo : 'barra';
-    document.body.classList.toggle('org-lateral', modo === 'lateral');
-    dock.hidden = modo !== 'lateral';
-    secciones.forEach(b => modo === 'lateral' ? moverADock(b) : devolver(b));
-    if (modo === 'lateral')   // en el dock salen en el mismo orden que tenían en la barra (los huecos marcan su posición)
-      [...secciones].sort((a, b) => marcas.get(a).compareDocumentPosition(marcas.get(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
-        .forEach(b => dock.append(b));
-    const r = document.querySelector('#org-opciones input[value="' + modo + '"]'); if (r) r.checked = true;
-  }
-
-  function registrar(btn, opciones){
-    if (!btn || secciones.includes(btn)) return;
-    if (opciones) datos.set(btn, opciones);
-    secciones.push(btn);
-    if (modo === 'lateral') moverADock(btn);
-  }
-
-  // Apartados que ya están en la barra + los que añadan después otros scripts (aventura.js, duelo.js…)
-  // Los botones pueden llegar sueltos o dentro de un contenedor que crea otro script (duelo.js los envuelve en un <div>),
-  // así que se vigila todo el árbol de la barra y del dock, no solo sus hijos directos.
-  const botonesDe = n => n.nodeType !== 1 ? [] : esSeccion(n) ? [n] : [...n.querySelectorAll('button.barra-btn')].filter(esSeccion);
-  const tratar = b => { if (!secciones.includes(b)) dock.contains(b) ? adoptar(b) : registrar(b); };
-  botonesDe(barra).forEach(tratar);
-  [barra, dock].forEach(zona => new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => botonesDe(n).forEach(tratar))))
-    .observe(zona, { childList: true, subtree: true }));
-
-  /* ---- Ventana de Configuración ---- */
-  const ven = $('org-ventana'), opciones = $('org-opciones');
-  Object.entries(ORGANIZACIONES).forEach(([clave, o]) => {
-    const et = document.createElement('label'); et.className = 'org-op';
-    et.innerHTML = '<input class="sr-only" type="radio" name="org-modo"><span class="org-card">' + o.mini + '<b></b><small></small></span>';
-    et.firstChild.value = clave;
-    et.querySelector('b').textContent = o.nombre; et.querySelector('small').textContent = o.desc;
-    et.firstChild.onchange = () => {
-      aplicar(clave);
-      try { localStorage.setItem(CLAVE, clave); } catch (e) {}
-      if (typeof avisar === 'function') avisar('Apartados: ' + o.nombre.toLowerCase());
-    };
-    opciones.append(et);
-  });
-
-  let cierre = 0;
-  function abrirConfig(){
-    clearTimeout(cierre);
-    ven.hidden = false; void ven.offsetWidth; ven.classList.add('visible');
-    const marcado = opciones.querySelector('input:checked'); if (marcado) marcado.focus({ preventScroll: true });
-  }
-  function cerrarConfig(){
-    ven.classList.remove('visible');
-    cierre = setTimeout(() => { ven.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
-    if (ven.contains(document.activeElement)) $('btn-otras').focus();
-  }
-  $('org-cerrar').onclick = cerrarConfig;
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !ven.hidden && ven.contains(document.activeElement)) cerrarConfig(); });
-
-  let guardado = null; try { guardado = localStorage.getItem(CLAVE); } catch (e) {}
-  aplicar(guardado);
-
-  window.Organizacion = { registrar, aplicar, abrirConfig, cerrarConfig, ORGANIZACIONES, get modo(){ return modo; } };
-})();
 </script>
 
 <!-- DUELO (multijugador con Firebase). Va DESPUÉS del script principal. Configuración y explicación dentro de duelo.js -->
