@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HUB de 1º ASIR</title>
+  <title>HUB de 1º ASIR · Edición navideña</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <style>
@@ -774,6 +774,98 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
+
+  <!-- Tema navideño: capa visual independiente del CSS y las vistas del HUB. -->
+  <style id="christmas-theme">
+    :root {
+      --bg: #f3f6fc;
+      --wave1: #dce5f6;
+      --wave2: #e8eef9;
+      --wave3: #f3f6fc;
+      --winter-snow: #f3f6fc;
+      --winter-hill: #dce5f6;
+    }
+    body {
+      background-image: radial-gradient(ellipse at 0% 35%, #b8c9ec40, transparent 42%),
+        radial-gradient(ellipse at 100% 70%, #b8dfd840, transparent 38%);
+      background-attachment: fixed;
+    }
+    nav { border-bottom-color: color-mix(in srgb, #a5b4fc 30%, var(--border)); }
+    .logo span { color: #b34f72; }
+    .christmas-hero {
+      isolation: isolate; padding: 3.8rem 1.5rem 13rem;
+      background: radial-gradient(ellipse at 50% 5%, #444b85 0%, #232c50 45%, #13283c 100%);
+      color: #f4f6ff;
+    }
+    .christmas-hero::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      opacity: .65;
+      background-image: radial-gradient(circle at 12% 24%, #fff 0 1px, transparent 2px),
+        radial-gradient(circle at 79% 16%, #f8dca8 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 38% 40%, #fff 0 1px, transparent 2px);
+      background-size: 270px 190px, 430px 290px, 370px 250px;
+    }
+    .christmas-hero h1 { margin-top: 1.2rem; }
+    .christmas-hero h1 .grad { background-image: linear-gradient(120deg, #c0caff, #dfb4fa 55%, #ffc7d9); }
+    .christmas-hero > p { color: #d0d9ed; }
+    .christmas-hero .eyebrow {
+      color: #f6e1ba; background: #f9e3b50d; border-color: #f9e3b533;
+      font-size: .8rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .christmas-hero .eyebrow::before { display: none; }
+    .christmas-hero .eyebrow svg { width: 16px; height: 16px; }
+    .christmas-hero .search-box { background: #f8faff; border-color: #fff5; box-shadow: 0 8px 32px #070d2529; }
+    .christmas-hero .search-input { color: #20283e; }
+    .christmas-hero .search-input::placeholder, .christmas-hero .search-icon,
+    .christmas-hero .search-count { color: #606981; }
+    .christmas-hero .search-count { background: #e8ecf7; border-color: #d7dfee; color: #4b5672; }
+    .christmas-hero .search-empty { color: #f4d8e4; }
+    .christmas-hero .btn-primary { background: #e5e8ff; color: #252c50; }
+    .christmas-hero .hero-cta { align-items: center; }
+    .snow-toggle {
+      cursor: pointer; font-family: inherit; color: #e0e6f7;
+      background: #ffffff0a; border: 1px solid #ffffff30;
+    }
+    .snow-toggle:hover { background: #ffffff16; border-color: #ffffff70; }
+    .snow-toggle:focus-visible { outline: 3px solid #f6d79e; outline-offset: 4px; }
+    .snow-toggle svg { width: 17px; height: 17px; }
+    .snow-toggle:disabled { cursor: default; opacity: .7; }
+    .winter-landscape { position: absolute; bottom: -1px; left: 0; width: 100%; height: 235px; z-index: -1; pointer-events: none; }
+    .winter-landscape .snow-ground { fill: var(--winter-snow); }
+    .winter-landscape .snow-hill { fill: var(--winter-hill); }
+    .winter-ornament { position: absolute; top: 0; width: 115px; height: 200px; pointer-events: none; z-index: -1; }
+    .winter-ornament-left { left: max(2%, calc((100% - 1150px) / 2)); }
+    .winter-ornament-right { right: max(2%, calc((100% - 1150px) / 2)); transform: scaleX(-1); }
+    .winter-lights { position: absolute; top: 0; left: 0; width: 100%; height: 35px; pointer-events: none; }
+    .snowfall { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+    .snowflake {
+      position: absolute; top: -12px; left: var(--x); width: var(--size); height: var(--size);
+      border-radius: 50%; background: #fff; opacity: var(--opacity);
+      box-shadow: 0 0 3px #cbd9ff70;
+      animation: christmas-snow var(--duration) var(--delay) linear infinite;
+    }
+    @keyframes christmas-snow {
+      from { transform: translate3d(0, -12px, 0); }
+      to { transform: translate3d(var(--sway), calc(100vh + 24px), 0); }
+    }
+    .snowfall[hidden], .snow-toggle[hidden] { display: none; }
+    body.christmas-paused .snowflake { animation-play-state: paused; }
+    .christmas-footer { margin-top: .6rem; font-size: .85rem; color: var(--muted); }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0e1016; --winter-snow: #0e1016; --winter-hill: #202d46; --wave1: #1b2040; --wave2: #151a2e; --wave3: #0e1016; }
+      body { background-image: radial-gradient(ellipse at 0% 35%, #24365340, transparent 42%), radial-gradient(ellipse at 100% 70%, #23413730, transparent 38%); }
+    }
+    @media (max-width: 700px) {
+      .christmas-hero { padding: 3.6rem 1.25rem 10rem; }
+      .winter-landscape { width: 170%; max-width: none; left: -35%; height: 175px; }
+      .winter-ornament { width: 65px; height: 115px; opacity: .65; }
+      .winter-ornament-left { left: -12px; }
+      .winter-ornament-right { right: -12px; }
+      .christmas-hero .eyebrow { font-size: .7rem; letter-spacing: .08em; }
+    }
+    @media (prefers-reduced-motion: reduce) { .snowfall { display: none; } .snowflake { animation: none; } }
+    @media print { .snowfall, .snow-toggle, .winter-ornament, .winter-lights { display: none !important; } }
+  </style>
 </head>
 <body>
 
@@ -809,9 +901,29 @@
     </div>
   </nav>
 
-  <header>
+  <header class="christmas-hero">
+    <svg class="winter-lights" viewBox="0 0 1440 35" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 5Q90 35 180 5T360 5T540 5T720 5T900 5T1080 5T1260 5T1440 5" fill="none" stroke="#94a8a2" stroke-opacity=".45"/>
+      <g fill="#f5dba0"><ellipse cx="90" cy="24" rx="3" ry="5"/><ellipse cx="450" cy="24" rx="3" ry="5"/><ellipse cx="810" cy="24" rx="3" ry="5"/><ellipse cx="1170" cy="24" rx="3" ry="5"/></g>
+      <g fill="#e6a3b8"><ellipse cx="270" cy="8" rx="3" ry="5"/><ellipse cx="630" cy="8" rx="3" ry="5"/><ellipse cx="990" cy="8" rx="3" ry="5"/><ellipse cx="1350" cy="8" rx="3" ry="5"/></g>
+    </svg>
+    <svg class="winter-ornament winter-ornament-left" viewBox="0 0 115 200" aria-hidden="true" focusable="false">
+      <path d="M35 0v88M90 0v42" stroke="#dccbab" stroke-opacity=".6"/>
+      <path d="m35 84 7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2z" fill="#ecd29a"/>
+      <rect x="84" y="42" width="12" height="8" rx="2" fill="#cfbb91"/>
+      <circle cx="90" cy="67" r="19" fill="#bd6589"/>
+      <path d="M74 58q16 12 32 0M73 72q17 12 34 0" fill="none" stroke="#f1c2d4" stroke-width="2"/>
+    </svg>
+    <svg class="winter-ornament winter-ornament-right" viewBox="0 0 115 200" aria-hidden="true" focusable="false">
+      <path d="M35 0v88M90 0v42" stroke="#dccbab" stroke-opacity=".6"/>
+      <path d="m35 84 7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2z" fill="#ecd29a"/>
+      <rect x="84" y="42" width="12" height="8" rx="2" fill="#cfbb91"/>
+      <circle cx="90" cy="67" r="19" fill="#8094ca"/>
+      <path d="M74 58q16 12 32 0M73 72q17 12 34 0" fill="none" stroke="#c6d6f5" stroke-width="2"/>
+    </svg>
+    <span class="eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg> Edición navideña · 1º ASIR</span>
     <h1>HUB de <span class="grad">ASIR</span></h1>
-    <p>HUB donde encontraras los recursos, resumenes, cuestionarios necesarios para ayudarte en el curso.</p>
+    <p>Tus recursos, resúmenes y cuestionarios de siempre.<br>Un poco de magia navideña para seguir aprendiendo.</p>
 
     <div class="search-wrap">
       <label class="search-box" for="global-search">
@@ -837,15 +949,59 @@
     </div>
     <div class="hero-cta">
       <a href="#bd" class="btn btn-primary">Empezar a estudiar ↓</a>
+      <button class="btn snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Nieve animada" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M17 19l-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1"/></svg>
+        <span>Pausar nieve</span>
+      </button>
     </div>
 
-    <svg class="waves" viewBox="0 24 150 28" preserveAspectRatio="none">
+    <svg class="winter-landscape" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <defs>
-        <path id="wave" d="M-160 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18v44h-352z"/>
+        <g id="winter-pine">
+          <path d="M-5 0h10v-24H-5" fill="#665d73"/>
+          <path d="m0-130-30 47h13l-28 43h19L-58-9H58L26-40h19L17-83h13z" fill="currentColor"/>
+          <path d="m0-130-17 27 17-5 17 5zM-17-83l-12 19 29-5 29 5-12-19L0-78zM-26-40l-17 17 43-6 43 6-17-17L0-35z" fill="#dceaf2" opacity=".9"/>
+        </g>
+        <g id="winter-cabin">
+          <path d="M-40 0v-56L0-89l40 33V0" fill="#a16b85"/>
+          <path d="M23-72v-27h12v38" fill="#a16b85"/>
+          <path d="m-50-54 50-43 50 43-7 9L0-82l-43 37z" fill="#edf4ff"/>
+          <rect x="-28" y="-44" width="19" height="23" rx="2" fill="#ffe3a2"/>
+          <path d="M-18.5-44v23M-28-33h19" stroke="#986f79" stroke-width="2"/>
+          <rect x="10" y="-32" width="17" height="32" rx="3" fill="#624f69"/>
+          <circle cx="23" cy="-15" r="1.5" fill="#ffe3a2"/>
+        </g>
       </defs>
-      <use href="#wave" x="48" y="0"/>
-      <use href="#wave" x="48" y="3"/>
-      <use href="#wave" x="48" y="6"/>
+      <path d="M0 160 170 46 300 139 420 75 600 195 810 137 990 179 1190 61 1440 155V260H0" fill="#55668a" opacity=".45"/>
+      <path d="m120 80 50-34 60 43-43-13-17-13-19 20zM1140 90l50-29 63 36-49-12-17-9-21 17z" fill="#9cadd2" opacity=".5"/>
+      <path d="M0 189Q180 123 380 185T760 186T1100 166T1440 176V260H0" class="snow-hill"/>
+      <g color="#35566b">
+        <use href="#winter-pine" transform="translate(34 194) scale(1.05)"/>
+        <use href="#winter-pine" transform="translate(107 185) scale(.8)"/>
+        <use href="#winter-pine" transform="translate(345 211) scale(.65)"/>
+        <use href="#winter-pine" transform="translate(1125 198) scale(.8)"/>
+        <use href="#winter-pine" transform="translate(1390 195) scale(1.1)"/>
+      </g>
+      <use href="#winter-cabin" transform="translate(228 194) scale(.95)"/>
+      <use href="#winter-cabin" transform="translate(1228 193) scale(.7)"/>
+      <path d="M0 219Q160 180 360 213T750 217T1100 211T1440 219V260H0" class="snow-ground"/>
+      <g color="#2b4959"><use href="#winter-pine" transform="translate(60 244) scale(1.45)"/><use href="#winter-pine" transform="translate(1327 241) scale(1.3)"/></g>
+      <g fill="#f4d399"><circle cx="48" cy="132" r="3"/><circle cx="76" cy="163" r="3"/><circle cx="34" cy="198" r="3"/><circle cx="91" cy="215" r="3"/><circle cx="1314" cy="143" r="3"/><circle cx="1346" cy="175" r="3"/><circle cx="1300" cy="209" r="3"/></g>
+      <path d="m60 43 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#f4d399"/>
+      <g transform="translate(1035 220)">
+        <ellipse cy="-11" rx="18" ry="20" fill="#e5edf8"/><circle cy="-37" r="13" fill="#f8fbff"/>
+        <path d="M-17-47h34M-10-47v-16h20v16" fill="#536180" stroke="#536180" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-12-26q12 5 24 0M8-26v17" fill="none" stroke="#bd6589" stroke-width="6"/>
+        <circle cx="-4" cy="-39" r="1.5" fill="#364359"/><circle cx="4" cy="-39" r="1.5" fill="#364359"/>
+        <path d="m0-35 12 2-12 3" fill="#e59b66"/>
+        <path d="m-16-14-17-9m49 9 17-9" stroke="#7f7589" stroke-width="2"/>
+        <circle cy="-13" r="2" fill="#536180"/><circle cy="-5" r="2" fill="#536180"/>
+      </g>
+      <g transform="translate(160 225)">
+        <rect x="0" y="-23" width="26" height="23" rx="3" fill="#be7194"/><path d="M13-23V0M0-17h26" stroke="#f3d9ac" stroke-width="4"/>
+        <rect x="29" y="-16" width="20" height="16" rx="2" fill="#8593c3"/><path d="M39-16V0" stroke="#dce7ff" stroke-width="3"/>
+        <path d="M13-23C-5-24 4-39 13-23c17-17 18 2 0 0" fill="none" stroke="#f3d9ac" stroke-width="3"/>
+      </g>
     </svg>
   </header>
 
@@ -1197,6 +1353,7 @@
     </svg>
     <div class="f-bg"></div>
     HUB del estudio · 1º ASIR
+    <p class="christmas-footer">Felices fiestas y que el próximo año venga cargado de nuevos aprendizajes.</p>
     <p id="visitas" aria-live="polite"></p>
     <div class="ad">
       <span class="ad-label">Publicidad</span>
@@ -2495,6 +2652,43 @@
         }
       })
       .catch(() => {});
+  </script>
+
+  <div class="snowfall" id="christmas-snow" aria-hidden="true" hidden></div>
+  <script id="christmas-effects">
+    (() => {
+      const snow = document.getElementById('christmas-snow');
+      const toggle = document.getElementById('snow-toggle');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const key = 'hub-christmas-snow';
+      let enabled = true;
+      try { enabled = localStorage.getItem(key) !== 'off'; } catch (_) { /* Almacenamiento opcional. */ }
+      const flakes = document.createDocumentFragment();
+      for (let i = 0; i < 38; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'snowflake';
+        flake.style.cssText = `--x:${(i * 73.7) % 100}%;--size:${2 + i % 4}px;--opacity:${.25 + (i % 5) * .1};--duration:${14 + i % 13}s;--delay:-${i * 1.7}s;--sway:${(i % 2 ? 1 : -1) * (20 + i % 45)}px`;
+        flakes.append(flake);
+      }
+      snow.append(flakes);
+      function render() {
+        const active = enabled && !reduced.matches;
+        snow.hidden = !active;
+        document.body.classList.toggle('christmas-paused', !active || document.hidden);
+        toggle.setAttribute('aria-pressed', String(active));
+        toggle.disabled = reduced.matches;
+        toggle.querySelector('span').textContent = reduced.matches ? 'Movimiento reducido' : enabled ? 'Pausar nieve' : 'Activar nieve';
+      }
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        enabled = !enabled;
+        try { localStorage.setItem(key, enabled ? 'on' : 'off'); } catch (_) { /* Funciona sin persistencia. */ }
+        render();
+      });
+      reduced.addEventListener('change', render);
+      document.addEventListener('visibilitychange', render);
+      render();
+    })();
   </script>
 </body>
 </html>
