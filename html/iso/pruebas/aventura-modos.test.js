@@ -228,7 +228,7 @@ test('el simulacro permite pasar, retomar y corregir sus 20 preguntas',()=>{
   byId('av-simulacro').onclick();
   assert.match(byId('av-cuerpo').innerHTML,/Pregunta 1 de 20/);
   assert.match(byId('av-reloj').textContent,/^(60:00|59:59)$/);
-  assert.doesNotMatch(byId('av-pie').innerHTML,/av-ayuda-btn|av-resultado-btn/);
+  assert.doesNotMatch(byId('av-pie').innerHTML,/av-ayuda-btn|av-resultado-btn|av-solucion-btn/);
   assert.equal(byId('av-sig').disabled,false);
   api.avanzar(); // omitir la primera
   byId('av-in').value='mkdir -p proyecto/datos';api.enviar();
@@ -302,6 +302,52 @@ test('para un reto sin salida, la vista enseña la carpeta y el archivo esperado
   assert.match(byId('av-resultado').innerHTML,/Carpeta <code>~\/base\/partes<\/code>/);
   assert.match(byId('av-resultado').innerHTML,/Archivo <code>~\/base\/partes\/turno\.txt<\/code>.*vacío/);
   assert.equal(api.leccion.estado.fs['/home/usuario/base/partes'],undefined);
+});
+
+test('la solución se habilita con la última pista y muestra los comandos en orden sin ejecutarlos',()=>{
+  const {api,byId}=iniciar(true);
+  api.abrir();api.seleccionarExamen('tema3');api.abrirLeccion(0,0);api.avanzar();
+  byId('av-in').value='mkdir -p base/mapas';api.enviar();api.avanzar();
+  const solucion=byId('av-solucion-btn'), resultado=byId('av-resultado-btn'), panel=byId('av-resultado');
+  assert.equal(solucion.hidden,true);
+  api.pedirAyuda();
+  assert.equal(solucion.hidden,true);
+  api.pedirAyuda();
+  assert.equal(solucion.hidden,false);
+  resultado.onclick();
+  solucion.onclick();
+  assert.match(panel.innerHTML,/mkdir base\/partes\ntouch base\/partes\/turno\.txt/);
+  assert.equal(resultado.getAttribute('aria-expanded'),'false');
+  assert.equal(solucion.getAttribute('aria-expanded'),'true');
+  assert.equal(api.leccion.estado.fs['/home/usuario/base/partes'],undefined);
+  assert.equal(byId('av-in').value,'');
+  assert.equal(byId('av-sig').disabled,true);
+  solucion.onclick();
+  assert.equal(panel.hidden,true);
+});
+
+test('en el examen del 12 la ayuda conserva lo escrito y permite consultar la solución',()=>{
+  const {api,byId,ctx}=iniciar(true);
+  const pwd=ctx.AVENTURA.mundos[0].lecciones.findIndex(l=>l.id==='pwd');
+  api.abrir();api.seleccionarExamen('basicos');api.abrirLeccion(0,pwd,{ronda:0});api.avanzar();
+  const terminal=byId('av-in'), boton=byId('av-solucion-btn');
+  terminal.value='pw';terminal.oninput();
+  api.pedirAyuda();api.pedirAyuda();
+  assert.equal(terminal.value,'pw');
+  assert.equal(boton.hidden,false);
+  boton.onclick();
+  assert.match(byId('av-resultado').innerHTML,/<pre>pwd<\/pre>/);
+  assert.equal(terminal.value,'pw');
+  assert.equal(api.leccion.acierto,false);
+});
+
+test('en una práctica de teclado la solución muestra el atajo tras su pista',()=>{
+  const {api,byId}=iniciar(true);
+  api.abrir();api.seleccionarExamen('basicos');api.abrirLeccion(0,0);api.avanzar();
+  assert.equal(byId('av-solucion-btn').hidden,true);
+  api.pedirAyuda();byId('av-solucion-btn').onclick();
+  assert.match(byId('av-resultado').innerHTML,/<kbd>Tab<\/kbd>/);
+  assert.equal(byId('av-sig').disabled,true);
 });
 
 test('Campamento explica la carpeta mal colocada y permite moverla con su fichero',()=>{
