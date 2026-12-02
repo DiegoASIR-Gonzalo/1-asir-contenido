@@ -850,6 +850,32 @@
     }
     .snowfall[hidden], .snow-toggle[hidden] { display: none; }
     body.christmas-paused .snowflake { animation-play-state: paused; }
+    /* Guirnaldas perimetrales: decorativas, sin capturar clics ni ocupar espacio. */
+    :root {
+      --christmas-lights-horizontal: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22144%22%20height%3D%2214%22%20viewBox%3D%220%200%20144%2014%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2379948b%22%20stroke-opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M0%207H144%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%227%22%20r%3D%227%22%20fill%3D%22%23e8819b%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%227%22%20r%3D%225%22%20fill%3D%22%23e8819b%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%227%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23e8819b%22%2F%3E%3Ccircle%20cx%3D%2217.3%22%20cy%3D%226%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%227%22%20r%3D%227%22%20fill%3D%22%23eac477%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%227%22%20r%3D%225%22%20fill%3D%22%23eac477%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%2254%22%20cy%3D%227%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23eac477%22%2F%3E%3Ccircle%20cx%3D%2253.3%22%20cy%3D%226%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%227%22%20r%3D%227%22%20fill%3D%22%2372c7ac%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%2290%22%20cy%3D%227%22%20r%3D%225%22%20fill%3D%22%2372c7ac%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%2290%22%20cy%3D%227%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%2372c7ac%22%2F%3E%3Ccircle%20cx%3D%2289.3%22%20cy%3D%226%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%227%22%20r%3D%227%22%20fill%3D%22%23a39de9%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%22126%22%20cy%3D%227%22%20r%3D%225%22%20fill%3D%22%23a39de9%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%22126%22%20cy%3D%227%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23a39de9%22%2F%3E%3Ccircle%20cx%3D%22125.3%22%20cy%3D%226%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E");
+      --christmas-lights-vertical: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2214%22%20height%3D%22144%22%20viewBox%3D%220%200%2014%20144%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2379948b%22%20stroke-opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M7%200V144%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2218%22%20r%3D%227%22%20fill%3D%22%23e8819b%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2218%22%20r%3D%225%22%20fill%3D%22%23e8819b%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%2218%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23e8819b%22%2F%3E%3Ccircle%20cx%3D%226.3%22%20cy%3D%2217%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2254%22%20r%3D%227%22%20fill%3D%22%23eac477%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2254%22%20r%3D%225%22%20fill%3D%22%23eac477%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%2254%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23eac477%22%2F%3E%3Ccircle%20cx%3D%226.3%22%20cy%3D%2253%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2290%22%20r%3D%227%22%20fill%3D%22%2372c7ac%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%2290%22%20r%3D%225%22%20fill%3D%22%2372c7ac%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%2290%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%2372c7ac%22%2F%3E%3Ccircle%20cx%3D%226.3%22%20cy%3D%2289%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%22126%22%20r%3D%227%22%20fill%3D%22%23a39de9%22%20opacity%3D%22.15%22%2F%3E%3Ccircle%20cx%3D%227%22%20cy%3D%22126%22%20r%3D%225%22%20fill%3D%22%23a39de9%22%20opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%227%22%20cy%3D%22126%22%20rx%3D%223%22%20ry%3D%224%22%20fill%3D%22%23a39de9%22%2F%3E%3Ccircle%20cx%3D%226.3%22%20cy%3D%22125%22%20r%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E");
+    }
+    .hub-subject-card, .hub-resource { position: relative; }
+    :is(.section, .hub-subject-card, .hub-resource)::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      z-index: 2;
+      border-radius: inherit;
+      pointer-events: none;
+      background-image: var(--christmas-lights-horizontal), var(--christmas-lights-horizontal),
+        var(--christmas-lights-vertical), var(--christmas-lights-vertical);
+      background-position: left top, left bottom, left top, right top;
+      background-size: 144px 14px, 144px 14px, 14px 144px, 14px 144px;
+      background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+    }
+    /* Reservar sitio para las bombillas también en las vistas compactas. */
+    body[data-hub-view="list"] .section,
+    body[data-hub-density="compact"] .section { padding: 1.35rem; }
+    .hub-resource { padding: 1rem; }
+    @media print {
+      :is(.section, .hub-subject-card, .hub-resource)::before { display: none; }
+    }
     .christmas-footer { margin-top: .6rem; font-size: .85rem; color: var(--muted); }
     @media (prefers-color-scheme: dark) {
       :root { --bg: #0e1016; --winter-snow: #0e1016; --winter-hill: #202d46; --wave1: #1b2040; --wave2: #151a2e; --wave3: #0e1016; }
