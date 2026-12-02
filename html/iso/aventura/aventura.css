@@ -839,6 +839,13 @@ details.av-porque[open] summary::before{content:"−"}
 .av-resultado h3{margin:0;font-size:16px}
 .av-resultado ul{margin:5px 0 0;padding-left:20px}
 .av-resultado li+li{margin-top:4px}
+@media(max-width:560px){
+  .av-pie-int:has(#av-solucion-btn:not([hidden])){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .av-pie-int:has(#av-solucion-btn:not([hidden])) .av-pie-izq{display:contents}
+  .av-pie-int:has(#av-solucion-btn:not([hidden])) :is(#av-mapa,#av-sig){grid-row:2}
+  .av:has(#av-solucion-btn:not([hidden])) .av-cuerpo{padding-bottom:144px}
+  .av:has(#av-solucion-btn:not([hidden])) :is(#av-feedback,.av-resultado){scroll-margin-bottom:130px}
+}
 .av-reloj{
   margin-left:auto;padding:3px 10px;border:1px solid #83aaa2;border-radius:8px;
   background:#102d36;color:#fff3bd;font:700 16px/1.5 monospace;font-variant-numeric:tabular-nums

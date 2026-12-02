@@ -1273,6 +1273,8 @@
   }
 
   function resultadoPractica(p) {
+    if (p.tipo === 'teclas')
+      return '<h3 id="av-resultado-titulo">Resultado esperado</h3><pre>' + p.demo.despues.map(escapar).join('\n') + '</pre>';
     const inicial = lec.estadoInicial, final = clonar(inicial);
     const salida = quitarHtml(ejecutarEn(final, p.ejemplo)).trimEnd();
     const ruta = path => escapar(rutaVisible(path));
@@ -1311,6 +1313,21 @@
       (cambios.length ? '<p>Cómo queda el entorno</p><ul><li>' + cambios.join('</li><li>') + '</li></ul>' : '') +
       (!salida && !cambios.length ? '<p>La terminal vuelve al indicador sin imprimir texto.</p>' : '');
   }
+
+  function solucionPractica(p) {
+    if (p.tipo === 'teclas')
+      return '<h3 id="av-resultado-titulo">Atajo de la solución</h3><p>' + comboTexto(p.combo) + '</p>';
+    const comandos = [].concat(p.ejemplo);
+    return '<h3 id="av-resultado-titulo">' + (comandos.length === 1 ? 'Comando de la solución' : 'Comandos de la solución') + '</h3>' +
+      (comandos.length > 1 ? '<p>Ejecuta cada comando en el orden indicado.</p>' : '') +
+      '<pre>' + comandos.map(escapar).join('\n') + '</pre>';
+  }
+
+  const referenciasPractica = [
+    { id: 'av-resultado-btn', mostrar: 'Ver resultado', ocultar: 'Ocultar resultado', contenido: resultadoPractica },
+    { id: 'av-solucion-btn', mostrar: 'Mostrar solución', ocultar: 'Ocultar solución', contenido: solucionPractica }
+  ];
+  const panelReferencias = '<section id="av-resultado" class="av-material av-resultado" aria-labelledby="av-resultado-titulo" tabindex="-1" hidden></section>';
 
   /* ---- Bloque de ejemplo (teoría) ---- */
   function bloqueEjemplo(cmds, estado) {
@@ -1420,6 +1437,7 @@
           '</button>' +
           respaldo +
           '<div id="av-feedback"></div>' +
+          panelReferencias +
         '</article>';
       montarPie('teclas');
       const zona = byId('av-tecla-zona');
@@ -1454,7 +1472,7 @@
             '</div>' +
           '</div>' +
           '<div id="av-feedback"></div>' +
-          (lec.simulacro ? '' : '<section id="av-resultado" class="av-material av-resultado" aria-labelledby="av-resultado-titulo" tabindex="-1" hidden></section>') +
+          (lec.simulacro ? '' : panelReferencias) +
         '</article>';
       montarPie('practica');
       const inp = byId('av-in');
@@ -1522,8 +1540,7 @@
       }
       const caja = byId('av-feedback');
       if (caja && caja.innerHTML !== fb) caja.innerHTML = fb;
-      const ayuda = byId('av-ayuda-btn');
-      if (ayuda) ayuda.hidden = !!lec.acierto;
+      actualizarReferencias(p);
       const sig = byId('av-sig');
       if (sig) sig.disabled = !lec.acierto;
       return;
@@ -1575,14 +1592,7 @@
         if (reiniciar) reiniciar.onclick = reiniciarPantalla;
       }
 
-      const ayuda = byId('av-ayuda-btn');
-      if (!lec.simulacro) {
-        const agotadas = lec.ayuda >= cantidadPistas(p);
-        const boton = byId('av-resultado-btn');
-        ayuda.hidden = lec.acierto || agotadas;
-        boton.hidden = lec.acierto || !agotadas;
-        if (boton.hidden) cerrarResultado();
-      }
+      if (!lec.simulacro) actualizarReferencias(p);
       const sig = byId('av-sig');
       if (sig) {
         sig.disabled = !lec.simulacro && !lec.acierto;
@@ -1621,21 +1631,28 @@
 
   /* ---- Pie de la lección ---- */
   function montarPie(tipo) {
+    const tienePistas = !lec.simulacro && (tipo === 'practica' || tipo === 'teclas');
     pie.hidden = false;
     pie.innerHTML =
       '<div class="av-pie-int">' +
         '<div class="av-pie-izq">' +
           '<button class="av-btn av-btn--fantasma" type="button" id="av-mapa" title="Volver">' + (DATOS.simulacro && !lec.examen ? '← Ruta' : '← Mapa') + '</button>' +
           (lec.simulacro ? '<button class="av-btn av-btn--fantasma" type="button" id="av-entregar">Entregar</button>'
-            : tipo === 'practica' || tipo === 'teclas' ? '<button class="av-btn av-btn--ayuda" type="button" id="av-ayuda-btn">' + ICO.bombilla + (DATOS.simulacro ? ' Pista' : ' Ayuda') + '</button>' : '') +
-          (!lec.simulacro && tipo === 'practica' ? '<button class="av-btn av-btn--ayuda" type="button" id="av-resultado-btn" aria-controls="av-resultado" aria-expanded="false" hidden>Ver resultado</button>' : '') +
+            : tienePistas ? '<button class="av-btn av-btn--ayuda" type="button" id="av-ayuda-btn">' + ICO.bombilla + (DATOS.simulacro ? ' Pista' : ' Ayuda') + '</button>' : '') +
+          (tienePistas ? referenciasPractica.map(referencia =>
+            '<button class="av-btn av-btn--ayuda" type="button" id="' + referencia.id +
+            '" aria-controls="av-resultado" aria-expanded="false" hidden>' + referencia.mostrar + '</button>'
+          ).join('') : '') +
         '</div>' +
         '<button class="av-btn av-btn--principal av-btn--sig" type="button" id="av-sig">' + (lec.simulacro ? 'Pasar pregunta' : 'Continuar') + '</button>' +
       '</div>';
     byId('av-mapa').onclick = irAlMapa;
     if (lec.simulacro) byId('av-entregar').onclick = () => entregarSimulacro(Date.now() >= simulacro.limite);
-    else if (tipo === 'practica' || tipo === 'teclas') byId('av-ayuda-btn').onclick = pedirAyuda;
-    if (!lec.simulacro && tipo === 'practica') byId('av-resultado-btn').onclick = alternarResultado;
+    if (tienePistas) {
+      byId('av-ayuda-btn').onclick = pedirAyuda;
+      for (const referencia of referenciasPractica)
+        byId(referencia.id).onclick = () => alternarReferencia(referencia);
+    }
     byId('av-sig').onclick = avanzar;
     if (tipo !== 'teoria') byId('av-sig').disabled = !lec.simulacro;
   }
@@ -1936,22 +1953,34 @@
   }
 
   const pistasDe = p => p.pistas?.length ? p.pistas : [].concat(p.pista || 'Revisa el objetivo y la teoría de esta misión.');
-  const cantidadPistas = p => DATOS.practicaSinEjemplo ? pistasDe(p).length : (lec.examen ? 1 : 2);
+  const cantidadPistas = p => p.tipo === 'teclas' ? 1 : (DATOS.practicaSinEjemplo ? pistasDe(p).length : (lec.examen ? 1 : 2));
 
-  function cerrarResultado() {
-    const boton = byId('av-resultado-btn');
-    byId('av-resultado').hidden = true;
-    boton.textContent = 'Ver resultado';
-    boton.setAttribute('aria-expanded', 'false');
+  function actualizarReferencias(p) {
+    const agotadas = lec.ayuda >= cantidadPistas(p);
+    const verReferencias = agotadas && !lec.acierto;
+    byId('av-ayuda-btn').hidden = lec.acierto || agotadas;
+    for (const referencia of referenciasPractica) byId(referencia.id).hidden = !verReferencias;
+    if (!verReferencias) cerrarReferencias();
   }
 
-  function alternarResultado() {
-    const boton = byId('av-resultado-btn'), panel = byId('av-resultado');
+  function cerrarReferencias() {
+    byId('av-resultado').hidden = true;
+    for (const referencia of referenciasPractica) {
+      const boton = byId(referencia.id);
+      boton.textContent = referencia.mostrar;
+      boton.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  function alternarReferencia(referencia) {
+    const boton = byId(referencia.id), panel = byId('av-resultado');
     if (boton.hidden) return;
-    if (!panel.hidden) return cerrarResultado();
-    panel.innerHTML = resultadoPractica(lec.ronda.pantallas[lec.pantalla]);
+    const estabaAbierta = boton.getAttribute('aria-expanded') === 'true';
+    cerrarReferencias();
+    if (estabaAbierta) return;
+    panel.innerHTML = referencia.contenido(lec.ronda.pantallas[lec.pantalla]);
     panel.hidden = false;
-    boton.textContent = 'Ocultar resultado';
+    boton.textContent = referencia.ocultar;
     boton.setAttribute('aria-expanded', 'true');
     panel.focus({ preventScroll: true });
     panel.scrollIntoView?.({ block: 'nearest' });
@@ -1959,33 +1988,20 @@
 
   function pedirAyuda() {
     const p = lec.ronda.pantallas[lec.pantalla];
-    if (lec.simulacro) return;
+    if (lec.simulacro || lec.ayuda >= cantidadPistas(p)) return;
     if (p.tipo === 'teclas') {
       lec.ayuda = 1;
-      lec.ayudaTexto = p.pista || ('El atajo es ' + comboTexto(p.combo) + '.');
-      pintar();
-      const zona = byId('av-tecla-zona');
-      if (zona) zona.focus();
-      return;
-    }
-    if (lec.ayuda >= cantidadPistas(p)) return;
-    if (DATOS.practicaSinEjemplo) {
+      lec.ayudaTexto = p.pista || 'Fíjate en lo que debe cambiar en la terminal.';
+    } else if (DATOS.practicaSinEjemplo) {
       const pistas = pistasDe(p);
       lec.ayudaTexto = '<b>' + (lec.ayuda + 1) + '/' + pistas.length + '.</b> ' + pistas[lec.ayuda];
       lec.ayuda++;
     } else if (lec.ayuda === 0) {
       lec.ayuda = 1;
-      lec.ayudaTexto = p.pista || ('Fíjate en el ejemplo de arriba: <code>' + escapar([].concat(p.ejemplo).join(' ; ')) + '</code>');
-    } else if (lec.examen) {
-      // En el reto solo hay una pista: no se escribe la respuesta por ti.
-      lec.ayuda = 1;
-      lec.ayudaTexto = (p.pista || 'Repasa la teoría del nodo y prueba con lo que recuerdes.') +
-        ' <b>El reto no completa el comando por ti.</b>';
-      lec.aviso = '';
+      lec.ayudaTexto = p.pista || (lec.examen ? 'Repasa qué tiene que cambiar o qué dato debe aparecer.' : 'Compara el ejemplo con lo que pide el ejercicio.');
     } else {
       lec.ayuda = 2;
-      lec.ayudaTexto = 'Te lo escribo yo: ya solo tienes que pulsar Enter.';
-      respuesta = [].concat(p.ejemplo).join('; ');
+      lec.ayudaTexto = 'Revisa la ruta y las opciones de tu intento. Si sigues atascado, consulta el resultado o los comandos.';
     }
     if (!lec.repaso) cuenta('ayudas');
     pintar();
