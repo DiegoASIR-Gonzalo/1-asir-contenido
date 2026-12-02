@@ -981,7 +981,7 @@
       </button>
     </div>
 
-    <svg class="winter-landscape" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <svg class="winter-landscape" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
         <g id="winter-pine">
           <path d="M-5 0h10v-24H-5" fill="#665d73"/>
@@ -1912,7 +1912,7 @@
           if (prefs.view === 'explorer') {
             navigate(selected, { scroll: false, openResource: false });
             if (showInline(card)) event.preventDefault();
-          } else if (!card.dataset.modal && !card.hasAttribute('download') && card.target !== '_blank') {
+          } else if (prefs.view !== 'original' && !card.dataset.modal && !card.hasAttribute('download') && card.target !== '_blank') {
             const url = new URL(card.getAttribute('href'), location.href);
             if (url.origin === location.origin && /\.(html?|pdf)$/i.test(url.pathname)) {
               event.preventDefault();
