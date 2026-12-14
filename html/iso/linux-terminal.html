@@ -1560,7 +1560,7 @@ function rutaAbs(p, cwd = MUNDO_HOME){
 const rutaVisible = p => p === MUNDO_HOME ? '~' : (p.startsWith(MUNDO_HOME + '/') ? '~' + p.slice(MUNDO_HOME.length) : p);
 const padreDe = p => p === '/' ? '/' : p.slice(0, p.lastIndexOf('/')) || '/';
 const nombreDe = p => p === '/' ? '/' : p.slice(p.lastIndexOf('/') + 1);
-const propietarioDe = (p, it) => it && it.propietario || (p.startsWith('/home/rafa') ? 'rafa' : p.startsWith(MUNDO_HOME) ? 'usuario' : 'root');
+const propietarioDe = (p, it) => it && it.propietario || (p.startsWith('/home/usuario2') ? 'usuario2' : p.startsWith(MUNDO_HOME) ? 'usuario' : 'root');
 const escaparHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const quitarHtml = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
 
@@ -1609,9 +1609,9 @@ function mundoBase(){
   dir('/dev');
   ['null','random','zero','tty','tty0','tty1','tty2','tty3','tty4','ttyS0'].forEach(d => file('/dev/' + d, '', ['null','random','zero'].includes(d) ? '666' : '620'));
   dir('/usr'); dir('/usr/bin'); ['bash','cat','chmod','cp','date','echo','file','find','grep','head','ln','ls','mkdir','mv','pwd','rm','rmdir','sort','tail','touch','tree','uname','uptime','wc','whoami','tee','xargs','locate','which','updatedb'].forEach(c => file('/usr/bin/' + c, '', '755')); dir('/usr/share'); dir('/usr/share/man'); dir('/usr/share/man/man1');
-  dir('/home/rafa'); dir('/home/rafa/Documentos'); dir('/home/rafa/Descargas');
-  file('/home/rafa/Documentos/nota.txt', 'Notas de Rafa\n');
-  file('/home/rafa/Descargas/apuntes.txt', 'Apuntes\n');
+  dir('/home/usuario2'); dir('/home/usuario2/Documentos'); dir('/home/usuario2/Descargas');
+  file('/home/usuario2/Documentos/nota.txt', 'Notas de Usuario\n');
+  file('/home/usuario2/Descargas/apuntes.txt', 'Apuntes\n');
   return e;
 }
 

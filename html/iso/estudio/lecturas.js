@@ -4,11 +4,11 @@ const LECTURAS_ESTUDIO = {
     titulo: 'Cómo lee awk una línea', paginas: 'awk · págs. 1–8 y 15',
     texto: 'Imagina que te piden la shell de cada alumno. El problema tiene dos partes: decidir qué cuentas te interesan y elegir qué datos mostrar de cada una. Una regla de awk expresa esas dos decisiones en ese orden.',
     apartados: [
-      ['Sigue una cuenta de principio a fin', 'Las comillas simples protegen el programa frente a la shell. -F: indica a awk que corte la línea por los dos puntos. En la fila de rafa, $3 vale 1001. La comparación se cumple y awk ejecuta el bloque entre llaves. print es la sentencia y $1 y $7 son sus argumentos.',
-        "awk -F: '$3 >= 1000 {print $1, $7}' /etc/passwd\n\nEntrada   rafa:x:1001:1001:Rafa:/home/rafa:/bin/bash\nSalida    rafa /bin/bash"],
+      ['Sigue una cuenta de principio a fin', 'Las comillas simples protegen el programa frente a la shell. -F: indica a awk que corte la línea por los dos puntos. En la fila de usuario2, $3 vale 1001. La comparación se cumple y awk ejecuta el bloque entre llaves. print es la sentencia y $1 y $7 son sus argumentos.',
+        "awk -F: '$3 >= 1000 {print $1, $7}' /etc/passwd\n\nEntrada   usuario2:x:1001:1001:Usuario:/home/usuario2:/bin/bash\nSalida    usuario2 /bin/bash"],
       ['Qué ocurre con la fila siguiente', 'En la fila de www-data el UID es 33. El patrón resulta falso, así que para esa regla no hay salida. Si hay varias reglas, awk las evalúa en orden sobre la misma fila antes de leer la siguiente. Dentro de una acción puedes separar varias sentencias con punto y coma.'],
       ['Las tres formas de una regla', 'Una acción sola se aplica a todas las filas. Un patrón solo imprime el registro completo ($0) cuando hay coincidencia. Al escribir ambos puedes seleccionar a la vez filas y columnas.',
-        "{print $1}                 → el primer campo de cada registro\n/^rafa:/                   → la línea completa de rafa\n/^rafa:/ {print $1, $6}    → rafa /home/rafa   (con -F:)"],
+        "{print $1}                 → el primer campo de cada registro\n/^usuario2:/                   → la línea completa de usuario2\n/^usuario2:/ {print $1, $6}    → usuario2 /home/usuario2   (con -F:)"],
       ['Cómo se entrega el programa', 'Por defecto los espacios y tabuladores separan campos. -F cambia ese criterio, -v fija una variable antes de empezar y -f lee el programa desde un fichero. Los corchetes de un manual señalan argumentos opcionales. En /etc/passwd los siete campos son nombre, marcador de contraseña, UID, GID, descripción, directorio y shell.']
     ]
   },

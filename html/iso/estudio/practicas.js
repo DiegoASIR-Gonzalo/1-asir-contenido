@@ -19,7 +19,7 @@ const ESTUDIO_TEMAS = [
         ],
         reto: 'Muestra el nombre y el directorio personal de cada cuenta. El directorio ocupa el sexto campo.',
         solucion: "awk -F: '{print $1, $6}' /etc/passwd",
-        respuesta: 'En la fila de rafa deben aparecer rafa y /home/rafa.'
+        respuesta: 'En la fila de usuario2 deben aparecer usuario2 y /home/usuario2.'
       },
       LECTURAS_ESTUDIO.patrones,
       {
@@ -31,7 +31,7 @@ const ESTUDIO_TEMAS = [
           ["awk -v fila=3 'NR==fila' /etc/passwd", 'La opción -v asigna un valor antes de empezar. Cambia el número para consultar otra línea.']
         ],
         reto: 'Imprime las líneas segunda y tercera, ambas incluidas, con un único patrón de rango.',
-        solucion: "awk 'NR==2,NR==3' /etc/passwd", respuesta: 'El rango incluye las cuentas usuario y rafa.'
+        solucion: "awk 'NR==2,NR==3' /etc/passwd", respuesta: 'El rango incluye las cuentas usuario y usuario2.'
       },
       LECTURAS_ESTUDIO.salida,
       {
