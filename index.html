@@ -366,6 +366,43 @@
       transition: transform .45s cubic-bezier(.22,1,.36,1), visibility 0s .45s;
     }
     .ex-panel.open { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.22,1,.36,1), visibility 0s; }
+    body.ex-expanded { overflow: hidden; padding-right: 0; }
+    body.ex-expanded .ex-scrim { opacity: 1; pointer-events: auto; }
+    .ex-panel.expanded { inset: 3vh 0; margin: auto; width: min(860px, calc(100vw - 40px)); height: 94vh; height: 94dvh; border: 1px solid var(--border); border-radius: 26px; overflow: hidden; }
+    .ex-head #ex-close { margin-left: 0; }
+    .ex-calendar[hidden] { display: none; }
+    .ex-calendar { padding: 1.2rem 0 1.5rem; border-bottom: 1px solid var(--border); }
+    .ex-cal-nav { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+    .ex-cal-nav h3 { flex: 1; text-align: center; font-size: 1.3rem; text-transform: capitalize; }
+    .ex-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
+    .ex-cal-weekday { text-align: center; color: var(--muted); font-size: .75rem; padding: .5rem 0; text-transform: uppercase; }
+    .ex-cal-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; min-height: 52px; border: 0; border-radius: 16px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+    .ex-cal-day:hover { background: var(--bg); }
+    .ex-cal-day.outside { color: var(--muted); opacity: .55; }
+    .ex-cal-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--accent); }
+    .ex-cal-day[aria-pressed="true"] { background: #1684ed; color: white; opacity: 1; }
+    .ex-cal-dots { display: flex; gap: 3px; height: 6px; }
+    .ex-cal-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dot); }
+    .ex-agenda-tools { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-top: 1rem; color: var(--muted); font-size: .8rem; }
+    .ex-panel.expanded .ex-controls { grid-template-columns: 1fr 1fr; }
+    .ex-panel.expanded .ex-body { padding-inline: clamp(1rem, 5vw, 3rem); }
+    .ex-panel.expanded .ex-month { justify-content: center; gap: 1rem; padding-block: 1.4rem; }
+    .ex-panel.expanded .ex-month::before { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .ex-panel.expanded .ex-card { border: 0; background: transparent; border-radius: 12px; padding: 1rem 1rem 1rem 2rem; }
+    .ex-panel.expanded .ex-card::before { top: 1.3rem; left: .3rem; width: 12px; height: 12px; border-radius: 50%; bottom: auto; }
+    .ex-panel.expanded .ex-date { display: none; }
+    .ex-panel.expanded .ex-main strong { font-size: 1.1rem; }
+    @media (max-width: 600px) {
+      .ex-panel.expanded { inset: 0; width: 100%; height: 100dvh; border-radius: 0; }
+      .ex-panel.expanded .ex-head { padding: 1rem; gap: .5rem; }
+      .ex-panel.expanded .ex-ico { display: none; }
+      .ex-panel.expanded .ex-head h2 { font-size: 1rem; }
+      .ex-panel.expanded .ex-controls { padding-inline: 1rem; }
+      .ex-panel.expanded .ex-notify { grid-column: 1 / -1; }
+      .ex-cal-day { min-height: 44px; }
+      .ex-cal-nav { gap: .2rem; }
+      .ex-cal-nav h3 { font-size: 1rem; }
+    }
     .ex-panel::before {
       content: ""; position: absolute; top: -80px; right: -80px; width: 260px; height: 260px; border-radius: 50%;
       background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
@@ -518,7 +555,7 @@
 
     @media (min-width: 1280px) {
       body { transition: padding-right .45s cubic-bezier(.22,1,.36,1); }
-      body.ex-open { padding-right: var(--ex-w); }
+      body.ex-open:not(.ex-expanded) { padding-right: var(--ex-w); }
     }
     @media (max-width: 1279.98px) {
       body.ex-open .ex-scrim { opacity: 1; pointer-events: auto; }
@@ -1410,6 +1447,7 @@
     <div class="ex-head">
       <div class="ex-ico"><svg><use href="#i-cal"/></svg></div>
       <div><h2>Calendario de exámenes</h2><small id="ex-sub">Editable por todos</small></div>
+      <button class="icon-btn" id="ex-expand" type="button" title="Ampliar calendario" aria-label="Ampliar calendario" aria-pressed="false">⤢</button>
       <button class="icon-btn" id="ex-close" type="button" title="Ocultar panel" aria-label="Ocultar panel">✕</button>
     </div>
     <div class="ex-controls">
@@ -1433,6 +1471,16 @@
       </div>
     </div>
     <div class="ex-body" id="ex-body">
+      <section class="ex-calendar" id="ex-calendar" aria-label="Vista mensual" hidden>
+        <div class="ex-cal-nav">
+          <button class="icon-btn" id="ex-cal-prev" type="button" aria-label="Mes anterior">‹</button>
+          <h3 id="ex-cal-title" aria-live="polite"></h3>
+          <button class="icon-btn" id="ex-cal-next" type="button" aria-label="Mes siguiente">›</button>
+          <button class="btn btn-ghost btn-sm" id="ex-cal-today" type="button">Hoy</button>
+        </div>
+        <div class="ex-cal-grid" id="ex-cal-grid" aria-labelledby="ex-cal-title"></div>
+        <div class="ex-agenda-tools"><span id="ex-cal-selection" aria-live="polite">Agenda del mes</span><button class="btn btn-ghost btn-sm" id="ex-cal-month" type="button">Ver todo el mes</button></div>
+      </section>
       <div id="ex-list"></div>
       <p class="ex-empty" id="ex-empty"></p>
     </div>
@@ -2096,6 +2144,8 @@
       let editingId = null;
       let filter = 'next';
       let busy = 0;
+      let expanded = false, selectedDay = null;
+      let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 
       /* ---------- utilidades ---------- */
       const el = (tag, props = {}, ...kids) => {
@@ -2187,10 +2237,24 @@
       /* ---------- abrir / cerrar panel ---------- */
       function setOpen(open, remember = true) {
         panel.classList.toggle('open', open);
+        document.body.classList.toggle('ex-expanded', open && expanded);
+        if (!open) tab.focus();
         document.body.classList.toggle('ex-open', open);
         tab.setAttribute('aria-expanded', open);
         if (remember) { try { localStorage.setItem(LS_OPEN, open ? '1' : '0'); } catch {} }
       }
+      function setExpanded(value) {
+        expanded = value;
+        panel.classList.toggle('expanded', value);
+        document.body.classList.toggle('ex-expanded', value && isOpen());
+        $('ex-calendar').hidden = !value;
+        $('ex-expand').setAttribute('aria-pressed', String(value));
+        $('ex-expand').ariaLabel = $('ex-expand').title = value ? 'Reducir calendario' : 'Ampliar calendario';
+        $('ex-expand').textContent = value ? '⤡' : '⤢';
+        render();
+        body.scrollTop = 0;
+      }
+      $('ex-expand').addEventListener('click', () => setExpanded(!expanded));
       const isOpen = () => panel.classList.contains('open');
       tab.addEventListener('click', () => setOpen(true));
       $('ex-close').addEventListener('click', () => setOpen(false));
@@ -2204,7 +2268,7 @@
         const subject = window.HubOrganization.catalog.find(s => s.id === e.asignatura);
         if (!subject) return;
         const topic = subject.topics.find(t => new RegExp('^Tema\\s*' + e.tema + '\\b', 'i').test(t.name));
-        if (!window.matchMedia(WIDE).matches) setOpen(false, false);
+        if (expanded || !window.matchMedia(WIDE).matches) setOpen(false, false);
         window.HubOrganization.navigate({ subject: subject.id, topic: topic?.id || null });
       }
 
@@ -2261,6 +2325,52 @@
         });
         return card;
       }
+      function renderCalendar(rows, today) {
+        $('ex-cal-title').textContent = calendarMonth.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+        const grid = $('ex-cal-grid');
+        const focusedDate = grid.contains(document.activeElement) ? document.activeElement.dataset.date : null;
+        const fragment = document.createDocumentFragment();
+        ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].forEach(day => fragment.append(el('span', { className: 'ex-cal-weekday', textContent: day })));
+        const first = new Date(calendarMonth);
+        first.setDate(1 - (first.getDay() + 6) % 7);
+        for (let i = 0; i < 42; i++) {
+          const date = new Date(first); date.setDate(first.getDate() + i);
+          const iso = toISO(date), events = rows.filter(e => e.fecha === iso);
+          const button = el('button', { type: 'button', className: 'ex-cal-day' + (date.getMonth() !== calendarMonth.getMonth() ? ' outside' : ''), textContent: date.getDate() });
+          button.dataset.date = iso;
+          button.setAttribute('aria-pressed', String(selectedDay === iso));
+          button.setAttribute('aria-label', date.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ` · ${events.length} exámenes`);
+          if (iso === toISO(today)) button.setAttribute('aria-current', 'date');
+          const dots = el('span', { className: 'ex-cal-dots' });
+          dots.setAttribute('aria-hidden', 'true');
+          [...new Set(events.map(e => e.asignatura))].forEach(subject => {
+            const dot = el('span', { className: 'ex-cal-dot' });
+            dot.style.setProperty('--dot', SUBJECTS[subject].color); dots.append(dot);
+          });
+          button.append(dots);
+          button.addEventListener('click', () => {
+            selectedDay = iso;
+            calendarMonth = new Date(date.getFullYear(), date.getMonth(), 1);
+            render();
+          });
+          fragment.append(button);
+        }
+        grid.replaceChildren(fragment);
+        if (focusedDate) grid.querySelector(`[data-date="${focusedDate}"]`)?.focus({ preventScroll: true });
+        $('ex-cal-selection').textContent = selectedDay ? parseDate(selectedDay).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : 'Agenda del mes';
+        $('ex-cal-month').hidden = !selectedDay;
+      }
+      function moveMonth(delta) {
+        calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + delta, 1);
+        selectedDay = null; render(); body.scrollTop = 0;
+      }
+      $('ex-cal-prev').addEventListener('click', () => moveMonth(-1));
+      $('ex-cal-next').addEventListener('click', () => moveMonth(1));
+      $('ex-cal-month').addEventListener('click', () => { selectedDay = null; render(); });
+      $('ex-cal-today').addEventListener('click', () => {
+        const today = startOfToday(); calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        selectedDay = toISO(today); filter = 'all'; render(); body.scrollTop = 0;
+      });
       function render() {
         const today = startOfToday();
         const subj = subjFilter.value;
@@ -2273,14 +2383,18 @@
         let rows = bySubj.filter(e => filter === 'all' ? true : filter === 'past' ? isPast(e) : !isPast(e)).sort(cmp);
         if (filter === 'past') rows.reverse();
 
-        // agrupar por mes con cabeceras fijas
+        if (expanded) {
+          renderCalendar(rows, today);
+          rows = rows.filter(e => selectedDay ? e.fecha === selectedDay : e.fecha.slice(0, 7) === toISO(calendarMonth).slice(0, 7));
+        }
+        // Agrupar por día en la vista ampliada y por mes en el panel lateral.
         const frag = document.createDocumentFragment();
         let lastMonth = '', group = null;
         rows.forEach(e => {
-          const m = e.fecha.slice(0, 7);
+          const m = expanded ? e.fecha : e.fecha.slice(0, 7);
           if (m !== lastMonth) {
             lastMonth = m;
-            frag.append(el('div', { className: 'ex-month', textContent: parseDate(e.fecha).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }) }));
+            frag.append(el('div', { className: 'ex-month', textContent: (expanded && e.fecha === toISO(today) ? 'Hoy · ' : '') + parseDate(e.fecha).toLocaleDateString('es-ES', expanded ? { weekday: 'long', day: 'numeric', month: 'long' } : { month: 'long', year: 'numeric' }) }));
             group = el('div', { className: 'ex-list', role: 'list' });
             frag.append(group);
           }
@@ -2291,7 +2405,7 @@
         empty.classList.toggle('in', rows.length === 0);
         empty.textContent = all.length === 0
           ? 'Todavía no hay nada apuntado. ¡Añade el primer examen!'
-          : 'No hay resultados con este filtro.';
+          : expanded ? 'No hay exámenes para esta fecha con los filtros actuales.' : 'No hay resultados con este filtro.';
 
         const upcoming = all.filter(e => !isPast(e));
         $('ex-badge').textContent = upcoming.length || '';
@@ -2327,7 +2441,7 @@
       function openDialog(e) {
         editingId = e ? e.id : null;
         $('ex-dialog-title').textContent = e ? 'Editar examen' : 'Añadir examen';
-        fFecha.value = e ? e.fecha : toISO(new Date());
+        fFecha.value = e ? e.fecha : (expanded && selectedDay ? selectedDay : toISO(new Date()));
         fHora.value = e ? e.hora : '';
         fAsig.value = e ? e.asignatura : (subjFilter.value || 'bd');
         fillTemas(fAsig.value, e ? e.tema : 0);
