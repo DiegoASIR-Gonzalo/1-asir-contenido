@@ -71,12 +71,12 @@ const ACTS = [
 function show(o) {
   const items = o.items || [];
   if (o.sel == null) o.sel = Math.max(0, items.findIndex(i => !i.sp));
-  let h = `<h1>${o.title || "Particionado de discos"}</h1><main><div class="frame">`;
+  let h = `<div class="dlg"><h1>${o.title || "Particionado de discos"}</h1><main><div class="frame">`;
   if (o.text) h += `<div class="txt">${o.text}</div>`;
   if (o.label) h += `<div class="lbl">${o.label}</div>`;
   if (o.input != null) h += `<input id="in" value="${o.input}" spellcheck="false">`;
   if (items.length) h += `<ul class="list">` + items.map((it, i) => `<li data-i="${i}" class="${it.sub ? "sub" : ""}${i === o.sel ? " sel" : ""}">${it.t || ""}</li>`).join("") + `</ul>`;
-  h += `</div></main><footer><div><button id="bH">Ir a los Comandos</button><button id="bI">Inicio</button></div><div><button id="bB">Retroceder</button><button id="bC">Continuar</button></div></footer>`;
+  h += `</div></main><footer><div><button id="bH">Ayuda</button><button id="bI">Inicio</button></div><div><button id="bB">Retroceder</button><button id="bC">Continuar</button></div></footer></div>`;
   app.innerHTML = h;
   const lis = [...app.querySelectorAll(".list li")];
   const go = () => o.cont ? o.cont(document.getElementById("in")?.value) : items[o.sel]?.go?.();
@@ -89,7 +89,7 @@ function show(o) {
   document.getElementById("bC").onclick = go;
   document.getElementById("bB").onclick = () => o.back ? o.back() : menu();
   document.getElementById("bI").onclick = menu;
-  document.getElementById("bH").onclick = () => window.open("ayuda.html", "_blank");
+  document.getElementById("bH").onclick = () => msg(o.help || (S ? ACTS[S.a].hint : "Elige una guía de referencia para repasar la teoría o una actividad para practicar. Usa las flechas del teclado y Enter."), () => show(o));
   window.onkeydown = e => {
     if (e.key === "Enter") { e.preventDefault(); go(); }
     else if (e.key === "Escape") document.getElementById("bB").click();
@@ -230,3 +230,17 @@ function finish() {
   });
 }
 menu();
+
+/* ---------- Cambio de estilo: modo texto del instalador ---------- */
+(function () {
+  const b = document.getElementById("modo");
+  const set = t => {
+    document.body.classList.toggle("tui", t);
+    b.textContent = t ? "Modo gráfico" : "Modo texto";
+    try { localStorage.setItem("tui", t ? "1" : "0"); } catch (e) {}
+  };
+  let ini = false;
+  try { ini = localStorage.getItem("tui") === "1"; } catch (e) {}
+  set(ini);
+  b.onclick = () => set(!document.body.classList.contains("tui"));
+})();

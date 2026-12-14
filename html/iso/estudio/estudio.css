@@ -1,0 +1,88 @@
+#estudio {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 0; border-radius: 12px;
+  width: min(1050px, calc(100% - 32px)); max-width: 100%; max-height: calc(100% - 32px);
+  background: var(--ventana); color: white; box-shadow: 0 20px 60px #0008;
+  font: inherit; overflow: hidden;
+}
+#estudio::backdrop {background: rgb(0 0 0 / .46)}
+#estudio .titulo {border-bottom: 1px solid #ffffff20}
+#estudio [hidden] {display: none}
+#estudio:has(.est-leccion[hidden]) {width: min(570px, calc(100% - 32px))}
+.est-menu {background: var(--lateral); padding: clamp(18px, 4vw, 32px); overflow: auto; max-height: calc(100dvh - 76px)}
+.est-menu h2, .est-guia h2 {font-size: 23px; line-height: 1.18}
+.est-temas {display: grid; margin-top: 20px; border: 1px solid #ffffff26; border-radius: 9px; overflow: hidden}
+.est-tema {display: flex; padding: 16px; gap: 14px; align-items: center; color: inherit; background: var(--ventana); border: 0; font: inherit; text-align: left; cursor: pointer}
+.est-tema + .est-tema {border-top: 1px solid #ffffff26}
+.est-tema:hover {background: color-mix(in srgb, var(--ventana) 84%, white)}
+.est-tema:focus-visible {outline-offset: -3px}
+.est-icono {flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: var(--term); color: var(--term-txt)}
+.est-ficha {flex: 1; display: grid; gap: 3px}
+.est-ficha strong {font-size: 16px}
+.est-ficha span {font-size: 13px; color: #ddd}
+.est-flecha {font-size: 22px; color: #ccc}
+.est-leccion {display: flex; flex-direction: column; height: min(730px, calc(100dvh - 84px))}
+.est-nav, .est-terminal-bar {display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: var(--lateral)}
+.est-nav button, .est-nav select, .est-reset, .est-form button {font: inherit; color: white; background: var(--ventana); border: 1px solid #ffffff40; border-radius: 6px; padding: 4px 10px; cursor: pointer}
+.est-nav select {max-width: 75%; min-width: 0; text-overflow: ellipsis}
+.est-nav button:hover, .est-reset:hover, .est-form button:hover {background: var(--acento)}
+.est-cuerpo {min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr)}
+.est-guia {overflow: auto; padding: 20px; color: var(--papel-txt); background: var(--papel); overflow-wrap: anywhere}
+.est-paginas {display: block; margin-bottom: 7px; font-size: 12px}
+.est-texto {margin: 12px 0 18px}
+.est-guia h3 {font-size: 16px}
+.est-ayuda, .est-ejemplos p, .est-reto p {font-size: 14px}
+.est-ejemplos {padding-left: 22px}
+.est-ejemplos li {margin: 13px 0}
+.est-ejemplos li::marker {font-weight: 700}
+.est-comando {display: block; max-width: 100%; padding: 6px 9px; margin-bottom: 4px; background: var(--term); color: var(--term-txt); border: 0; border-radius: 5px; font: 13px/1.5 "Ubuntu Mono", "DejaVu Sans Mono", monospace; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer}
+.est-comando:hover {box-shadow: inset 3px 0 var(--acento)}
+.est-guia :focus-visible {outline-color: var(--acento)}
+.est-guia h2:focus {outline: none}
+.est-reto {border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding-top: 12px; margin-top: 16px}
+.est-reto summary {color: inherit; padding-left: 0}
+.est-reto details {margin: 5px 0}
+#estudio .terminal {min-height: 0; min-width: 0}
+.est-terminal-bar {background: var(--ventana); color: white; font-size: 12px; border-top: 1px solid #ffffff14}
+#estudio .pantalla {min-height: 0; font-size: 14px; overflow-wrap: anywhere}
+.est-log > div {margin-bottom: 7px}
+.est-form {display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 9px 12px; border-top: 1px solid #ffffff36; font: 14px/1.4 "Ubuntu Mono", "DejaVu Sans Mono", monospace}
+.est-form label {overflow-wrap: anywhere; max-width: 100%}
+.est-form input {flex: 1 1 100px; min-width: 0; font: inherit; background: transparent; color: inherit; border: none; border-bottom: 1px solid currentColor}
+.est-form button {font: 600 12px system-ui}
+#estudio .pie {flex: none}
+@media (max-width: 720px) {
+  body:not(.con-dock) .barra {overflow-x: auto; scrollbar-width: thin; gap: 2px; padding-inline: 4px; min-height: 32px}
+  body:not(.con-dock) .barra-btn {padding-inline: 6px; white-space: nowrap}
+  .dock {max-width: 100vw}
+  .dock-btn {min-width: 0}
+  #estudio {width: calc(100% - 12px); max-height: calc(100dvh - 12px)}
+  .est-leccion {height: calc(100dvh - 54px)}
+  .est-cuerpo {grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, .85fr)}
+  .est-guia {padding: 14px}
+  .est-nav, .est-terminal-bar {padding: 5px 10px}
+  #estudio .pantalla {padding: 8px 12px}
+  #estudio .pie {padding: 5px 10px}
+  #estudio .pie button {padding: 4px 8px}
+}
+@media (max-height: 460px) {
+  .est-cuerpo {display: block; overflow: auto}
+  .est-guia {overflow: visible}
+  #estudio .terminal {height: 220px}
+}
+#estudio.est-movida {inset: var(--est-y) auto auto var(--est-x); margin: 0}
+#estudio .titulo {cursor: grab; user-select: none; touch-action: none}
+#estudio .titulo:active {cursor: grabbing}
+#estudio .titulo:focus-visible {outline-offset: -3px}
+#estudio .est-leyendo .est-cuerpo {display: flex; background: var(--papel)}
+.est-leyendo .est-guia {width: 100%; padding: 22px max(20px, calc((100% - 74ch) / 2)); line-height: 1.6}
+.est-lectura section + section {margin-top: 20px}
+.est-lectura h3 {margin-bottom: 4px}
+.est-lectura pre {margin: 9px 0; padding: 10px 14px; border-left: 3px solid var(--acento); border-radius: 4px;
+  background: var(--term); color: var(--term-txt); white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 "Ubuntu Mono", "DejaVu Sans Mono", monospace}
+@media (prefers-reduced-motion: no-preference) {
+  #estudio[open]::backdrop {animation: estudio-velo 180ms ease-out}
+  #estudio.est-cerrando::backdrop {animation: estudio-velo-salida 140ms ease-in forwards}
+  @keyframes estudio-velo {from {opacity: 0} to {opacity: 1}}
+  @keyframes estudio-velo-salida {from {opacity: 1} to {opacity: 0}}
+}
+.est-fuente {display: inline-block; margin-top: 16px; color: inherit; text-underline-offset: 3px; font-size: 13px}
