@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 74" shape-rendering="crispEdges">
+  <!-- Nubes, destellos y marcas de velocidad -->
+  <path fill="#ddd9cd" d="M88 8h4V5h9v3h4v3h5v2H82v-2h6zM13 21h5v-3h8v3h4v2H10v-2h3z"/>
+  <path fill="#edb530" d="M26 6h2v4h3v2h-3v4h-2v-4h-3v-2h3zM124 29h2v3h3v2h-3v4h-2v-4h-3v-2h3zM12 47h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>
+  <path fill="#282735" d="M113 10h2v3h3v2h-3v3h-2v-3h-3v-2h3zM36 3h2v2h-2zM131 22h2v2h-2zM6 38h3v2H6zM19 29h16v2H19zM12 36h17v2H12zM24 43h10v2H24z"/>
+  <path fill="#d9d4c6" d="M22 64h99v2H22zM34 66h70v2H34zM9 65h9v2H9zM125 64h7v2h-7z"/>
+  <path fill="#252532" d="M16 62h11v2H16zM31 62h86v2H31zM121 62h7v2h-7z"/>
+  <!-- Caja del camión, chasis y cabina -->
+  <path fill="#242431" d="M40 11h43v2h2v9h15v3h3v4h3v4h3v4h3v3h4v3h2v8h2v7h-5v2H33v-2h-2v-8h4V14h2v-2h3z"/>
+  <path fill="#fffdf3" d="M38 15h2v-1h42v35H38z"/>
+  <path fill="#e1dfd7" d="M38 16h3v29h41v4H38z"/>
+  <path fill="#90dbbf" d="M38 40h44v5H38z"/>
+  <path fill="#50afa0" d="M38 43h44v2H38z"/>
+  <path fill="#74d2b1" d="M85 25h14v3h2v3h3v4h3v5h3v3h4v2h1v7H85z"/>
+  <path fill="#aff3cf" d="M85 25h14v3H85zM86 42h24v2H86z"/>
+  <path fill="#41948b" d="M85 28h2v22h27v3H85z"/>
+  <path fill="#242431" d="M89 29h11v2h3v4h3v4h2v3H89zM89 45h5v2h-5zM110 46h6v5h-6zM34 51h50v4H34z"/>
+  <path fill="#a2cde1" d="M91 31h8v3h3v3h2v3H91z"/>
+  <path fill="#eefaff" d="M92 32h3v3h-3zM95 35h3v3h-3z"/>
+  <path fill="#ffc650" d="M112 47h3v3h-3zM34 52h5v3h-5z"/>
+  <path fill="#888a94" d="M34 56h83v2H34zM110 53h8v3h-8z"/>
+  <!-- Paquete con cinta y etiqueta -->
+  <path fill="#292633" d="M57 18h6v1h4v2h4v2h2v12h-3v2h-4v2h-4v2h-5v-2h-4v-2h-4v-2h-2V23h2v-2h4v-2h4z"/>
+  <path fill="#ffda74" d="M57 20h6v1h4v2h2v1h-4v2h-4v1h-3v-1h-4v-2h-4v-1h4v-2h3z"/>
+  <path fill="#ffbf43" d="M49 26h4v2h4v1h2v10h-2v-2h-4v-2h-4z"/>
+  <path fill="#e9973d" d="M61 29h3v-1h3v-2h4v8h-3v2h-4v2h-3z"/>
+  <path fill="#fff0b0" d="M55 22h3v1h4v2h3v1h2v5h-3v-4h-3v-2h-3v-1h-3z"/>
+  <path fill="#292633" d="M51 31h3v2h-3z"/>
+  <!-- Ruedas -->
+  <g id="wheel"><path fill="#242431" d="M45 49h10v2h3v3h2v6h-2v3h-3v2H45v-2h-3v-3h-2v-6h2v-3h3z"/>
+    <path fill="#757786" d="M47 52h6v2h3v6h-3v2h-6v-2h-3v-6h3z"/>
+    <path fill="#f3f0e2" d="M48 53h5v2h2v4h-2v2h-5v-2h-2v-4h2z"/>
+    <path fill="#292633" d="M49 56h3v3h-3z"/></g>
+  <use href="#wheel" x="48"/>
+</svg>
