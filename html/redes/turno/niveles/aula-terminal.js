@@ -103,14 +103,18 @@ const terminalAula = (() => {
       }
       if (/^(nslookup|resolve-dnsname)\b/.test(c)) return ['Indica aula.test sin https:// ni barras.'];
     } else {
-      const gestion = cambio ? 'conectado     Aula DHCP' : 'sin gestión   --';
-      const dev = 'enp0s3  ethernet  ' + gestion;
-      if (/^ip (?:-br(?:ief)? )?a(?:ddr(?:ess)?)?(?: (?:show|s))?(?: (?:dev )?enp0s3)?$/.test(c))
-        return [
-          (c.endsWith('enp0s3') ? '' : 'lo      UNKNOWN  127.0.0.1/8 ::1/128\n') +
-            'enp0s3  UP       192.168.1.43/24',
-          cambio ? 'finalip' : 'ip',
-        ];
+      const gestion = cambio ? 'conectado   Aula DHCP' : 'sin gestión --';
+      const dev = 'enp0s3 ethernet ' + gestion;
+      if (/^ip (?:-br(?:ief)? )?a(?:ddr(?:ess)?)?(?: (?:show|s))?(?: (?:dev )?enp0s3)?$/.test(c)) {
+        const breve = c.startsWith('ip -br');
+        const local = breve
+          ? 'lo      UNKNOWN  127.0.0.1/8 ::1/128\n'
+          : '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN\n    inet 127.0.0.1/8 scope host lo\n    inet6 ::1/128 scope host\n';
+        const ethernet = breve
+          ? 'enp0s3  UP       192.168.1.43/24'
+          : '2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    link/ether 08:00:27:12:34:56 brd ff:ff:ff:ff:ff:ff\n    inet 192.168.1.43/24 brd 192.168.1.255 scope global dynamic enp0s3';
+        return [(c.endsWith('enp0s3') ? '' : local) + ethernet, cambio ? 'finalip' : 'ip'];
+      }
       if (c === 'ip route' || c === 'ip r')
         return ['default via 192.168.1.1 dev enp0s3\n192.168.1.0/24 dev enp0s3 src 192.168.1.43'];
       if (/^systemctl (is-active|status) NetworkManager(?:\.service)?$/.test(c))
@@ -124,7 +128,7 @@ const terminalAula = (() => {
               '\nGENERAL.CONNECTION: ' +
               (cambio ? 'Aula DHCP' : '--') +
               '\nIP4.ADDRESS[1]: 192.168.1.43/24'
-            : 'DEVICE  TYPE      STATE         CONNECTION\n' + dev,
+            : 'DEVICE TYPE     STATE       CONNECTION\n' + dev,
           cambio ? 'perfil' : 'estado',
         ];
       if (/^nmcli (c|con|connection)(?: (show|s)( --active)?)?$/.test(c))
@@ -155,5 +159,86 @@ const terminalAula = (() => {
     ];
   }
 
-  return { simular: simularAula, archivo };
+  // Solo aparecen comandos y rutas de las máquinas ficticias.
+  function sugerir(caso, palabras) {
+    const win = caso.so === 'windows';
+    const destinos = ['127.0.0.1', '192.168.1.1', '1.1.1.1', 'aula.test', '192.168.1.10', '192.168.1.80'];
+    const args = win ? palabras.map((s) => s.toLowerCase()) : [...palabras];
+    if (!win && args[0] === 'sudo') {
+      args.shift();
+      if (args[0] === '-H') args.shift();
+    }
+    const [cmd, opcion, sub] = args;
+    if (!cmd)
+      return win
+        ? [
+            'ipconfig',
+            'Get-NetIPConfiguration',
+            'Get-DnsClientServerAddress',
+            'ping',
+            'nslookup',
+            'Resolve-DnsName',
+            'cls',
+            'help',
+          ]
+        : [
+            'ip',
+            'ping',
+            'nmcli',
+            'systemctl',
+            'cat',
+            'less',
+            'more',
+            'nano',
+            'clear',
+            'help',
+            ...(palabras.length ? [] : ['sudo']),
+          ];
+    if (cmd === 'ping') {
+      const flag = win ? '-n' : '-c';
+      if (!opcion) return [flag, ...destinos];
+      if (opcion !== flag) return [];
+      if (!sub) return ['1', '4', '10'];
+      return args.length === 3 ? destinos : [];
+    }
+    if (win) {
+      if (cmd === 'ipconfig' && !opcion) return ['/all'];
+      if (cmd === 'get-netipconfiguration' && !opcion) return ['-Detailed'];
+      if (cmd === 'nslookup' || cmd === 'resolve-dnsname') {
+        const ps = cmd === 'resolve-dnsname';
+        if (!opcion) return [ps ? '-Name' : '-type=A', 'aula.test'];
+        if (['-name', '-type=a'].includes(opcion) && !sub) return ['aula.test'];
+        if (args.at(-1) === 'aula.test') return ps ? ['-Server', '-Type'] : ['192.168.1.10', '192.168.1.2'];
+        if (args.at(-1) === '-server') return ['192.168.1.10', '192.168.1.2'];
+        if (args.at(-1) === '-type') return ['A'];
+      }
+      return [];
+    }
+    if (['cat', 'less', 'more', 'nano', '/usr/bin/nano'].includes(cmd) && !opcion)
+      return ['/etc/network/interfaces'];
+    if (cmd === 'systemctl') {
+      if (!opcion) return ['is-active', 'status'];
+      if (!sub && ['is-active', 'status'].includes(opcion)) return ['NetworkManager', 'systemd-networkd'];
+    }
+    if (cmd === 'nmcli') {
+      if (!opcion) return ['device', 'connection', 'general'];
+      if (['device', 'dev', 'd'].includes(opcion)) {
+        if (!sub) return ['status', 'show'];
+        if (sub === 'show' && args.length === 3) return ['enp0s3'];
+      }
+      if (['connection', 'con', 'c'].includes(opcion)) {
+        if (!sub) return ['show'];
+        if (sub === 'show' && args.length === 3) return ['--active'];
+      }
+      if (['general', 'g'].includes(opcion) && !sub) return ['status'];
+    }
+    if (cmd === 'ip') {
+      if (!opcion) return ['-br', 'addr', 'route'];
+      if (['-br', '-brief'].includes(opcion) && !sub) return ['addr'];
+      if (['addr', 'address', 'a'].includes(args.at(-1))) return ['show', 'enp0s3'];
+      if (['show', 'dev'].includes(args.at(-1))) return ['enp0s3'];
+    }
+    return [];
+  }
+  return { simular: simularAula, archivo, sugerir };
 })();

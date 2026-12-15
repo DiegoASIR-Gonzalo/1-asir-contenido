@@ -124,6 +124,7 @@ function start(i) {
   document.body.classList.toggle('debian', caso.so === 'debian');
   $('place').title = 'Volver al aula';
   $('system').textContent = caso.sistema;
+  $('shellIcon').innerHTML = icon(caso.so === 'debian' ? 'bash' : 'terminal');
   $('prompt').textContent = caso.so === 'debian' ? '$' : 'PS >';
   $('aula').textContent = 'Puesto de ' + caso.nombre;
   $('number').textContent = 'NIVEL ' + escenario.numero + ' · ' + caso.sistema.split(' ')[0];

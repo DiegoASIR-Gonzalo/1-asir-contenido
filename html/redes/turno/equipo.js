@@ -43,10 +43,12 @@ function avanzar(text) {
   if (text) mensaje(text, true);
 }
 function renderPC() {
+  limpiarSugerencias();
   const paso = actual(),
     prueba = pendiente(),
     p = part(),
     editor = paso.editor || paso.aplicar;
+  const revisar = paso.pruebas && !prueba;
   $('companion').hidden = !paso.voz;
   $('whose').textContent = caso.nombre + ' ·';
   $('remark').textContent = paso.voz || '';
@@ -81,6 +83,15 @@ function renderPC() {
   };
   $('screen').scrollTop = 0;
   historial();
+  // El estado se deduce de las pruebas guardadas para poder volver a leer la última salida.
+  $('hint').hidden = $('coach').hidden = !!revisar;
+  if (revisar) {
+    const ultimo = p.paso === caso.pasos.length - 1;
+    $('question').textContent = 'Pruebas completadas. Revisa la salida antes de continuar.';
+    boton($('answers'), ultimo ? 'Volver con ' + caso.nombre : 'Continuar', () => avanzar(), 'action');
+    $('tip').hidden = true;
+    return;
+  }
   if (prueba) {
     const done = paso.pruebas.filter(([k]) => p.hechos.includes(k));
     if (done.length)
@@ -170,6 +181,7 @@ function actualizarPista() {
   $('solve').textContent = prueba ? 'Rellenar comando' : 'Usar esta respuesta';
   $('solve').onclick = () => {
     if (prueba) {
+      limpiarSugerencias();
       $('cmd').value = part().draft = prueba[3];
       guardar();
       $('cmd').focus();
@@ -177,6 +189,10 @@ function actualizarPista() {
   };
 }
 function ayudar() {
+  if (actual().pruebas && !pendiente()) {
+    $('answers').querySelector('button').focus();
+    return;
+  }
   const p = part();
   p.pista = (p.pista % 2) + 1;
   p.ayudas++;
@@ -206,14 +222,53 @@ $('coach').onclick = () => {
     'action',
   );
 };
+let consultaTab;
+function limpiarSugerencias() {
+  consultaTab = null;
+  $('matches').textContent = '';
+}
+function completar() {
+  const campo = $('cmd');
+  const resultado = completarOrden(escenario, caso, campo.value, campo.selectionStart);
+  const { texto, opciones } = resultado;
+  const repetida = consultaTab?.texto === campo.value && consultaTab.cursor === campo.selectionStart;
+  limpiarSugerencias();
+  campo.focus({ preventScroll: true });
+  if (!opciones.length) {
+    $('matches').textContent = 'Sin coincidencias. Escribe help para ver las órdenes.';
+    return;
+  }
+  if (texto.length > campo.maxLength) return;
+  campo.value = part().draft = texto;
+  campo.setSelectionRange(resultado.cursor, resultado.cursor);
+  cursor = part().hist.length;
+  guardar();
+  fx('key');
+  if (opciones.length > 1) {
+    consultaTab = resultado;
+    $('matches').textContent = repetida ? opciones.join('   ') : 'Pulsa Tab otra vez para ver las opciones.';
+  }
+}
+$('complete').hidden = !escenario.sugerir;
+$('complete').onmousedown = (e) => e.preventDefault();
+$('complete').onclick = completar;
 $('cmd').oninput = () => {
+  limpiarSugerencias();
   part().draft = $('cmd').value;
   guardar();
   fx('key');
 };
 $('cmd').onkeydown = (e) => {
   const p = part();
+  if (e.key === 'Tab' && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey && escenario.sugerir) {
+    // Con el campo vacío, Tab sigue permitiendo navegar por los controles.
+    if (!$('cmd').value.trim()) return;
+    e.preventDefault();
+    completar();
+    return;
+  }
   if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+    limpiarSugerencias();
     e.preventDefault();
     cursor = clamp(cursor + (e.key === 'ArrowUp' ? -1 : 1), 0, p.hist.length);
     $('cmd').value = p.hist[cursor] ?? p.draft;
@@ -221,6 +276,7 @@ $('cmd').onkeydown = (e) => {
 };
 $('form').onsubmit = (e) => {
   e.preventDefault();
+  limpiarSugerencias();
   const p = part(),
     cmd = $('cmd').value.trim();
   if (!cmd) {
@@ -245,8 +301,7 @@ $('form').onsubmit = (e) => {
       apuntar(prueba[4]);
       p.pista = 0;
       fx('ok');
-      if (!pendiente()) avanzar();
-      else renderPC();
+      renderPC();
       if (phase === 'pc') mensaje(prueba[4], true);
     } else if (orientacion) mensaje(orientacion);
     else if (prueba) mensaje('Prueba ya anotada. Puedes consultar el cuaderno.', true);

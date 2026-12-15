@@ -387,7 +387,7 @@ header > .plate {
   width: 23px;
   height: 23px;
 }
-.screenHead span:first-of-type {
+#system {
   flex: 1;
 }
 #cmd::placeholder {
@@ -1387,6 +1387,41 @@ body.quiet *:after {
   background: #111426;
   padding: 5px 12px 12px;
 }
+#complete {
+  color: var(--mint);
+  padding: 0 9px;
+  min-height: 42px;
+  border: 2px solid #656890;
+  border-radius: 5px;
+  font: 21px var(--pixel);
+}
+#complete:hover,
+#complete:focus-visible {
+  background: #303253;
+}
+#matches {
+  margin: 8px 3px 0;
+  color: #b7e9ff;
+  font:
+    14px/1.45 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#matches:empty {
+  display: none;
+}
+@media (max-width: 500px) {
+  #form .row {
+    gap: 5px;
+  }
+  #complete {
+    padding: 0 7px;
+  }
+  #cmd::placeholder {
+    font-size: 13px;
+  }
+}
 .debian #form {
   background: #1b1729;
 }
@@ -1446,7 +1481,9 @@ body.quiet *:after {
 #sheet {
   width: min(548px, 95vw);
   max-height: 92dvh;
-  overflow: auto;
+  /* El marco y el título permanecen fijos. Solo se desplaza el papel. */
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
   text-align: left;
   padding: 22px;
 }
@@ -1454,15 +1491,17 @@ body.quiet *:after {
   font-size: 33px;
 }
 #sheet .bar {
-  position: sticky;
-  top: -22px;
-  background: var(--paper);
-  z-index: 2;
   padding: 6px 0;
   border-bottom: 3px solid #d6aa6a;
 }
 #paper {
   display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 5px;
+  scroll-padding: 6px;
   gap: 11px;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -1654,9 +1693,6 @@ body.quiet *:after {
   #sheet {
     padding: 16px;
   }
-  #sheet .bar {
-    top: -16px;
-  }
   #sheet h2 {
     font-size: 28px;
   }
@@ -1664,8 +1700,9 @@ body.quiet *:after {
   .debian #system {
     font-size: 18px;
   }
-  .screenHead > .ico {
-    display: none;
+  .screenHead .ico {
+    width: 18px;
+    height: 18px;
   }
   #finish {
     top: 55%;

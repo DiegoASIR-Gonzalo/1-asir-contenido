@@ -229,13 +229,14 @@
         {
           id: 'leer',
           titulo: 'Leer antes de editar',
+          voz: 'ifupdown es la herramienta que usa Debian para configurar la red con el fichero /etc/network/interfaces. ¿Y si ya tiene apuntada mi tarjeta?',
           pruebas: [
             [
               'fichero',
-              'Lee el archivo principal de interfaces de ifupdown.',
+              'Lee ese fichero y busca la interfaz de Marcos.',
               'Usa cat para leer /etc/network/interfaces. Busca la declaración de enp0s3.',
               'cat /etc/network/interfaces',
-              'ifupdown define enp0s3. En esta VM NetworkManager tiene managed=false para ifupdown e ignora esa interfaz.',
+              'ifupdown configura enp0s3 por DHCP. En esta máquina, managed=false hace que NetworkManager ignore las interfaces de ese fichero.',
             ],
           ],
         },
@@ -369,6 +370,7 @@
     aprendizaje:
       'Has practicado cómo separar conectividad y DNS, y cómo distinguir un servicio activo de una tarjeta gestionada.',
     simular: terminalAula.simular,
+    sugerir: terminalAula.sugerir,
     casos,
     recursos,
     repaso,

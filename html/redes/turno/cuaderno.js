@@ -19,7 +19,7 @@ function abrir(titulo) {
   $('sheetTitle').textContent = titulo;
   paper.replaceChildren();
   if (!sheet.open) sheet.showModal();
-  sheet.scrollTop = 0;
+  paper.scrollTop = 0;
 }
 $('closeSheet').onclick = () => sheet.close();
 function apuntar(text, i = index) {

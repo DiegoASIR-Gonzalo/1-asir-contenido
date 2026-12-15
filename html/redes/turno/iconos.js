@@ -13,6 +13,8 @@ const icons = {
   menu: '<path d="M2 3h14v2H2zm0 5h14v2H2zm0 5h14v2H2z"/>',
   mute: '<path d="M1 6h3l5-4v14l-5-4H1zM11 6h2v2h2V6h2v2h-2v2h2v2h-2v-2h-2v2h-2v-2h2V8h-2z"/>',
   audio: '<path d="M1 6h3l5-4v14l-5-4H1zm10-1h2v2h1v4h-1v2h-2zm3-3h2v2h1v2h1v6h-1v2h-1v2h-2v-3h1V5h-1z"/>',
+  bash:
+    '<path fill="#f3c1d9" d="M1 1h16v16H1z"/><path fill="#22162d" d="M2 3h14v13H2z"/><path fill="#80faca" d="M6 4h1v1h2v2H5v1h4v1h1v3H9v1H7v1H6v-1H4v-2h4v-1H4V9H3V6h1V5h2z"/><path fill="#fff6d5" d="M11 12h4v2h-4z"/>',
   terminal:
     '<path fill="#5bace8" d="M0 2h18v14H0z"/><path d="m4 5 4 4-4 4m5-1h5" stroke="white" fill="none" stroke-width="2"/>',
   arrow: '<path d="M4 1h3v2h3v2h3v2h3v4h-3v2h-3v2H7v2H4z"/>',

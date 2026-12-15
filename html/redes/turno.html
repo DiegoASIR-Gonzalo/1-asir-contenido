@@ -96,7 +96,7 @@
     <section id="computer" hidden aria-label="Equipo de prácticas">
       <div id="work">
         <div class="screenHead">
-          <span data-icon="terminal"></span><span id="system"></span>
+          <span id="shellIcon"></span><span id="system"></span>
           <button id="mini" title="Minimizar" aria-label="Minimizar">−</button>
           <button id="maxi" title="Ampliar" aria-label="Ampliar">□</button>
           <button id="stand" title="Volver al aula" aria-label="Volver al aula">×</button>
@@ -115,6 +115,7 @@
                 ><input
                   id="cmd"
                   aria-label="Comando"
+                  aria-describedby="matches"
                   autocomplete="off"
                   autocorrect="off"
                   autocapitalize="off"
@@ -122,8 +123,17 @@
                   maxlength="160"
                   placeholder="Escribe un comando"
               /></label>
+              <button
+                id="complete"
+                type="button"
+                aria-label="Autocompletar con Tab"
+                title="Tab para completar · Pulsa dos veces para ver opciones"
+              >
+                Tab
+              </button>
               <button class="action" type="submit">Ejecutar<span data-icon="arrow"></span></button>
             </div>
+            <div id="matches" role="status"></div>
           </form>
           <div id="editor" hidden>
             <p id="context"></p>

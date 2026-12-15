@@ -21,12 +21,42 @@ function motor(almacen = {}) {
     if (file === 'partida.js') break;
   }
   return vm.runInContext(
-    '({niveles,ejecutarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego})',
+    '({niveles,ejecutarOrden,completarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego})',
     ctx,
   );
 }
 const api = motor();
 const aula = api.niveles.get('aula');
+
+test('Marcos puede verificar en cualquier orden con ip addr completo o resumido', () => {
+  const caso = aula.casos.find((c) => c.so === 'debian');
+  const progreso = { fase: 'pc', paso: caso.pasos.findIndex((p) => p.id === 'verificar') };
+  const ejecutar = (cmd) => api.ejecutarOrden(aula, caso, progreso, cmd);
+  assert.match(ejecutar('ip addr')[0], /inet 192\.168\.1\.43\/24/);
+  assert.doesNotMatch(ejecutar('ip -br addr')[0], /link\/ether/);
+  for (const cmd of ['ip addr', 'ip -br addr show enp0s3', 'ip a']) {
+    assert.equal(ejecutar(cmd)[1], 'finalip');
+    assert.equal(ejecutar('nmcli device status')[1], 'perfil');
+  }
+});
+
+test('Tab completa órdenes, opciones, interfaces y rutas sin ejecutar nada', () => {
+  const debian = aula.casos.find((c) => c.so === 'debian');
+  const windows = aula.casos.find((c) => c.so === 'windows');
+  const tab = (texto, caso = debian, pos = texto.length) => api.completarOrden(aula, caso, texto, pos);
+  assert.equal(tab('nmc').texto, 'nmcli ');
+  assert.equal(tab('nmcli d').texto, 'nmcli device ');
+  assert.equal(tab('nmcli dev st').texto, 'nmcli dev status ');
+  assert.equal(tab('sudo nano /etc/net').texto, 'sudo nano /etc/network/interfaces ');
+  assert.equal(tab('ip -br addr show en').texto, 'ip -br addr show enp0s3 ');
+  assert.equal(tab('systemctl is-active Net').texto, 'systemctl is-active NetworkManager ');
+  assert.equal(tab('IPCONFIG /A', windows).texto, 'IPCONFIG /all ');
+  assert.equal(tab('nslookup au', windows).texto, 'nslookup aula.test ');
+  assert.equal(tab('nmc device status', debian, 3).texto, 'nmcli device status');
+  assert.equal(tab('zzzz').texto, 'zzzz');
+  assert.equal(tab('NMCLI').opciones.length, 0);
+  assert.deepEqual([...tab('nmcli device s').opciones], ['show', 'status']);
+});
 
 test('Scripts y fuentes se pueden cargar sin servidor', () => {
   assert.ok(aula);
