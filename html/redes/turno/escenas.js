@@ -1,0 +1,155 @@
+'use strict';
+
+let typingTimer,
+  fullLine = '',
+  writing = false,
+  turn = 0,
+  cursor = 0;
+const speaking = () => writing && Math.floor(t * 9) % 2 === 0;
+function finishText() {
+  clearInterval(typingTimer);
+  $('line').textContent = fullLine;
+  writing = false;
+}
+function say(text, button) {
+  fullLine = text;
+  clearInterval(typingTimer);
+  $('line').textContent = '';
+  $('next').firstElementChild.textContent = button;
+  if (quiet) {
+    finishText();
+    return;
+  }
+  let pos = 0;
+  writing = true;
+  typingTimer = setInterval(() => {
+    if (menu.open || sheet.open) return;
+    pos += 2;
+    $('line').textContent = text.slice(0, pos);
+    if (pos % 8 === 0) fx('letter');
+    if (pos >= text.length) finishText();
+  }, 26);
+}
+function scene(state) {
+  phase = state;
+  aim();
+  volumes();
+  const map = state === 'map',
+    lobby = state === 'lobby',
+    pc = state === 'pc';
+  $('campus').hidden = $('campusPin').hidden = !map;
+  $('room').hidden = map;
+  $('pins').hidden = $('pick').hidden = $('camera').hidden = !lobby;
+  $('goMap').hidden = !lobby;
+  $('backCampus').hidden = map;
+  $('backRoom').hidden = map || lobby;
+  $('reset').hidden = map || lobby;
+  $('choose').hidden = map;
+  $('help').textContent = map
+    ? 'Arrastra para recorrer el patio. Pulsa el 01 para entrar.'
+    : 'Arrastra para mover la cámara. Usa H o el ojo para descubrir objetos. Pulsa Esc para levantarte y N para abrir el cuaderno.';
+  document.body.classList.toggle('map', map);
+  document.body.classList.toggle('case', !map && !lobby);
+  $('talk').hidden = !['intro', 'detail', 'end'].includes(state);
+  $('bubble').hidden = $('talk').hidden;
+  $('computer').hidden = !pc;
+  $('finish').hidden = state !== 'finish';
+  $('note').hidden = true;
+  $('hour').textContent = hora();
+  $('chatChoices').replaceChildren();
+  if (index < 0) return;
+  const p = part();
+  p.fase = state;
+  guardar();
+  if (state === 'intro') {
+    active().wave = t - 0.55;
+    const saludo = casos.some(saved) ? caso.saludo || '' : '';
+    say(p.charla.length ? caso.charla[p.charla.at(-1)][1] : saludo + caso.inicio, 'Ver equipo');
+    caso.charla.forEach(([q, a], i) => {
+      if (p.charla.includes(i)) return;
+      const b = boton($('chatChoices'), q, () => {
+        p.charla.push(i);
+        guardar();
+        fx('talk');
+        say(a, 'Ver equipo');
+        b.remove();
+      });
+    });
+  }
+  if (state === 'detail') say(caso.detalle, 'Sentarme');
+  if (state === 'end') {
+    solvedAt = t;
+    active().wave = t;
+    say(caso.desenlace, 'Terminar');
+  }
+  if (state === 'finish') {
+    $('summary').textContent = caso.resumen;
+    $('other').textContent = completos()
+      ? juego.fin
+        ? 'Ver informe'
+        : 'Hablar con el profesor'
+      : 'Ir con ' + casos[siguiente()].nombre;
+    $('other').focus({ preventScroll: true });
+  }
+  if (pc) {
+    cursor = p.hist.length;
+    $('cmd').value = p.draft;
+    renderPC();
+  }
+}
+function next() {
+  if (writing) {
+    finishText();
+    return;
+  }
+  if (phase === 'intro') {
+    fx('next');
+    scene('detail');
+  } else if (phase === 'detail') {
+    fx('open');
+    scene('pc');
+  } else if (phase === 'end') {
+    fx('finish');
+    scene('finish');
+  }
+}
+function start(i) {
+  index = i;
+  caso = casos[i];
+  turn++;
+  finishText();
+  drag = null;
+  juego.ultimo = i;
+  part().iniciado = true;
+  document.body.classList.toggle('debian', caso.so === 'debian');
+  $('place').title = 'Volver al aula';
+  $('system').textContent = caso.sistema;
+  $('prompt').textContent = caso.so === 'debian' ? '$' : 'PS >';
+  $('aula').textContent = 'Puesto de ' + caso.nombre;
+  $('number').textContent = 'NIVEL ' + escenario.numero + ' · ' + caso.sistema.split(' ')[0];
+  $('speaker').textContent = caso.nombre;
+  $('bubble').setAttribute('aria-label', 'Hablar con ' + caso.nombre);
+  $('choose').value = i;
+  active().goal = 0;
+  active().off = false;
+  buildRoom();
+  scene(part().fase);
+}
+function restart() {
+  abrir('Repetir caso');
+  pieza(
+    paper,
+    'p',
+    '¿Empezar de nuevo con ' +
+      caso.nombre +
+      '? Se reiniciarán sus pruebas y el repaso final. Conservarás tus apuntes y el resto del aula.',
+  );
+  boton(paper, 'Seguir como estaba', () => sheet.close(), 'action');
+  boton(paper, 'Reiniciar este caso', () => {
+    sheet.close();
+    juego.puestos[index] = nuevo();
+    juego.fin = false;
+    juego.quiz = 0;
+    start(index);
+  });
+}

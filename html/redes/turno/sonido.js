@@ -1,0 +1,168 @@
+'use strict';
+
+// SONIDO · secuenciador Web Audio. Ritmo a corcheas, acordes y melodía original.
+let ac,
+  master,
+  musicBus,
+  fxBus,
+  beat = 0,
+  when = 0,
+  music = juego.music ?? true,
+  effects = juego.effects ?? true;
+function tone(bus, midi, start, duration, volume, type = 'triangle') {
+  const o = ac.createOscillator(),
+    v = ac.createGain();
+  o.type = type;
+  o.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+  v.gain.setValueAtTime(0.0001, start);
+  v.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+  v.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  o.connect(v).connect(bus);
+  o.start(start);
+  o.stop(start + duration + 0.01);
+}
+function noise(start, duration, vol, hz) {
+  const buffer = ac.createBuffer(1, Math.ceil(ac.sampleRate * duration), ac.sampleRate),
+    samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++)
+    samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 3 * vol;
+  const src = ac.createBufferSource(),
+    f = ac.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = hz;
+  src.buffer = buffer;
+  src.connect(f).connect(fxBus);
+  src.start(start);
+}
+const chords = [
+  [50, 57, 61, 64],
+  [49, 56, 59, 64],
+  [47, 54, 57, 62],
+  [45, 52, 55, 61],
+  [43, 50, 54, 59],
+  [42, 49, 52, 57],
+  [40, 47, 50, 55],
+  [45, 52, 59, 61],
+];
+const melody = [
+  78, 0, 76, 73, 0, 69, 0, 0, 0, 68, 71, 76, 0, 73, 0, 0, 74, 0, 73, 0, 69, 0, 66, 0, 0, 0, 64, 69, 71, 0, 0,
+  0, 71, 0, 74, 78, 0, 0, 76, 0, 73, 0, 69, 0, 0, 66, 0, 0, 67, 0, 0, 71, 0, 74, 0, 76, 0, 73, 0, 71, 69, 0,
+  0, 0,
+];
+function schedule() {
+  if (!ac || ac.state !== 'running') return;
+  if (when < ac.currentTime) when = ac.currentTime + 0.04;
+  while (when < ac.currentTime + 0.19) {
+    const n = beat % 64,
+      chord = chords[Math.floor(n / 8)],
+      k = n % 8;
+    if (k === 0 || k === 5) tone(musicBus, chord[0] - 12, when, 1.35, 0.14, 'sine');
+    if (k === 0 || k === 3) chord.slice(1).forEach((m, j) => tone(musicBus, m, when + 0.035 * j, 1.5, 0.04));
+    if (melody[n]) {
+      tone(musicBus, melody[n], when, 0.74, 0.042);
+      tone(musicBus, melody[n] + 12, when, 0.24, 0.011, 'sine');
+      tone(musicBus, melody[n], when + 0.34, 0.5, 0.009);
+    }
+    if (beat % 19 === 8) for (let j = 0; j < 4; j++) noise(when + j * 0.096, 0.045, 0.04, 1300);
+    beat++;
+    when += 0.345;
+  }
+}
+function volumes() {
+  if (!ac) return;
+  musicBus.gain.setTargetAtTime(sound && music ? (phase === 'pc' ? 0.38 : 0.77) : 0, ac.currentTime, 0.12);
+  fxBus.gain.setTargetAtTime(sound && effects ? 0.75 : 0, ac.currentTime, 0.025);
+}
+function audioStart() {
+  if (!ac && window.AudioContext) {
+    ac = new AudioContext();
+    master = ac.createGain();
+    master.gain.value = 0.65;
+    master.connect(ac.destination);
+    musicBus = ac.createGain();
+    fxBus = ac.createGain();
+    musicBus.connect(master);
+    fxBus.connect(master);
+    sound = true;
+    audioUI();
+    setInterval(schedule, 90);
+  }
+  if (ac?.state === 'suspended') ac.resume();
+}
+function fx(key) {
+  if (!ac || !effects || !sound) return;
+  const time = ac.currentTime;
+  if (key === 'key' || key === 'click') {
+    noise(time, 0.055, 0.28, 2900);
+    tone(fxBus, 49, time, 0.06, 0.12);
+    return;
+  }
+  if (['leaves', 'slide', 'blind'].includes(key)) {
+    for (let i = 0; i < 6; i++) noise(time + i * 0.045, 0.1, 0.13, key === 'leaves' ? 3400 : 950);
+    return;
+  }
+  const seq = {
+    talk: [75, 79],
+    next: [69, 76],
+    ok: [71, 76, 80],
+    finish: [62, 66, 69, 74, 78, 81],
+    bad: [55, 50],
+    open: [64, 71, 76],
+    letter: [69 + Math.floor(Math.random() * 5)],
+  }[key];
+  seq.forEach((n, j) =>
+    tone(
+      fxBus,
+      n,
+      time + j * (key === 'finish' ? 0.12 : 0.07),
+      key === 'letter' ? 0.052 : 0.29,
+      key === 'letter' ? 0.019 : 0.085,
+    ),
+  );
+}
+function audioUI() {
+  $('sound').innerHTML = icon(sound ? 'audio' : 'mute');
+  $('sound').title = sound ? 'Silenciar' : 'Activar sonido';
+  $('sound').setAttribute('aria-label', $('sound').title);
+  $('music').textContent = 'Música · ' + (music ? 'Sí' : 'No');
+  $('effects').textContent = 'Efectos · ' + (effects ? 'Sí' : 'No');
+  volumes();
+}
+function unlock(e) {
+  if (!ac && !e.target.closest('#sound')) audioStart();
+}
+document.addEventListener('pointerdown', unlock);
+document.addEventListener('keydown', unlock);
+$('sound').onclick = () => {
+  if (!ac) audioStart();
+  else sound = !sound;
+  audioUI();
+  fx('talk');
+};
+$('music').onclick = () => {
+  music = !music;
+  if (music) sound = true;
+  audioUI();
+};
+$('effects').onclick = () => {
+  effects = !effects;
+  if (effects) sound = true;
+  audioUI();
+  fx('click');
+};
+document.addEventListener('visibilitychange', () => {
+  if (!ac) return;
+  if (document.hidden) ac.suspend();
+  else ac.resume();
+});
+
+// Sonido espacial discreto durante la exploración, nunca mientras se lee la terminal.
+setInterval(() => {
+  if (!ac || !sound || !effects || document.hidden || menu.open || sheet.open || phase !== 'lobby') return;
+  const time = ac.currentTime;
+  if (Math.random() < 0.25) {
+    noise(time, 0.32, 0.022, 540);
+    return;
+  }
+  for (let i = 0; i < 4; i++) noise(time + i * 0.11, 0.045, 0.045, 1600 + i * 270);
+}, 4600);

@@ -1,0 +1,102 @@
+'use strict';
+
+// Se carga antes de los niveles. Las definiciones solo contienen datos y funciones puras.
+const niveles = new Map();
+
+function registrarNivel(nivel) {
+  const { id, casos, repaso, recursos = {} } = nivel;
+  const exigir = (ok, mensaje) => {
+    if (!ok) throw new Error('Nivel ' + id + ' · ' + mensaje);
+  };
+  exigir(/^[a-z0-9-]+$/.test(id || '') && !niveles.has(id), 'ID ausente o repetido');
+  exigir(casos.length && repaso.length, 'Faltan casos o preguntas finales');
+  const ids = new Set(['mapa', 'aula']);
+  const puestos = new Set();
+  for (const caso of casos) {
+    exigir(/^[a-z0-9-]+$/.test(caso.id || '') && !ids.has(caso.id), 'Caso inválido o repetido: ' + caso.id);
+    ids.add(caso.id);
+    exigir(
+      Number.isInteger(caso.puesto) && caso.puesto >= 0 && !puestos.has(caso.puesto),
+      'Puesto inválido o duplicado: ' + caso.puesto,
+    );
+    puestos.add(caso.puesto);
+    exigir(caso.pasos.length, 'Sin pasos: ' + caso.id);
+    const claves = new Set(),
+      pasos = new Set();
+    for (const paso of caso.pasos) {
+      exigir(paso.id && !pasos.has(paso.id), 'Paso sin ID o duplicado: ' + paso.titulo);
+      pasos.add(paso.id);
+      const tipo = [paso.pruebas, paso.opciones, paso.comparar, paso.aplicar, paso.web].filter(Boolean);
+      exigir(tipo.length === 1, 'Se espera una acción en ' + paso.titulo);
+      if (paso.pruebas) {
+        exigir(
+          paso.pruebas.length && typeof nivel.simular === 'function',
+          'Terminal incompleta: ' + paso.titulo,
+        );
+        for (const [clave, pregunta, pista, comando, nota] of paso.pruebas) {
+          exigir(
+            clave && pregunta && pista && comando && nota && !claves.has(clave),
+            'Prueba incompleta o repetida: ' + clave,
+          );
+          claves.add(clave);
+        }
+      } else {
+        exigir(paso.pregunta && paso.pista, 'Falta pregunta o pista en ' + paso.titulo);
+        if (paso.opciones)
+          exigir(
+            paso.opciones[paso.ok] && paso.fallos?.length === paso.opciones.length,
+            'Revisa opciones en ' + paso.titulo,
+          );
+        if (paso.comparar)
+          exigir(
+            paso.accion && recursos[paso.comparar]?.indicio && recursos[paso.comparar].caso === caso.id,
+            'Referencia desconocida: ' + paso.comparar,
+          );
+      }
+    }
+  }
+  for (const recurso of Object.values(recursos)) {
+    if (recurso.puesto != null) {
+      exigir(!puestos.has(recurso.puesto), 'Puesto ocupado: ' + recurso.puesto);
+      puestos.add(recurso.puesto);
+    }
+    if (recurso.caso)
+      exigir(
+        casos.some((c) => c.id === recurso.caso),
+        'Caso desconocido: ' + recurso.caso,
+      );
+  }
+  for (const [pregunta, opciones, respuesta, motivo] of repaso) {
+    exigir(pregunta && opciones[respuesta] && motivo, 'Pregunta de repaso incompleta');
+  }
+  niveles.set(id, nivel);
+}
+
+function clavePartida(nivel) {
+  return 'turno-redes:' + nivel.id;
+}
+
+// Una reparación afecta al monitor y a los comandos a partir del paso siguiente.
+function reparado(caso, progreso) {
+  return (
+    progreso.fase === 'finish' ||
+    progreso.fase === 'end' ||
+    caso.pasos.some((paso, i) => i < progreso.paso && paso.repara)
+  );
+}
+
+function ejecutarOrden(nivel, caso, progreso, entrada) {
+  return nivel.simular(entrada, {
+    caso,
+    paso: caso.pasos[progreso.paso],
+    cambio: reparado(caso, progreso),
+  });
+}
+
+function siguienteCaso(casos, actual, resuelto) {
+  for (let salto = 1; salto <= casos.length; salto++) {
+    const i = (actual + salto) % casos.length;
+    if (!resuelto(casos[i])) return i;
+  }
+  return -1;
+}

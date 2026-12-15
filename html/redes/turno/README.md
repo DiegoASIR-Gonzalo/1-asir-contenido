@@ -1,0 +1,65 @@
+# Turno de mañana
+
+Abre [turno.html](../turno.html) directamente en el navegador. Al copiar o publicar el juego, incluye también la carpeta `turno/` junto al HTML. Las rutas son relativas. Los scripts clásicos se cargan en orden con `defer` para que funcione también desde `file://`.
+
+## Dónde cambiar cada cosa
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| [niveles/aula.js](niveles/aula.js) | Historia, puestos, pasos, pistas, objetos, preguntas y cierre del nivel 01 |
+| [niveles/aula-terminal.js](niveles/aula-terminal.js) | Simulación de los dos equipos, sin acceso al sistema real |
+| [niveles.js](niveles.js) | Registro, validación y reglas comunes de avance |
+| [partida.js](partida.js) | Selección de nivel, reloj, estado por puesto y persistencia |
+| [escenas.js](escenas.js), [equipo.js](equipo.js) | Conversaciones, resultados, terminal, editor y ayudas |
+| [cuaderno.js](cuaderno.js), [profesor.js](profesor.js) | Notas, consultas del escenario, repaso e informe |
+| [mapa.js](mapa.js), [camara.js](camara.js), [inicio.js](inicio.js) | Navegación, interacción y arranque |
+| [arte/](arte/), [iconos.js](iconos.js), [sonido.js](sonido.js), [turno.css](turno.css), [fuentes/](fuentes/) | Aspecto y ambiente |
+
+El [contexto de clase](contexto.md) conserva las notas del HTML original.
+
+## Añadir otro nivel en el aula
+
+1. Crea un archivo en `niveles/` con el siguiente ejemplo. Usa un bloque local para no compartir variables con otros niveles.
+2. En `../turno.html`, añade `<script defer src="./turno/niveles/ejemplo.js"></script>` después de los niveles existentes y antes de `partida.js`.
+3. Abre `turno.html?nivel=ejemplo` o usa el selector del menú. El selector aparece al registrar el segundo nivel. El primer nivel es el predeterminado.
+4. Si necesitas comandos nuevos, define la simulación en el bloque del nivel o en un script cargado inmediatamente antes. El nivel 01 muestra cómo separar un simulador largo.
+
+```js
+{
+  registrarNivel({
+    id: 'ejemplo', numero: '02', nombre: 'Prueba de red',
+    practica: 'REDES', inicio: 495, repasoDesde: 615, fin: 630,
+    despedida: 'Suena el timbre.', aprendizaje: 'Has localizado la dirección IPv4.',
+    casos: [{
+      id: 'consulta', puesto: 0, nombre: 'Lucía', so: 'windows',
+      sistema: 'Windows 11', prompt: 'PS > ', cabecera: 'PowerShell',
+      inicio: '¿Dónde miro mi IP?', charla: [], detalle: 'Te dejo el teclado.',
+      ayuda: 'Consulta la configuración de red.',
+      desenlace: '¡Ya la veo!', resumen: 'La IPv4 es 192.168.1.24.',
+      pasos: [{
+        id: 'leer-ip', titulo: 'Localiza la IPv4',
+        pruebas: [['ip', 'Consulta la configuración.', 'Empieza por ip.', 'ipconfig', 'IPv4 anotada.']]
+      }]
+    }],
+    simular(entrada) {
+      return entrada.trim().toLowerCase() === 'ipconfig'
+        ? ['IPv4  192.168.1.24', 'ip']
+        : ['Prueba con ipconfig.'];
+    },
+    repaso: [['¿Qué dato has visto?', ['IPv4', 'MAC'], 0, 'Era una dirección IPv4.']]
+  });
+}
+```
+
+## Reglas de edición
+
+- Conserva los ID del nivel, de los casos y de sus pasos al reordenar el contenido. Cada nivel tiene su propio guardado. Los enlaces a casos usan el fragmento `#consulta`. Se reservan `#mapa` y `#aula`.
+- El aula actual tiene cuatro puestos, del 0 al 3. Asigna un puesto distinto a cada caso y cada compañero de consulta. Una sala con otra distribución requiere ajustar el dibujo y sus zonas interactivas.
+- Cada paso tiene un solo tipo principal. `pruebas` acepta órdenes en cualquier orden, `opciones` presenta decisiones, `comparar` abre un recurso, `aplicar` confirma una edición y `web` simula la entrega. `editor` y `panel` personalizan las opciones. `repara: true` cambia el equipo al superar ese paso.
+- Cada prueba usa `[clave, objetivo, pista, comando de solución, nota]`. La clave es única dentro del caso. La función `simular(entrada, { caso, paso, cambio })` devuelve `[salida, clave, orientación]`. Una consulta informativa puede omitir la clave. Nunca ejecutes la entrada del jugador.
+- Una decisión usa `pregunta`, `pista`, `opciones`, `ok` y `fallos`. Los índices empiezan en cero. Cada pregunta del repaso usa `[pregunta, opciones, índice correcto, explicación]`.
+- Los recursos de comparación usan `caso` e `indicio`. Dos recursos que aportan la misma evidencia comparten indicio. Esto permite investigar desde el aula antes de sentarse.
+
+## Comprobar cambios
+
+Desde la raíz del repositorio ejecuta `node --test html/redes/turno/turno.test.cjs`. Las pruebas leen los niveles registrados en el HTML y comprueban los comandos de solución. En el navegador prueba también el recorrido con pistas, cambia de puesto, recarga y termina el repaso.
