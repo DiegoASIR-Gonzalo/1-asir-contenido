@@ -38,9 +38,20 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
   };
   pintar();
   const form = pieza(box, 'form', '', 'labForm');
+  const prefijo = pieza(form, 'span', '', 'labPrompt');
+  function pintarPrefijo() {
+    prefijo.replaceChildren();
+    const texto = (typeof prompt === 'function' ? prompt() : prompt).trimEnd();
+    const partes = texto.match(/^(.+@[^:]+):(.+?)([$#])$/);
+    if (!partes) { prefijo.textContent = texto; return; }
+    pieza(prefijo, 'span', partes[1], 'labPromptUser');
+    pieza(prefijo, 'span', ':');
+    pieza(prefijo, 'span', partes[2], 'labPromptPath');
+    pieza(prefijo, 'span', partes[3], 'labPromptSymbol');
+  }
+  pintarPrefijo();
   const entrada = pieza(form, 'input', '');
-  entrada.setAttribute('aria-label', 'Comando de prácticas');
-  entrada.placeholder = 'Escribe un comando';
+  entrada.setAttribute('aria-label', 'Comando Linux');
   entrada.autocomplete = 'off';
   entrada.spellcheck = false;
   entrada.maxLength = 400;
@@ -63,6 +74,7 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
       const resultado = ejecutar(comando);
       if (resultado && comando !== 'clear') historial.push(resultado);
       if (historial.length > 100) historial.splice(0, historial.length - 100);
+      pintarPrefijo();
       entrada.disabled = false;
       enviar.disabled = false;
       pintar();
