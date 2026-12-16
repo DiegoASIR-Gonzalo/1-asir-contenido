@@ -292,13 +292,13 @@ function court(x, y) {
 }
 function buildCampus() {
   const prev = g;
-  terrain.width = 1720;
+  terrain.width = 2840;
   terrain.height = 860;
   g = terrain.getContext('2d');
   g.translate(174, 240);
-  r(-174, -240, 1720, 860, '#88bd54');
-  for (let i = 0; i < 7200; i++) {
-    const x = i < 4200 ? round(rand(3 * i) * 980) - 170 : 810 + round(rand(3 * i) * 730),
+  r(-174, -240, 2840, 860, '#88bd54');
+  for (let i = 0; i < 11900; i++) {
+    const x = i < 4200 ? round(rand(3 * i) * 980) - 170 : 810 + round(rand(3 * i) * 1840),
       y = round(rand(3 * i + 1) * 840) - 230;
     r(x, y, 2 + (i % 4), 1, ['#79b74c', '#a1d062', '#77ae4d'][i % 3]);
     if (i % 8 === 0) {
@@ -403,6 +403,7 @@ function buildCampus() {
   for (const x of [115, 210, 302, 385, 493, 566])
     for (const y of [-96, 469, 537]) grove.push([x, y, 25, rand(x + y) > 0.65]);
   ampliarPatio();
+  construirAnexos();
   grove.sort((a, b) => a[1] - b[1]);
   g = prev;
 }
@@ -431,6 +432,19 @@ const cable = [
   [817, 255],
   [934, 196.5],
   [934, 167],
+  [934, 196.5],
+  [1011, 235],
+  [1150, 165.5],
+  [1320, 250.5],
+  [1410, 205.5],
+  [1510, 255.5],
+  [1510, 179],
+  [1510, 255.5],
+  [1620, 310.5],
+  [1790, 225.5],
+  [1910, 285.5],
+  [2070, 205.5],
+  [2070, 177],
 ];
 function centrarEdificio(id) {
   if (viajeActivo) return;
@@ -489,7 +503,7 @@ function mapFrame() {
       line(x - o, y - o, X - o, Y - o, col, width);
     }
   }
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 18; i++) {
     const pos = (i * 1.4 + t * 0.76) % (cable.length - 1),
       k = Math.floor(pos),
       [x, y] = cable[k],
@@ -533,6 +547,7 @@ function mapFrame() {
     });
   }
   animarPatioNuevo();
+  animarAnexos();
   sprites.sort((a, b) => a.y - b.y).forEach((sprite) => sprite.paint());
   for (const [x, y] of [
     [74, 303],
@@ -583,7 +598,7 @@ campus.onpointermove = (e) => {
     y = (e.clientY - innerHeight / 2) / mapScale + mapY;
   campus.style.cursor = mapDrag
     ? 'grabbing'
-    : Math.abs(x - 320) < 130 && y > 35 && y < 231 || sobreInstituto(x, y) || objetoPatio(x, y)
+    : Math.abs(x - 320) < 130 && y > 35 && y < 231 || sobreInstituto(x, y) || anexoEn(x, y) || objetoPatio(x, y)
       ? 'pointer'
       : 'grab';
   if (!mapDrag) return;
@@ -591,8 +606,8 @@ campus.onpointermove = (e) => {
     v = e.clientY - mapDrag.y;
   if (Math.abs(u) + Math.abs(v) < 5) return;
   mapDrag.moved = true;
-  mapX = clamp(mapDrag.a - u / mapScale, 245, 1080);
-  mapY = clamp(mapDrag.b - v / mapScale, 135, 240);
+  mapX = clamp(mapDrag.a - u / mapScale, 245, 2210);
+  mapY = clamp(mapDrag.b - v / mapScale, 105, 240);
 };
 campus.onpointercancel = () => (mapDrag = null);
 campus.onpointerup = (e) => {
@@ -602,6 +617,7 @@ campus.onpointerup = (e) => {
     const objeto = objetoPatio(x, y);
     if (objeto) tocarPatio(objeto);
     else if (Math.abs(x - 320) < 130 && y > 35 && y < 231) accederNivel('aula');
+    else if (anexoEn(x, y)) accederNivel(anexoEn(x, y));
     else if (sobreInstituto(x, y)) accederNivel('taller');
     else if (x < 145 && y < 156) {
       fx('click');

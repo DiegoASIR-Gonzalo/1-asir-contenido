@@ -15,7 +15,8 @@ $('level').onchange = () => {
 };
 function fromHash() {
   if (location.hash === '#aula') return -2;
-  return casos.findIndex((n) => n.id === location.hash.slice(1));
+  const i = casos.findIndex((n) => n.id === location.hash.slice(1));
+  return i >= 0 && bloqueado(casos[i]) ? -2 : i;
 }
 function recuperarRuta() {
   const next = fromHash();

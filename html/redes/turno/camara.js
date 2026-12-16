@@ -28,6 +28,7 @@ function resize() {
   surface.height = room.height + 230;
   view.imageSmoothingEnabled = false;
   g.imageSmoothingEnabled = false;
+  if (escenario.diagnostico) construirSala();
   if (escenario.id === 'taller') construirTaller();
   if (!drag) aim();
   if (quiet) cam = { ...target };
@@ -38,6 +39,12 @@ function resize() {
 }
 function aim() {
   if (phase === 'lobby') {
+    if (escenario.diagnostico) {
+      target = innerWidth < innerHeight
+        ? { x: 320, y: 210, z: Math.min(.86, room.width / 310) }
+        : { x: 320, y: 174, z: Math.min(1, room.width / 600, room.height / 334) };
+      return;
+    }
     if (escenario.id === 'taller' && innerWidth < innerHeight) {
       target = { x: 310, y: 222, z: Math.min(.83, room.width / 238) };
       return;
@@ -92,7 +99,7 @@ function draw(now) {
   g.fillRect(0, 0, w, h);
   g.setTransform(1, 0, 0, 1, worldX, worldY);
   g.drawImage(wall, -180, -200);
-  const walk = escenario.id === 'taller' ? dibujarTaller(follow) : dibujarAula(follow);
+  const walk = escenario.diagnostico ? dibujarSala(follow) : escenario.id === 'taller' ? dibujarTaller(follow) : dibujarAula(follow);
   resaltar();
   if (!quiet && phase === 'end') {
     if (caso.so === 'debian') linkUp(active(), t - solvedAt);
@@ -307,6 +314,16 @@ room.onpointerup = () => {
     return;
   }
   switch (item.kind) {
+    case 'impresora':
+      impresion = t;
+      fx('slide');
+      note('Impresora · 10.20.0.60');
+      break;
+    case 'servidor':
+      armario = item.id;
+      fx('boot');
+      note('Bastidor ' + (item.id + 1) + ' · Ventilación activa');
+      break;
     case 'window':
       blindGoal = 1 - blindGoal;
       fx('blind');
