@@ -112,7 +112,7 @@ function ejecutarOrden(nivel, caso, progreso, entrada) {
 }
 
 // Completa únicamente la palabra bajo el cursor y conserva el resto de la orden.
-function completarOrden(nivel, caso, texto, cursor) {
+function completarOrden(nivel, caso, texto, cursor, estado = null) {
   const izquierda = texto.slice(0, cursor);
   const prefijo = izquierda.match(/\S*$/)[0];
   const inicio = cursor - prefijo.length;
@@ -122,7 +122,7 @@ function completarOrden(nivel, caso, texto, cursor) {
   const fin = cursor + (prefijo ? (derecha.match(/^\S*/) || [''])[0].length : 0);
   const anteriores = texto.slice(0, inicio).match(/\S+/g) ?? [];
   const normalizar = (s) => (caso.so === 'windows' ? s.toLowerCase() : s);
-  const opciones = (nivel.sugerir?.(caso, anteriores) ?? [])
+  const opciones = (nivel.sugerir?.(caso, anteriores, { prefijo, estado, texto, cursor }) ?? [])
     .filter((s) => normalizar(s).startsWith(normalizar(prefijo)))
     .sort();
   if (!opciones.length) return { texto, cursor, opciones };
@@ -130,7 +130,7 @@ function completarOrden(nivel, caso, texto, cursor) {
   while (!normalizar(opciones.at(-1)).startsWith(normalizar(comun))) comun = comun.slice(0, -1);
   if (opciones.length > 1 && comun.length <= prefijo.length) return { texto, cursor, opciones };
   const resto = texto.slice(fin);
-  if (opciones.length === 1 && !resto) comun += ' ';
+  if (opciones.length === 1 && !resto && !comun.endsWith('/')) comun += ' ';
   return { texto: texto.slice(0, inicio) + comun + resto, cursor: inicio + comun.length, opciones };
 }
 
