@@ -76,7 +76,7 @@
     bienvenida: '«Dejad cada banco listo para la próxima clase. El aviso de conectado no me basta: quiero una prueba.»',
     despedida: 'Al sonar el timbre, el profesor conecta el servidor de Amina al banco. Los seis puestos responden; Leo abre el portal desde el portátil y Hugo confirma el DNS. Guardáis las fichas para que el siguiente grupo pueda repetir la práctica.',
     aprendizaje: 'Has configurado DHCP e IPv4 fija con NetworkManager, systemd-networkd e ifupdown. Has distinguido la configuración guardada de la activa y verificado dirección, ruta y DNS.',
-    casos, laboratorio: redTaller,
+    casos, laboratorio: redTaller, sugerir: redTaller.sugerir,
     recursos: {
       rack: { titulo: 'Refrigeración', texto: 'Los ventiladores mantienen el aire en movimiento. Los pilotos de cada banco indican si responde el DNS.' },
       board: { titulo: 'Armario de comunicaciones', texto: 'Banco 1 · Inés\nBanco 2 · Leo\nBanco 3 · Vega\nBanco 4 · Dani\nBanco 5 · Amina\nBanco 6 · Hugo\n\nCada PC tiene un único gestor a cargo de enp0s3. Averigua cuál antes de editar. Portal: taller.test.' },

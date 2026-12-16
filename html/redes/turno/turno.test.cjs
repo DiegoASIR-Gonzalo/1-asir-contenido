@@ -226,3 +226,23 @@ test('ifupdown permite distinguir tener IPv4 de tener DNS tras el arranque', () 
   red.orden(equipo, 'reboot');
   assert.equal(red.aplicable(equipo).nombres, true);
 });
+
+test('El taller permite explorar, respaldar y editar archivos desde la terminal', () => {
+  const { redTaller: red, niveles, completarOrden } = api;
+  const nivel = niveles.get('taller');
+  const caso = nivel.casos.find((c) => c.gestor === 'networkd');
+  const equipo = red.crear('networkd', 'auto');
+  assert.match(red.orden(equipo, 'ls /etc')[0], /systemd/);
+  assert.match(red.orden(equipo, 'ls /etc/systemd/network')[0], /10-dhcp\.network/);
+  const original = equipo.archivos[red.rutas.archivoDHCP];
+  assert.match(red.orden(equipo, 'cp /etc/systemd/network/10-dhcp.network /etc/systemd/network/10-dhcp.network.bak')[0], /Copia guardada/);
+  assert.equal(equipo.archivos[red.rutas.archivoDHCP], original);
+  assert.equal(equipo.archivos[red.rutas.archivoDHCP + '.bak'], original);
+  const [salida, accion, ruta] = red.orden(equipo, 'sudo nano /etc/systemd/network/20-nueva.network');
+  assert.match(salida, /GNU nano/);
+  assert.equal(accion, 'editor');
+  assert.equal(ruta, '/etc/systemd/network/20-nueva.network');
+  assert.equal(equipo.archivos[ruta], '');
+  const completado = completarOrden(nivel, caso, 'nano /etc/systemd/network/10', 31);
+  assert.match(completado.texto, /10-dhcp\.network/);
+});

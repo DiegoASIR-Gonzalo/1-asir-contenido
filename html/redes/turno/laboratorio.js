@@ -70,7 +70,6 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
     maquina.borradores[archivo] = campo.value;
     hooks.guardar();
   };
-  const barra = pieza(editor, 'div', '', 'labButtons');
   const guardarArchivo = () => {
     maquina.archivos[archivo] = campo.value;
     delete maquina.borradores[archivo];
@@ -79,19 +78,28 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
     avisar('Archivo guardado. La interfaz mantiene sus valores hasta aplicar la configuración.');
     fx('ok');
   };
-  boton(barra, 'Guardar archivo', guardarArchivo, 'option');
-  boton(barra, 'Cerrar editor', () => {
+  const salirEditor = () => {
+    if (campo.value !== maquina.archivos[archivo] && window.confirm('¿Guardar los cambios antes de salir de Nano?')) guardarArchivo();
     maquina.ultima = '';
     editor.hidden = true;
     hooks.guardar();
     terminal.entrada.focus();
-  }, 'link');
+  };
   campo.onkeydown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
       e.preventDefault();
       guardarArchivo();
     }
+    if (e.ctrlKey && e.key.toLowerCase() === 'o') {
+      e.preventDefault();
+      guardarArchivo();
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === 'x') {
+      e.preventDefault();
+      salirEditor();
+    }
   };
+  pieza(editor, 'small', '^O Guardar · ^X Salir de Nano', 'labNanoHelp');
   function abrirArchivo(ruta) {
     if (!Object.hasOwn(maquina.archivos, ruta)) return;
     archivo = ruta;
@@ -134,14 +142,7 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
     alEscribir: (valor) => { maquina.borrador = valor; hooks.guardar(); },
   });
   const herramientas = pieza(box, 'div', '', 'labButtons');
-  if (datos.gestor !== 'nm') {
-    for (const ruta of Object.keys(maquina.archivos).filter((ruta) => !ruta.endsWith('.bak'))) {
-      boton(herramientas, 'Editar ' + ruta.split('/').at(-1), () => {
-        abrirArchivo(ruta);
-        hooks.guardar();
-      }, 'option');
-    }
-  }
+  pieza(herramientas, 'small', 'Explora y abre los archivos desde la terminal: ls, cat y nano.', 'labNanoHelp');
   if (maquina.ultima) abrirArchivo(maquina.ultima);
   if (hooks.ayuda) {
     const panel = pieza(box, 'div', '', 'evidence');
@@ -154,26 +155,12 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
       if (!grado) return;
       pieza(panel, 'p', paso.pista);
       if (grado !== 2) return;
-      pieza(panel, 'p', 'Sigue estos pasos en orden. Ejecuta cada comando o guarda el archivo después de rellenarlo. Al terminar, entrega el encargo.');
+      pieza(panel, 'p', 'Usa la terminal para ejecutar los comandos y abrir Nano. Escribe el archivo allí; guarda con Ctrl+O y sal con Ctrl+X.');
       const lista = pieza(panel, 'ol', '');
       for (const { archivo, texto } of solucionTaller(datos.gestor, paso.laboratorio, maquina)) {
         const item = pieza(lista, 'li', '');
         if (archivo) pieza(item, 'strong', archivo);
         pieza(item, 'pre', texto);
-        boton(item, archivo ? 'Rellenar archivo' : 'Rellenar comando', () => {
-          if (archivo) {
-            abrirArchivo(archivo);
-            if (campo.value !== texto && maquina.borradores[archivo] !== undefined &&
-                !window.confirm('¿Sustituir el borrador de este archivo por el ejemplo del profesor?')) return;
-            campo.value = texto;
-            campo.oninput();
-            campo.focus();
-          } else {
-            terminal.entrada.value = texto;
-            terminal.entrada.oninput();
-            terminal.entrada.focus();
-          }
-        }, 'link');
       }
     }
     function cambiarAyuda(grado) {

@@ -12,6 +12,8 @@ const redTaller = (() => {
   const archivoFijo = '/etc/systemd/network/20-fija.network';
   const archivoInterfaces = '/etc/network/interfaces';
   const archivoDNS = '/etc/resolv.conf';
+  const directorios = ['/etc', '/etc/systemd', '/etc/systemd/network', '/etc/network', '/etc/NetworkManager', '/etc/NetworkManager/system-connections'];
+  const permitirRuta = (ruta) => directorios.some((d) => ruta.startsWith(d + '/')) && !ruta.split('/').includes('..');
   const ipv4 = (valor) => /^(\d{1,3}\.){3}\d{1,3}$/.test(valor) && valor.split('.').every((n) => +n <= 255);
   const conPrefijo = (valor) => {
     const [ip, prefijo, extra] = valor.split('/');
@@ -106,6 +108,26 @@ const redTaller = (() => {
     return maquina.activa;
   }
 
+  function sugerir(caso, anteriores = []) {
+    if (anteriores[0]?.toLowerCase() === 'sudo') anteriores = anteriores.slice(1);
+    const comando = (anteriores[0] || '').toLowerCase();
+    const comunes = ['help', 'ls', 'cat', 'less', 'nano', 'cp', 'mv', 'ip', 'ping', 'dig', 'systemctl'];
+    if (!comando) return comunes.concat(caso.gestor === 'nm' ? ['nmcli'] : caso.gestor === 'networkd' ? ['networkctl'] : ['ifup', 'ifdown']);
+    if (['ls', 'cat', 'less', 'nano', 'cp', 'mv'].includes(comando)) {
+      const dirs = ['/etc', '/etc/systemd', '/etc/systemd/network', '/etc/network'];
+      const files = caso.gestor === 'networkd'
+        ? [archivoDHCP, archivoFijo, archivoDHCP + '.bak', archivoFijo + '.bak']
+        : caso.gestor === 'interfaces' ? [archivoInterfaces, archivoDNS] : [archivoNM];
+      return dirs.concat(files);
+    }
+    if (comando === 'systemctl') return ['is-active', 'status', 'restart', 'reboot'].map((x) => x + ' ' + (caso.gestor === 'nm' ? 'NetworkManager' : caso.gestor === 'networkd' ? 'systemd-networkd' : 'networking'));
+    if (comando === 'nmcli') return ['device status', 'connection show', 'connection show Puesto', 'connection modify Puesto', 'connection up Puesto'];
+    if (comando === 'networkctl') return ['status enp0s3', 'reload', 'reconfigure enp0s3'];
+    if (comando === 'ip') return ['addr', '-br addr', 'route'];
+    if (['ping', 'dig', 'nslookup', 'getent'].includes(comando)) return ['taller.test', puerta];
+    return [];
+  }
+
   function crear(gestor, inicial) {
     const maquina = {
       gestor, activa: {}, perfil: { modo: 'auto', ip: '', gateway: '', dns: '', ignorarDNS: false },
@@ -198,10 +220,30 @@ const redTaller = (() => {
       return [a.origen ? 'enp0s3: configuration from ' + a.origen + (a.ip ? '\nIPv4 address: ' + a.ip : '\nNo IPv4 address configured') : 'enp0s3: no matching file'];
     if (texto === 'command -v dhclient') return [gestor === 'interfaces' ? '/usr/sbin/dhclient' : ''];
     if (/^ifconfig(?: -a| enp0s3)?$/.test(texto)) return ['enp0s3: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>\n    inet ' + (a.ip || 'sin IPv4')];
-    if (/^cat \/etc\/resolv\.conf$/.test(texto)) return [a.dns ? 'nameserver ' + a.dns : '# Sin servidor DNS activo'];
-    if (/^cat /.test(texto)) return [maquina.archivos[tokens[1]] ?? 'El archivo no existe.'];
-    if (/^ls (?:-l | -la )?(?:\/etc\/systemd\/network|\/etc\/network)\/?$/.test(texto)) return [Object.keys(maquina.archivos).filter((p) => p.startsWith(tokens.at(-1).replace(/\/$/, '') + '/') && maquina.archivos[p]).join('\n') || '(directorio vacío)'];
-    if (/^(nano|edit) /.test(texto) && Object.hasOwn(maquina.archivos, tokens[1]) && gestor !== 'nm') return ['Editor abierto.', 'editor', tokens[1]];
+    if (/^(cat|less|more)\b/.test(texto)) {
+      const ruta = tokens.find((t) => t.startsWith('/'));
+      if (!ruta) return ['Indica la ruta del archivo que quieres leer.'];
+      if (ruta === archivoDNS) return [a.dns ? 'nameserver ' + a.dns : '# Sin servidor DNS activo'];
+      return [maquina.archivos[ruta] ?? 'El archivo no existe.'];
+    }
+    if (/^ls\b/.test(texto)) {
+      const ruta = [...tokens].reverse().find((t) => t.startsWith('/'))?.replace(/\/$/, '') || '/etc';
+      if (!directorios.includes(ruta)) return ['No existe ese directorio. Prueba a listar /etc.'];
+      if (ruta === '/etc') return ['NetworkManager\nnetwork\nresolv.conf\nsystemd'];
+      if (ruta === '/etc/systemd') return ['network'];
+      const nombres = Object.keys(maquina.archivos).filter((p) => p.startsWith(ruta + '/') && !p.slice(ruta.length + 1).includes('/'));
+      return [nombres.map((p) => p.slice(ruta.length + 1)).sort().join('\n') || '(directorio vacío)'];
+    }
+    if (/^(nano|edit)\b/.test(texto) && gestor !== 'nm') {
+      const ruta = tokens.find((t) => t.startsWith('/'));
+      if (!ruta) return ['Indica la ruta del archivo que quieres editar.'];
+      if (!permitirRuta(ruta)) return ['Nano solo puede editar archivos de configuración de este equipo de prácticas.'];
+      if (!Object.hasOwn(maquina.archivos, ruta)) {
+        if (!(gestor === 'networkd' && ruta.startsWith('/etc/systemd/network/') && ruta.endsWith('.network'))) return ['El archivo no existe. Para crear uno nuevo, usa un nombre .network dentro de /etc/systemd/network.'];
+        maquina.archivos[ruta] = '';
+      }
+      return ['GNU nano · ' + ruta, 'editor', ruta];
+    }
     if (/^nmcli (?:d|device) (?:s|status)$/.test(texto)) return ['DEVICE   TYPE      STATE       CONNECTION\nenp0s3   ethernet  ' + (gestor === 'nm' ? 'connected   Puesto' : 'unmanaged   --')];
     if (/^networkctl (?:status|list)\b/.test(texto)) {
       if (gestor !== 'networkd') return ['enp0s3: unmanaged'];
@@ -224,15 +266,16 @@ const redTaller = (() => {
         return ['Perfil Puesto activado.'];
       }
     }
-    if (gestor === 'networkd' && /^mv \/etc\/systemd\/network\//.test(texto) && tokens.length === 3) {
-      const origen = tokens[1], destino = tokens[2];
-      if (![archivoDHCP, archivoFijo, archivoDHCP + '.bak', archivoFijo + '.bak'].includes(origen) ||
-          ![archivoDHCP, archivoFijo, archivoDHCP + '.bak', archivoFijo + '.bak'].includes(destino)) return ['Usa los archivos .network del puesto o su copia .bak.'];
-      if (!maquina.archivos[origen]) return ['El archivo de origen está vacío o no existe.'];
-      if (origen === destino) return ['El archivo ya tiene ese nombre.'];
+    if (/^(cp|mv)\b/.test(texto)) {
+      const rutas = tokens.filter((t) => t.startsWith('/'));
+      if (rutas.length !== 2 || !rutas.every(permitirRuta)) return ['Indica un archivo de origen y otro de destino dentro de /etc.'];
+      const [origen, destino] = rutas;
+      if (!Object.hasOwn(maquina.archivos, origen) || !maquina.archivos[origen]) return ['El archivo de origen no existe o está vacío.'];
+      if (origen === destino) return ['El origen y el destino son el mismo archivo.'];
+      if (tokens[0] === 'mv' && Object.hasOwn(maquina.archivos, destino)) return ['El destino ya existe. Elige otro nombre o haz una copia con cp.'];
       maquina.archivos[destino] = maquina.archivos[origen];
-      maquina.archivos[origen] = '';
-      return ['Archivo renombrado. La tarjeta conserva la configuración efectiva hasta recargar.'];
+      if (texto.startsWith('mv ')) delete maquina.archivos[origen];
+      return [texto.startsWith('cp ') ? 'Copia guardada. El original se conserva.' : 'Archivo movido. La interfaz mantiene la configuración activa hasta recargar.'];
     }
     if ((gestor === 'networkd' && /^(networkctl reload|systemctl restart systemd-networkd)$/.test(texto)) ||
         (gestor === 'interfaces' && /^(systemctl restart networking|\/etc\/init\.d\/networking restart|ifdown enp0s3\s*&&\s*(sudo )?ifup enp0s3|ifup enp0s3)$/.test(texto))) {
@@ -245,11 +288,11 @@ const redTaller = (() => {
       maquina.reinicios++;
       return ['Debian ha arrancado · ' + (maquina.activa.ip || 'sin IPv4') + ' · ' + (maquina.activa.origen || 'sin configuración'), 'reinicio'];
     }
-    if (texto === 'help') return ['Terminal del banco de prácticas. Usa la ficha del encargo y consulta el estado de la interfaz.'];
+    if (texto === 'help') return ['Comandos de consulta: ls, cat, less, ip, nmcli, networkctl, systemctl, ip route, ping, dig.\nArchivos: nano /ruta/al/archivo, cp origen destino, mv origen destino.\nPrueba ls /etc para empezar.'];
     return ['Orden fuera de esta terminal de prácticas. Revisa la sintaxis.', 'error'];
   }
 
-  return { interfaz, ipFija, puerta, dns, nombres, crear, orden, comprobar, aplicable: conectividad,
+  return { interfaz, ipFija, puerta, dns, nombres, crear, orden, sugerir, comprobar, aplicable: conectividad,
     textoNetwork, textoInterfaces,
     rutas: { archivoDHCP, archivoFijo, archivoInterfaces, archivoDNS } };
 })();
