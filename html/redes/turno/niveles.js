@@ -116,6 +116,10 @@ function completarOrden(nivel, caso, texto, cursor) {
   const izquierda = texto.slice(0, cursor);
   const prefijo = izquierda.match(/\S*$/)[0];
   const inicio = cursor - prefijo.length;
+  const derecha = texto.slice(cursor);
+  // Si el cursor está justo entre dos palabras, la palabra de la derecha no
+  // forma parte de lo que se está completando y debe conservarse intacta.
+  const fin = cursor + (prefijo ? (derecha.match(/^\S*/) || [''])[0].length : 0);
   const anteriores = texto.slice(0, inicio).match(/\S+/g) ?? [];
   const normalizar = (s) => (caso.so === 'windows' ? s.toLowerCase() : s);
   const opciones = (nivel.sugerir?.(caso, anteriores) ?? [])
@@ -125,8 +129,7 @@ function completarOrden(nivel, caso, texto, cursor) {
   let comun = opciones[0];
   while (!normalizar(opciones.at(-1)).startsWith(normalizar(comun))) comun = comun.slice(0, -1);
   if (opciones.length > 1 && comun.length <= prefijo.length) return { texto, cursor, opciones };
-  const derecha = texto.slice(cursor);
-  const resto = derecha.replace(/^\S*/, '');
+  const resto = texto.slice(fin);
   if (opciones.length === 1 && !resto) comun += ' ';
   return { texto: texto.slice(0, inicio) + comun + resto, cursor: inicio + comun.length, opciones };
 }
@@ -138,3 +141,4 @@ function siguienteCaso(casos, actual, resuelto) {
   }
   return -1;
 }
+
