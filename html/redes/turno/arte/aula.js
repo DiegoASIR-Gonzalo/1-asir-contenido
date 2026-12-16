@@ -4,6 +4,7 @@ const wall = document.createElement('canvas');
 wall.width = 1000;
 wall.height = 720;
 function buildRoom() {
+  if (escenario.diagnostico) return construirSala();
   if (escenario.id === 'taller') return construirTaller();
   g = wall.getContext('2d');
   g.setTransform(1, 0, 0, 1, 180, 200);

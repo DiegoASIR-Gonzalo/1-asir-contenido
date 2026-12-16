@@ -15,6 +15,8 @@ function updatePins(dx, dy) {
 }
 const edificiosCampus = {
   aula: { x: 320, centroY: 169, puerta: 137, pin: 235 },
+  oficina: { x: 1510, centroY: 105, puerta: 158, pin: 201 },
+  guardia: { x: 2070, centroY: 120, puerta: 156, pin: 204 },
   taller: { x: 934, centroY: 135, puerta: 145, pin: 192 },
 };
 const accesos = [];
@@ -31,6 +33,9 @@ function colocarAccesos(dx, dy) {
     if (!flecha.hidden) {
       const izquierda = x < innerWidth / 2;
       flecha.classList.toggle('izquierda', izquierda);
+      const lado = accesos.filter(a => izquierda ? a.sitio.x < mapX : a.sitio.x > mapX);
+      const fila = lado.filter(a => Math.abs(a.sitio.x-mapX) < Math.abs(sitio.x-mapX)).length;
+      flecha.style.top = 'calc(50% + ' + ((fila-(lado.length-1)/2)*54-22) + 'px)';
       const texto = izquierda ? '◀  ' + numero : numero + '  ▶';
       if (flecha.textContent !== texto) flecha.textContent = texto;
     }
@@ -155,6 +160,10 @@ function showRoom() {
       system = document.createElement('span');
     name.textContent = n.nombre;
     system.textContent = saved(n) ? 'Resuelto' : part(i).iniciado ? 'Retomar' : n.sistema.split(' ')[0];
+    if (bloqueado(n)) {
+      system.textContent = 'Final · ' + casos.filter(saved).length + '/' + (casos.length - 1);
+      button.classList.add('locked');
+    } else if (n.final && !saved(n)) system.textContent = 'Caso final';
     button.append(name, system);
     button.setAttribute(
       'aria-label',
@@ -190,7 +199,8 @@ function showRoom() {
     juego.bienvenida = true;
     guardar();
     teacherStop = t;
-    if (escenario.id !== 'taller') aside('«Buenos días. Hoy os toca investigar. Si os perdéis, aquí estoy.»', 'prof');
+    if (escenario.diagnostico) aside(escenario.bienvenida, 'prof');
+    else if (escenario.id !== 'taller') aside('«Buenos días. Hoy os toca investigar. Si os perdéis, aquí estoy.»', 'prof');
   }
 }
 function enterRoom() {
@@ -205,6 +215,10 @@ function enterRoom() {
 let viajeActivo = false;
 function navigate(i, { historial = true, reemplazar = false, alLlegar } = {}) {
   if (viajeActivo) return;
+  if (i >= 0 && bloqueado(casos[i])) {
+    note('Termina las otras mesas para abrir el caso final.');
+    return;
+  }
   const cambiar = () => {
     const hash = i === -1 ? 'mapa' : i === -2 ? 'aula' : casos[i].id;
     if (historial && location.hash !== '#' + hash) {

@@ -58,10 +58,34 @@ function pulsoTaller(n) {
   if (paso !== 4) tone(musicBus, bajo + nota, when, .51, .025, 'triangle');
   if (paso === 1) tone(musicBus, bajo + 31, when, 1.05, .016, 'sine');
 }
+function musicaDiagnostico(n, noche) {
+  const paso = n % 8;
+  const compas = Math.floor(n / 8) % 4;
+  if (noche) {
+    const bajo = [38, 34, 41, 36][compas];
+    if (paso === 0 || paso === 5) tone(musicBus, bajo, when, 1.65, .12, 'sine');
+    if (paso % 2 === 0) tone(musicBus, bajo + [19, 26, 31, 24][paso / 2], when, .92, .033);
+    if (paso === 3) tone(musicBus, bajo + 36, when, 1.12, .022, 'sine');
+  } else {
+    const acorde = [[48, 64, 67, 71], [45, 60, 64, 67], [41, 60, 64, 69], [43, 59, 62, 69]][compas];
+    if (paso === 0 || paso === 4) tone(musicBus, acorde[0], when, .67, .11, 'sine');
+    if ([1, 3, 6].includes(paso)) {
+      acorde.slice(1).forEach((nota, i) => tone(musicBus, nota, when + .026 * i, .36, .034));
+    }
+    const nota = [76, 0, 79, 0, 74, 72, 0, 0][(paso + compas * 2) % 8];
+    if (nota) tone(musicBus, nota, when, .42, .038, 'sine');
+  }
+}
 function schedule() {
   if (!ac || ac.state !== 'running') return;
   if (when < ac.currentTime) when = ac.currentTime + 0.04;
   while (when < ac.currentTime + 0.19) {
+    if (escenario.diagnostico && phase !== 'map') {
+      const noche = escenario.id === 'guardia';
+      musicaDiagnostico(beat++, noche);
+      when += noche ? .36 : .245;
+      continue;
+    }
     if (escenario.id === 'taller' && phase !== 'map') {
       pulsoTaller(beat++);
       when += .278;

@@ -2113,3 +2113,14 @@ body.debian #labPanel .labLog { background: #1b1729; }
 }
 #campusRoute .rumbo.izquierda { left: 12px; right: auto; }
 
+
+.pin.locked { --fill: #42435f; }
+.pin.locked span:first-child { color: #e3dcff; }
+.pin.locked span:first-child:before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: #ffe486;
+  box-shadow: 0 -5px 0 -2px #ffe486;
+  animation: none;
+}

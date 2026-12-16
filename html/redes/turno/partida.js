@@ -97,7 +97,8 @@ let phase = 'intro',
 const part = (i = index) => juego.puestos[i];
 const saved = (n) => part(casos.indexOf(n)).fase === 'finish';
 const completos = () => casos.every(saved);
-const siguiente = () => siguienteCaso(casos, index, saved);
+const bloqueado = n => n.final && casos.some(c => !c.final && !saved(c));
+const siguiente = () => siguienteCaso(casos, index, n => saved(n) || bloqueado(n));
 const casoEnPuesto = new Map(casos.map((c, i) => [c.puesto, i]));
 const recursoEnPuesto = new Map(
   Object.keys(recursos)

@@ -79,7 +79,7 @@ function profe() {
     '«Haz una prueba cada vez. Si te pierdes, tu cuaderno guarda lo que ya sabes. ¿En qué mesa estamos?»',
   );
   casos.forEach((n, i) => {
-    if (saved(n)) return;
+    if (saved(n) || bloqueado(n)) return;
     const p = part(i),
       paso = n.pasos[p.paso];
     boton(paper, n.nombre + ' · ' + paso.titulo, () => {

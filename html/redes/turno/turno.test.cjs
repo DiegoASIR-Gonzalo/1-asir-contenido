@@ -69,10 +69,12 @@ for (const nivel of api.niveles.values()) {
   test(nivel.nombre + ' · cada comando de ayuda produce la prueba indicada', () => {
     for (const caso of nivel.casos)
       caso.pasos.forEach((paso, i) => {
+        const hechos = [];
         for (const [clave, , , cmd] of paso.pruebas ?? []) {
-          const [salida, evidencia] = api.ejecutarOrden(nivel, caso, { paso: i, fase: 'pc' }, cmd);
+          const [salida, evidencia] = api.ejecutarOrden(nivel, caso, { paso: i, fase: 'pc', hechos }, cmd);
           assert.ok(salida);
           assert.equal(evidencia, clave, caso.nombre + ' · ' + cmd);
+          hechos.push(clave);
         }
       });
   });
@@ -301,4 +303,23 @@ test('El reinicio muestra el fallo del gestor si el archivo de red es inválido'
   assert.match(salida, /No valid address configuration/);
   assert.equal(equipo.arranqueRed, 'FAILED');
   assert.equal(equipo.activa.ip, '');
+});
+
+test('Las consultas repetidas reflejan la renovación y el contacto con la impresora', () => {
+  const oficina = api.niveles.get('oficina');
+  for (const id of ['concesion', 'impresora']) {
+    const caso = oficina.casos.find(c => c.id === id);
+    const progreso = { fase: 'pc', paso: 0, hechos: [] };
+    const [antes, cambio, despues] = caso.pruebas;
+    const ejecutar = p => api.ejecutarOrden(oficina, caso, progreso, p.comando);
+    const inicial = ejecutar(antes)[0];
+    progreso.hechos.push(antes.clave);
+    assert.equal(ejecutar(antes)[0], inicial);
+    progreso.hechos.push(ejecutar(cambio)[1]);
+    const [actual, clave] = ejecutar(despues);
+    assert.equal(clave, despues.clave);
+    assert.notEqual(actual, inicial);
+    progreso.hechos.push(clave);
+    assert.equal(ejecutar(despues)[0], actual);
+  }
 });

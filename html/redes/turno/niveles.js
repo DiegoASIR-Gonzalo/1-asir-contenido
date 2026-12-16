@@ -106,6 +106,7 @@ function reparado(caso, progreso) {
 function ejecutarOrden(nivel, caso, progreso, entrada) {
   return nivel.simular(entrada, {
     caso,
+    progreso,
     paso: caso.pasos[progreso.paso],
     cambio: reparado(caso, progreso),
   });
