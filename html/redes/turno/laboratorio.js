@@ -28,7 +28,7 @@ function pintarANSI(elemento, texto) {
   tramo(texto.slice(posicion));
 }
 
-function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alEscribir = () => {}, completar = null } = {}) {
+function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alEscribir = () => {}, completar = null, ordenes = [] } = {}) {
   const salida = pieza(box, 'pre', '', 'labLog');
   salida.tabIndex = 0;
   salida.setAttribute('aria-label', 'Salida de la terminal');
@@ -56,11 +56,27 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
   entrada.spellcheck = false;
   entrada.maxLength = 400;
   entrada.value = borrador;
-  entrada.oninput = () => alEscribir(entrada.value);
+  let posicionHistorial = ordenes.length;
+  let borradorHistorial = entrada.value;
+  entrada.oninput = () => {
+    posicionHistorial = ordenes.length;
+    borradorHistorial = entrada.value;
+    alEscribir(entrada.value);
+  };
   entrada.onkeydown = (e) => {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (posicionHistorial === ordenes.length) borradorHistorial = entrada.value;
+      posicionHistorial = clamp(posicionHistorial + (e.key === 'ArrowUp' ? -1 : 1), 0, ordenes.length);
+      entrada.value = ordenes[posicionHistorial] ?? borradorHistorial;
+      entrada.setSelectionRange(entrada.value.length, entrada.value.length);
+      return;
+    }
     if (e.key !== 'Tab') return;
     if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !completar) return;
     e.preventDefault();
+    posicionHistorial = ordenes.length;
+    borradorHistorial = entrada.value;
     const cursor = entrada.selectionStart;
     const res = completar(entrada.value, cursor);
     if (!res.opciones.length) return;
@@ -83,14 +99,18 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
     e.preventDefault();
     const comando = entrada.value.trim();
     if (!comando) return;
+    ordenes.push(comando);
+    if (ordenes.length > 60) ordenes.shift();
+    posicionHistorial = ordenes.length;
     entrada.value = '';
+    borradorHistorial = '';
     alEscribir('');
     entrada.disabled = true;
     enviar.disabled = true;
     const espera = Math.min(280, 65 + comando.length * 3);
     setTimeout(() => {
       if (comando === 'clear') historial.length = 0;
-      else historial.push((typeof prompt === 'function' ? prompt() : prompt) + comando);
+      else historial.push('\x1b[32m' + (typeof prompt === 'function' ? prompt() : prompt) + comando + '\x1b[0m');
       const resultado = ejecutar(comando);
       if (resultado && comando !== 'clear') historial.push(resultado);
       if (historial.length > 100) historial.splice(0, historial.length - 100);
@@ -209,11 +229,12 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
     return texto;
   }, {
     borrador: maquina.borrador ?? '',
+    ordenes: maquina.ordenes ??= [],
     alEscribir: (valor) => { maquina.borrador = valor; hooks.guardar(); },
     completar: (texto, cursor) => completarOrden(escenario, datos, texto, cursor, maquina),
   });
   const herramientas = pieza(box, 'div', '', 'labButtons');
-  pieza(herramientas, 'small', 'Explora y abre los archivos desde la terminal: ls, cat y nano.', 'labNanoHelp');
+  pieza(herramientas, 'small', 'ls · cat · nano  |  ↑/↓ historial  ·  Tab completar', 'labNanoHelp');
   if (maquina.ultima) abrirArchivo(maquina.ultima);
   if (hooks.ayuda) {
     const panel = pieza(box, 'div', '', 'evidence');
