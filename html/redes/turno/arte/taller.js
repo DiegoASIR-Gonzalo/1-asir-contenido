@@ -6,11 +6,13 @@ const bancosTaller = [
   null,
   { x: 478, y: 230, color: '#c4a0ff', coat: ['#b589ef','#765ac7','#513b90'], hair: ['#362239','#744631','#b97641','#edb567'], bun: true },
   { x: 297, y: 291, color: '#55e8d0', coat: ['#57d7b6','#219786','#15596e'], hair: ['#131a33','#232749','#3d4363','#666e95'], phones: true },
+  { x: 170, y: 365, color: '#df9afa', coat: ['#df9afa','#9658bc','#563575'], hair: ['#1d2139','#343754','#626b91','#9ea6cf'], bun: true },
+  { x: 405, y: 365, color: '#ffb56b', coat: ['#ffb56b','#d97542','#8e4050'], hair: ['#292038','#604052','#a76552','#e3a06b'], phones: true },
 ];
 
 function situarBancos() {
   const vertical = innerWidth < innerHeight;
-  const posiciones = vertical ? [[270, 153], null, [270, 365], [332, 261]] : bancosTaller.map((b) => b && [b.x,b.y]);
+  const posiciones = vertical ? [[230,145],[310,145],[230,250],[310,250],[230,355],[310,355]] : bancosTaller.map((b) => b && [b.x,b.y]);
   posiciones.forEach((pos, i) => {
     if (pos) Object.assign(students[i], { x:pos[0], y:pos[1] });
   });
