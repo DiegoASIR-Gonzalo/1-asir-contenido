@@ -16,7 +16,7 @@ const grove = [],
 let mapScale = 1,
   mapX = 320,
   mapY = 176,
-  entering = 0,
+  desplazamiento,
   mapDrag;
 function stripe(x, y, X, Y, w, c) {
   const d = Y > y ? 1 : -1;
@@ -34,7 +34,46 @@ function bench(x, y) {
   for (const i of [0, 4]) line(x, y - 12 + i, x + 21, y - 2 + i, '#91402e', 3);
   for (const i of [0, 3, 6]) line(x - i, y - 5 + i / 2, x + 21 - i, y + 5 + i / 2, '#ffb44d', 3);
 }
+// Las zonas de toque usan coordenadas del mundo, igual que los dibujos.
+const farolas = [], copas = [];
+const fuente = { x: 545, y: 263 };
+const pistas = [{ x: 60, y: 307, aro: [110, 306] }, { x: 1099, y: 296, aro: [1152, 296] }];
+function objetoPatio(x, y) {
+  return copas.findLast(o => Math.hypot(x - o.x, y - o.y) < o.radio)
+    ?? farolas.find(o => Math.abs(x - o.x) < 9 && Math.abs(y - o.y + 17) < 21)
+    ?? (Math.hypot(x - fuente.x, (y - fuente.y) * 1.5) < 52 ? fuente : null)
+    ?? pistas.find(o => Math.abs(x - o.x) + 2 * Math.abs(y - o.y) < 99);
+}
+function tocarPatio(o) {
+  if ('luz' in o) {
+    o.luz = !o.luz;
+    fx('click');
+    return;
+  }
+  if (o.radio) {
+    sacudida = { ...o, inicio: t };
+    fx('leaves');
+    if (quiet) note('Se oye el crujido de las hojas.');
+    return;
+  }
+  o.inicio = t;
+  fx(o === fuente ? 'agua' : 'canasta');
+  if (quiet) note(o === fuente ? '¡Me has salpicado!' : '¡Canasta!');
+}
+let sacudida;
+function balon(pista, x, y) {
+  const p = (t - pista.inicio) / 1.2;
+  if (!quiet && p >= 0 && p < 1) {
+    const [a, b] = pista.aro;
+    const u = Math.min(1, p / .7);
+    x += (a - x) * u;
+    y += (b - y) * u - 172 * u * (1 - u) + 25 * ((p - .7) / .3) ** 2 * (p > .7);
+  }
+  oval(round(x), round(y), 4, 4, '#913c2a');
+  oval(round(x) - 1, round(y) - 1, 3, 3, '#ff862e');
+}
 function lamp(x, y) {
+  farolas.push({ x, y, luz: false });
   oval(x + 3, y, 6, 2, '#25604b88');
   r(x - 2, y - 5, 5, 6, ink);
   r(x - 1, y - 29, 3, 25, '#253857');
@@ -54,7 +93,9 @@ function tree(x, y, size, autumn = false) {
   const colors = autumn
     ? ['#713d41', '#ac4c34', '#e97331', '#ffa836', '#ffd762']
     : ['#174f45', '#24734b', '#409c45', '#7ec842', '#c3e45e'];
-  at(x + sin(t * 1.6 + y) * 1.3, y - s - 9, () => {
+  const edad = !quiet && sacudida?.x === x && sacudida.base === y ? t - sacudida.inicio : 2;
+  const vaiven = edad < 1 ? sin(edad * 24) * (1 - edad) * 6 : 0;
+  at(x + sin(t * 1.6 + y) * 1.3 + vaiven, y - s - 9, () => {
     for (const [a, b, z] of [
       [0, 0, 1],
       [-0.6, 0.04, 0.62],
@@ -78,7 +119,7 @@ function tree(x, y, size, autumn = false) {
     }
   });
 }
-function school(x, y, lab) {
+function secretaria(x, y) {
   at(x, y, () => {
     tile(3, 5, 110, 110, 4, '#405c5677', '#405c5677', '#405c5677');
     tile(0, 0, 99, 99, 83, '#b9b3b0', '#ffd094', '#cf7756');
@@ -109,38 +150,20 @@ function school(x, y, lab) {
         sign < 0,
       );
     tile(0, -82, 103, 103, 5, '#e4794e', '#883e3e', '#643544');
-    if (lab) {
-      tile(0, -87, 96, 96, 2, '#9b9bae', '#f1e0bb', '#846c79');
-      for (let j = 0; j < 3; j++) {
-        tile(20 - j * 18, -95 + j * 9, 66, 15, 4, '#304d79', '#1a2e55', '#394767');
-        for (let i = 0; i < 6; i++)
-          line(
-            -8 + i * 10 - j * 18,
-            -116 + i * 5 + j * 9,
-            -19 + i * 10 - j * 18,
-            -110 + i * 5 + j * 9,
-            '#73adda',
-          );
-      }
-      tile(15, -110, 24, 17, 14, '#fff0c1', '#bc907b', '#91737d');
-      r(28, -176, 2, 59, '#354263');
-      r(25, -180, 8, 7, '#994d4a');
-    } else {
-      poly('#bc4636', -104, -87, 0, -169, 104, -87, 0, -35);
-      poly('#ed7443', -104, -87, 0, -169, 0, -35);
-      for (let i = 0; i < 11; i++) {
-        const X = 100 - i * 9;
-        line(-X, -88 - i * 7, 0, -88 - i * 7 + X / 2, '#ff9550', 2);
-        line(0, -88 - i * 7 + X / 2, X, -88 - i * 7, '#923347', 2);
-      }
-      tile(0, -103, 26, 26, 47, '#ffa34d', '#ffdc99', '#dc8753');
-      poly('#a43d3c', -28, -148, 0, -184, 28, -148, 0, -134);
-      poly('#ed6641', -28, -148, 0, -184, 0, -134);
-      oval(-9, -125, 9, 10, ink);
-      oval(-9, -125, 7, 8, '#fff7c0');
-      line(-9, -125, -9, -131, ink);
-      line(-9, -125, -4, -123, ink);
+    poly('#bc4636', -104, -87, 0, -169, 104, -87, 0, -35);
+    poly('#ed7443', -104, -87, 0, -169, 0, -35);
+    for (let i = 0; i < 11; i++) {
+      const X = 100 - i * 9;
+      line(-X, -88 - i * 7, 0, -88 - i * 7 + X / 2, '#ff9550', 2);
+      line(0, -88 - i * 7 + X / 2, X, -88 - i * 7, '#923347', 2);
     }
+    tile(0, -103, 26, 26, 47, '#ffa34d', '#ffdc99', '#dc8753');
+    poly('#a43d3c', -28, -148, 0, -184, 28, -148, 0, -134);
+    poly('#ed6641', -28, -148, 0, -184, 0, -134);
+    oval(-9, -125, 9, 10, ink);
+    oval(-9, -125, 7, 8, '#fff7c0');
+    line(-9, -125, -9, -131, ink);
+    line(-9, -125, -4, -123, ink);
   });
 }
 // Aula abierta, mesas con sus propias pantallas y dos alumnos.
@@ -269,13 +292,13 @@ function court(x, y) {
 }
 function buildCampus() {
   const prev = g;
-  terrain.width = 988;
+  terrain.width = 1720;
   terrain.height = 860;
   g = terrain.getContext('2d');
   g.translate(174, 240);
-  r(-174, -240, 988, 860, '#88bd54');
-  for (let i = 0; i < 4200; i++) {
-    const x = round(rand(3 * i) * 980) - 170,
+  r(-174, -240, 1720, 860, '#88bd54');
+  for (let i = 0; i < 7200; i++) {
+    const x = i < 4200 ? round(rand(3 * i) * 980) - 170 : 810 + round(rand(3 * i) * 730),
       y = round(rand(3 * i + 1) * 840) - 230;
     r(x, y, 2 + (i % 4), 1, ['#79b74c', '#a1d062', '#77ae4d'][i % 3]);
     if (i % 8 === 0) {
@@ -316,14 +339,17 @@ function buildCampus() {
     for (let i = 0; i < X - x; i += 17)
       line(x + i - 20, y + ((i + 20) / 2) * dir, x + i + 20, y + ((i - 20) / 2) * dir, '#dfbd86');
   }
+  // Cruce del paseo con la calle del lado norte.
+  stripe(550, 134, 628, 95, 22, '#535976');
+  for (let x = 555; x < 625; x += 10)
+    stripe(x, 409 - x / 2, x + 5, 406.5 - x / 2, 18, '#fff5ce');
   court(60, 313);
   for (let i = 0; i < 4; i++) {
     hedge(298 + i * 44, 18 + i * 22, 40, 10);
     hedge(107 + i * 34, 267 + i * 17, 30, 9);
     hedge(485 + i * 35, 233 - i * 17, 9, 32);
   }
-  school(43, 126, false);
-  school(603, 121, true);
+  secretaria(43, 126);
   model(320, 170);
   bench(166, 209);
   bench(208, 231);
@@ -373,9 +399,10 @@ function buildCampus() {
   ])
     grove.push(pos);
   for (let y = -185; y < 650; y += 52)
-    for (const x of [-120, -50, 716, 789]) grove.push([x + rand(y + x) * 20, y, 26, rand(y * x) > 0.7]);
+    for (const x of [-120, -50, 716, 789]) if (x < 700 || y < 145 || y > 325) grove.push([x + rand(y + x) * 20, y, 26, rand(y * x) > 0.7]);
   for (const x of [115, 210, 302, 385, 493, 566])
     for (const y of [-96, 469, 537]) grove.push([x, y, 25, rand(x + y) > 0.65]);
+  ampliarPatio();
   grove.sort((a, b) => a[1] - b[1]);
   g = prev;
 }
@@ -385,8 +412,9 @@ function sizeMap() {
   mapScale = Math.max(w / 810, h / 690, Math.min(w / 602, h / 338));
   campus.width = round(w / mapScale);
   campus.height = round(h / mapScale);
-  mapX = 320;
-  mapY = 169;
+  desplazamiento = null;
+  mapX = edificioActual().x;
+  mapY = edificioActual().centroY;
   mapDrag = null;
 }
 const cable = [
@@ -398,8 +426,27 @@ const cable = [
   [461, 262],
   [461, 232],
   [579, 173],
+  [687, 227],
+  [724, 208.5],
+  [817, 255],
+  [934, 196.5],
+  [934, 167],
 ];
+function centrarEdificio(id) {
+  if (viajeActivo) return;
+  desplazamiento = { inicio: performance.now(), x: mapX, y: mapY, destino: edificiosCampus[id] };
+  fx('click');
+}
+
 function mapFrame() {
+  if (desplazamiento) {
+    const { inicio, x, y, destino } = desplazamiento;
+    const p = quiet ? 1 : Math.min(1, (performance.now() - inicio) / 950);
+    const avance = p * p * (3 - 2 * p);
+    mapX = x + (destino.x - x) * avance;
+    mapY = y + (destino.centroY - y) * avance;
+    if (p === 1) desplazamiento = null;
+  }
   const prev = g;
   g = ctx;
   const W = campus.width,
@@ -409,15 +456,24 @@ function mapFrame() {
   g.setTransform(1, 0, 0, 1, dx, dy);
   g.drawImage(terrain, -174, -240);
   // Árboles y peatones comparten profundidad: manda la base del tronco o los pies.
+  for (const { x, y, luz } of farolas) if (luz) {
+    oval(x, y, 18, 8, '#fff19166');
+    oval(x, y - 32, 13, 13, '#ffe35555');
+    oval(x, y - 32, 8, 8, '#ffea6e88');
+    r(x - 3, y - 35, 7, 7, '#fffde4');
+  }
+  copas.length = 0;
   const sprites = [];
   for (const [x, y, s, a] of grove) {
-    const road =
+    const road = x < 820 && (
       Math.abs(y - (x * 0.5 + 246)) <= 40 ||
       Math.abs(y - (614 - x * 0.5)) <= 39 ||
       Math.abs(y + (x * 0.5 + 5)) <= 40 ||
-      Math.abs(y - (x * 0.5 - 182)) <= 41;
-    if (!road && x + 45 > -dx && x - 45 < W - dx && y + 10 > -dy && y - 80 < H - dy)
+      Math.abs(y - (x * 0.5 - 182)) <= 41);
+    if (!road && x + 45 > -dx && x - 45 < W - dx && y + 10 > -dy && y - 80 < H - dy) {
+      copas.push({ x, y: y - s - 9, base: y, radio: s * 1.1 });
       sprites.push({ y, paint: () => tree(x, y, s, a) });
+    }
   }
   // Flujo de datos sobre la cubierta del cable.
   for (const [width, col] of [
@@ -433,8 +489,8 @@ function mapFrame() {
       line(x - o, y - o, X - o, Y - o, col, width);
     }
   }
-  for (let i = 0; i < 5; i++) {
-    const pos = (i * 1.4 + t * 0.76) % 7,
+  for (let i = 0; i < 9; i++) {
+    const pos = (i * 1.4 + t * 0.76) % (cable.length - 1),
       k = Math.floor(pos),
       [x, y] = cable[k],
       [X, Y] = cable[k + 1];
@@ -448,13 +504,15 @@ function mapFrame() {
     oval(545, 273, round(a * 2), round(a), '#ffffff55');
     oval(545, 273, round(a * 2) - 1, Math.max(0, round(a) - 1), '#5ad2dc');
   }
+  const pulso = (t - fuente.inicio) / 1.8;
+  const chorro = !quiet && pulso >= 0 && pulso < 1 ? sin(Math.PI * pulso) : 0;
   oval(545, 273, 13, 6, '#4280a0');
   r(541, 251, 9, 21, '#ddd3a0');
   oval(545, 252, 11, 5, '#fff9d6');
   for (let i = 0; i < 12; i++) {
     const p = (t * 1.5 + i / 6) % 1,
-      x = 545 + (i % 2 ? -1 : 1) * p * 20,
-      y = 251 - 55 * p + 78 * p * p;
+      x = 545 + (i % 2 ? -1 : 1) * p * (20 + 20 * chorro),
+      y = 251 - 55 * p + 78 * p * p - 180 * chorro * p * (1 - p);
     r(x, y, 3, 4, '#ebffff');
     r(x + 1, y + 1, 2, 3, '#90edff');
   }
@@ -474,14 +532,14 @@ function mapFrame() {
         ),
     });
   }
+  animarPatioNuevo();
   sprites.sort((a, b) => a.y - b.y).forEach((sprite) => sprite.paint());
   for (const [x, y] of [
     [74, 303],
     [50, 316],
   ])
     pupil(x, y, '#ff9855', 0, x > 60);
-  oval(62, 307 - round(Math.abs(sin(t * 4)) * 17), 4, 4, '#913c2a');
-  oval(61, 306 - round(Math.abs(sin(t * 4)) * 17), 3, 3, '#ff862e');
+  balon(pistas[0], 62, 307 - Math.abs(sin(t * 4)) * 17);
   for (const [x, y, c] of [
     [319, 127, '#dc555a'],
     [373, 151, '#4ba2f1'],
@@ -508,11 +566,15 @@ function mapFrame() {
       y = ((rand(i * 3 + 9) * 710 + t * 4) % 720) - 140;
     r(x + sin(i + t) * 3, y, 2, 1, '#fff89cb5');
   }
-  $('campusPin').style.left = ((320 + dx) * innerWidth) / W + 'px';
-  $('campusPin').style.top = ((247 + dy) * innerHeight) / H + 'px';
+  colocarAccesos(dx, dy);
   g = prev;
 }
+function sobreInstituto(x, y) {
+  return x >= 824 && x <= 1120 && y >= -29 + Math.abs(x - 900) / 2 && y <= 219 - Math.abs(x - 1044) / 2;
+}
 campus.onpointerdown = (e) => {
+  if (viajeActivo) return;
+  desplazamiento = null;
   campus.setPointerCapture(e.pointerId);
   mapDrag = { x: e.clientX, y: e.clientY, a: mapX, b: mapY };
 };
@@ -521,7 +583,7 @@ campus.onpointermove = (e) => {
     y = (e.clientY - innerHeight / 2) / mapScale + mapY;
   campus.style.cursor = mapDrag
     ? 'grabbing'
-    : Math.abs(x - 320) < 130 && y > 35 && y < 231
+    : Math.abs(x - 320) < 130 && y > 35 && y < 231 || sobreInstituto(x, y) || objetoPatio(x, y)
       ? 'pointer'
       : 'grab';
   if (!mapDrag) return;
@@ -529,29 +591,19 @@ campus.onpointermove = (e) => {
     v = e.clientY - mapDrag.y;
   if (Math.abs(u) + Math.abs(v) < 5) return;
   mapDrag.moved = true;
-  mapX = clamp(
-    mapDrag.a - u / mapScale,
-    320 - Math.min(69, campus.width * 0.16),
-    320 + Math.min(69, campus.width * 0.16),
-  );
-  mapY = clamp(mapDrag.b - v / mapScale, 158, 204);
+  mapX = clamp(mapDrag.a - u / mapScale, 245, 1080);
+  mapY = clamp(mapDrag.b - v / mapScale, 135, 240);
 };
 campus.onpointercancel = () => (mapDrag = null);
 campus.onpointerup = (e) => {
   if (mapDrag && !mapDrag.moved) {
     const x = (e.clientX - innerWidth / 2) / mapScale + mapX,
       y = (e.clientY - innerHeight / 2) / mapScale + mapY;
-    if (Math.abs(x - 320) < 130 && y > 35 && y < 231) enterRoom();
-    else if (Math.abs(x - 545) < 50 && Math.abs(y - 263) < 35) {
-      fx('leaves');
-      note('Patio · Fuente');
-    } else if (x < 151 && y > 245) {
-      fx('click');
-      note('Pista de baloncesto');
-    } else if (x > 515 && y < 170) {
-      fx('click');
-      note('Edificio de servicios');
-    } else if (x < 145 && y < 156) {
+    const objeto = objetoPatio(x, y);
+    if (objeto) tocarPatio(objeto);
+    else if (Math.abs(x - 320) < 130 && y > 35 && y < 231) accederNivel('aula');
+    else if (sobreInstituto(x, y)) accederNivel('taller');
+    else if (x < 145 && y < 156) {
       fx('click');
       note('Secretaría');
     }

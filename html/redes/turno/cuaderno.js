@@ -112,3 +112,81 @@ function visitar(tipo) {
   guardar();
   boton(paper, 'Cerrar', () => sheet.close());
 }
+
+function mostrarFallos(box, fallos) {
+  if (!fallos?.length) {
+    pieza(box, 'p', 'No hay fallos anotados.');
+    return;
+  }
+  for (const fallo of fallos) {
+    const fila = pieza(box, 'div', '', 'attempt');
+    pieza(fila, 'small', fallo.contexto + (fallo.veces > 1 ? ' · ' + fallo.veces + ' intentos' : ''));
+    pieza(fila, 'p', fallo.intento, 'attemptAnswer');
+    pieza(fila, 'p', fallo.pista);
+  }
+}
+
+function resumenNivel() {
+  if (!juego.fin) return;
+  abrir('Resumen del nivel');
+  pieza(paper, 'small', 'NIVEL ' + escenario.numero + ' COMPLETADO · ' + hora());
+  pieza(paper, 'p', escenario.despedida);
+  for (const [i, alumno] of casos.entries()) {
+    const progreso = part(i);
+    const ficha = pieza(paper, 'details', '', 'guideCase ' + alumno.so);
+    ficha.open = i === 0;
+    const cabecera = pieza(ficha, 'summary', '');
+    pieza(cabecera, 'strong', alumno.nombre);
+    pieza(cabecera, 'small', alumno.sistema);
+    const cuerpo = pieza(ficha, 'div', '', 'guideBody');
+    pieza(cuerpo, 'p', alumno.resumen);
+    pieza(cuerpo, 'h4', 'Fallos y pistas');
+    mostrarFallos(cuerpo, progreso.fallos);
+    if (progreso.ayudas) pieza(cuerpo, 'small', 'Pistas pedidas · ' + progreso.ayudas);
+    pieza(cuerpo, 'h4', 'Comandos que usaste');
+    const guia = guiaCaso(alumno);
+    const equivalencias = new Map();
+    for (const paso of alumno.pasos) {
+      for (const [clave, , , comando] of paso.pruebas ?? []) {
+        const usado = progreso.ordenes?.[clave];
+        if (usado) equivalencias.set(usado, comando);
+      }
+    }
+    const fallidos = new Set((progreso.fallos ?? []).filter((f) => f.tipo === 'orden').map((f) => f.intento));
+    const ordenes = new Set([...progreso.hist.filter((cmd) => !fallidos.has(cmd)), ...equivalencias.keys()]);
+    const lista = pieza(cuerpo, 'dl', '', 'guideCommands');
+    for (const comando of ordenes) {
+      pieza(pieza(lista, 'dt', ''), 'code', comando);
+      const descripcion = guia.get(equivalencias.get(comando) ?? comando);
+      if (descripcion) pieza(lista, 'dd', descripcion);
+    }
+    if (!ordenes.size) pieza(cuerpo, 'p', 'Sin comandos guardados.');
+
+  }
+  const repasoFinal = pieza(paper, 'details', '', 'guideCase');
+  pieza(repasoFinal, 'summary', 'Repaso con el profe');
+  mostrarFallos(pieza(repasoFinal, 'div', '', 'guideBody'), juego.fallos);
+  pieza(paper, 'p', escenario.aprendizaje);
+  if (phase !== 'map') boton(paper, 'Volver al mapa', () => {
+    sheet.close();
+    navigate(-1);
+  }, 'action returnMap');
+  boton(paper, 'Consultar el cuaderno', libro);
+  boton(paper, 'Repetir preguntas', () => {
+    if (phase === 'map') {
+      sheet.close();
+      navigate(-2, { alLlegar: repetirPreguntas });
+    } else repetirPreguntas();
+  });
+}
+
+function repetirPreguntas() {
+  juego.quiz = 0;
+  guardar();
+  examen();
+}
+
+$('levelGuide').onclick = () => {
+  fx('talk');
+  resumenNivel();
+};

@@ -1,7 +1,7 @@
 'use strict';
 
 const terminalAula = (() => {
-  // Terminal del aula. Cada orden devuelve salida, prueba opcional y orientación.
+  // Terminal del aula. Cada orden devuelve salida, prueba opcional, orientación y marca de error de uso.
   const archivo = (editado) =>
     'auto lo\niface lo inet loopback\n\n' +
     (editado ? '# ' : '') +
@@ -24,7 +24,7 @@ const terminalAula = (() => {
     if (ping) {
       const n = Number(ping[1] || 4),
         dest = ping[2].replace(/\.$/, '');
-      if (n < 1 || n > 10) return ['Simulación breve: elige entre 1 y 10 paquetes.'];
+      if (n < 1 || n > 10) return ['Simulación breve: elige entre 1 y 10 paquetes.', null, '', true];
       if (dest === 'aula.test' && win && !cambio)
         return [
           'No se pudo encontrar el host aula.test.',
@@ -88,7 +88,7 @@ const terminalAula = (() => {
       if (query) {
         const server = query[1] || dns;
         if (!['192.168.1.2', '192.168.1.10'].includes(server))
-          return ['Usa el DNS interno del aula para este nombre de prácticas.'];
+          return ['Usa el DNS interno del aula para este nombre de prácticas.', null, '', true];
         const ok = server === '192.168.1.10';
         return [
           'Servidor: ' +
@@ -101,7 +101,7 @@ const terminalAula = (() => {
           server !== dns ? 'Has consultado otro servidor. Prueba también sin indicar su IP.' : '',
         ];
       }
-      if (/^(nslookup|resolve-dnsname)\b/.test(c)) return ['Indica aula.test sin https:// ni barras.'];
+      if (/^(nslookup|resolve-dnsname)\b/.test(c)) return ['Indica aula.test sin https:// ni barras.', null, '', true];
     } else {
       const gestion = cambio ? 'conectado   Aula DHCP' : 'sin gestión --';
       const dev = 'enp0s3 ethernet ' + gestion;
@@ -146,7 +146,7 @@ const terminalAula = (() => {
         ];
       if (/^(cat|less|more) \/etc\/network\/interfaces$/.test(c)) return [archivo(cambio), 'fichero'];
       if (/^(?:\/usr\/bin\/)?nano \/etc\/network\/interfaces$/.test(c)) {
-        if (!cmd.startsWith('sudo ')) return ['Solo lectura. Necesitas sudo para guardar la copia.'];
+        if (!cmd.startsWith('sudo ')) return ['Solo lectura. Necesitas sudo para guardar la copia.', null, '', true];
         return paso.pruebas?.some(([id]) => id === 'nano')
           ? ['GNU nano · /etc/network/interfaces', 'nano']
           : [archivo(cambio), null, 'Solo lectura fuera de la fase de edición.'];
@@ -156,6 +156,7 @@ const terminalAula = (() => {
       'Orden no disponible en esta simulación. Prueba help o pide una pista.',
       null,
       win ? 'Revisa el nombre y los espacios.' : 'Linux distingue mayúsculas y minúsculas.',
+      true,
     ];
   }
 

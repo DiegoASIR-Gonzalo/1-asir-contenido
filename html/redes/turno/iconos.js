@@ -3,6 +3,8 @@
 const $ = (id) => document.getElementById(id);
 const icons = {
   book: '<path fill="#f49642" d="M3 1h13v16H3z"/><path fill="#ffe997" d="M5 2h10v12H5z"/><path fill="#fff5da" d="M5 14h10v2H5z"/><path fill="#75434c" d="M7 5h6v1H7zm0 3h4v1H7z"/><path fill="#70ead0" d="M1 4h4v2H1zm0 6h4v2H1z"/>',
+  notebook:
+    '<path fill="#191932" d="M4 1h12v16H4z"/><path fill="#b9c9ed" d="M5 2h10v14H5z"/><path fill="#fff" d="M7 3h7v10H7z"/><path fill="#838dbb" d="M8 5h5v1H8zm0 3h5v1H8zm0 3h3v1H8z"/><path fill="#464369" d="M2 3h4v2H2zm0 5h4v2H2zm0 5h4v2H2z"/>',
   center: '<path d="M1 1h6v2H3v4H1zm10 0h6v6h-2V3h-4zM1 11h2v4h4v2H1zm14 0h2v6h-6v-2h4zM7 7h4v4H7z"/>',
   eye: '<path d="M0 7h2V5h3V3h8v2h3v2h2v4h-2v2h-3v2H5v-2H2v-2H0z"/><path fill="#222443" d="M5 6h2V5h4v1h2v6h-2v1H7v-1H5z"/><path fill="#6efddd" d="M7 7h3v3H7z"/>',
   fold: '<path fill="#191932" d="M0 4h2V3h3V2h2v1h3v1h2V3h3V2h3v13h-2v1h-3v1h-2v-1H8v-1H6v1H3v1H0z"/><path fill="#fff1ba" d="M1 5h2V4h3v10H3v1H1zM12 5h3V4h2v10h-2v1h-3z"/><path fill="#e1af66" d="M6 4h2v1h3v10H9v-1H6z"/><path fill="#4a985c" d="M2 6h3v2H4v1H2zm11 5h3v2h-3zM7 11h2v2H7z"/><path fill="#348bce" d="M2 12h2v-2h3V9h3v1h2V9h2v2h-3v1H9v-1H6v1H5v2H2z"/><path fill="#8f263b" d="M11 1h5v1h1v4h-1v1h-1v1h-1v1h-1V8h-1V7h-1V6h-1V2h1z"/><path fill="#ff5341" d="M11 2h5v3h-1v1h-1v1h-1V6h-1V5h-1z"/><path fill="#fff4c4" d="M13 3h2v2h-2z"/>',

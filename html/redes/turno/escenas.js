@@ -37,7 +37,7 @@ function scene(state) {
   const map = state === 'map',
     lobby = state === 'lobby',
     pc = state === 'pc';
-  $('campus').hidden = $('campusPin').hidden = !map;
+  $('campus').hidden = $('mapActions').hidden = $('campusRoute').hidden = !map;
   $('room').hidden = map;
   $('pins').hidden = $('pick').hidden = $('camera').hidden = !lobby;
   $('goMap').hidden = !lobby;
@@ -46,7 +46,7 @@ function scene(state) {
   $('reset').hidden = map || lobby;
   $('choose').hidden = map;
   $('help').textContent = map
-    ? 'Arrastra para recorrer el patio. Pulsa el 01 para entrar.'
+    ? 'Arrastra para recorrer el patio o elige un edificio. Puedes entrar al nivel o abrir su examen corto.'
     : 'Arrastra para mover la cámara. Usa H o el ojo para descubrir objetos. Pulsa Esc para levantarte y N para abrir el cuaderno.';
   document.body.classList.toggle('map', map);
   document.body.classList.toggle('case', !map && !lobby);
@@ -80,7 +80,7 @@ function scene(state) {
   if (state === 'end') {
     solvedAt = t;
     active().wave = t;
-    say(caso.desenlace, 'Terminar');
+    say(caso.desenlace, caso.defensa ? 'Hablar con el profe' : 'Terminar');
   }
   if (state === 'finish') {
     $('summary').textContent = caso.resumen;
@@ -109,8 +109,8 @@ function next() {
     fx('open');
     scene('pc');
   } else if (phase === 'end') {
-    fx('finish');
-    scene('finish');
+    if (caso.defensa) preguntarPrueba();
+    else terminarCaso();
   }
 }
 function start(i) {
@@ -119,7 +119,7 @@ function start(i) {
   turn++;
   finishText();
   drag = null;
-  juego.ultimo = i;
+  if (!saved(caso)) juego.ultimo = caso.id;
   part().iniciado = true;
   document.body.classList.toggle('debian', caso.so === 'debian');
   $('place').title = 'Volver al aula';
@@ -136,6 +136,24 @@ function start(i) {
   buildRoom();
   scene(part().fase);
 }
+function terminarCaso() {
+  fx('finish');
+  scene('finish');
+}
+
+function confirmarReinicio() {
+  menu.close();
+  abrir('Reiniciar nivel');
+  pieza(paper, 'p', 'Volverás al principio de ' + escenario.nombre + '. Se borrarán las pruebas, el repaso y los apuntes de este nivel.');
+  boton(paper, 'Conservar mi partida', () => sheet.close(), 'action');
+  boton(paper, 'Borrar y empezar de nuevo', () => {
+    sheet.close();
+    juego = reiniciarNivel(escenario, juego);
+    guardar();
+    navigate(-1, { reemplazar: true });
+  }, 'option danger');
+}
+
 function restart() {
   abrir('Repetir caso');
   pieza(

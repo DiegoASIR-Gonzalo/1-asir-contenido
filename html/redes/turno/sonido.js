@@ -49,10 +49,24 @@ const melody = [
   0, 71, 0, 74, 78, 0, 0, 76, 0, 73, 0, 69, 0, 0, 66, 0, 0, 67, 0, 0, 71, 0, 74, 0, 76, 0, 73, 0, 71, 69, 0,
   0, 0,
 ];
+function pulsoTaller(n) {
+  const bajo = [40, 43, 38, 45][Math.floor(n / 8) % 4];
+  const paso = n % 8;
+  if ([0, 3, 6].includes(paso)) tone(musicBus, bajo, when, .48, .105, 'sine');
+  if (paso % 2 === 0) noise(when, .075, .027, 1700);
+  const nota = [12, 19, 24, 27, 24, 19, 15, 19][(n + Math.floor(n / 16)) % 8];
+  if (paso !== 4) tone(musicBus, bajo + nota, when, .51, .025, 'triangle');
+  if (paso === 1) tone(musicBus, bajo + 31, when, 1.05, .016, 'sine');
+}
 function schedule() {
   if (!ac || ac.state !== 'running') return;
   if (when < ac.currentTime) when = ac.currentTime + 0.04;
   while (when < ac.currentTime + 0.19) {
+    if (escenario.id === 'taller' && phase !== 'map') {
+      pulsoTaller(beat++);
+      when += .278;
+      continue;
+    }
     const n = beat % 64,
       chord = chords[Math.floor(n / 8)],
       k = n % 8;
@@ -92,6 +106,16 @@ function audioStart() {
 function fx(key) {
   if (!ac || !effects || !sound) return;
   const time = ac.currentTime;
+  if (key === 'agua') {
+    for (let i = 0; i < 10; i++) noise(time + i * .12, .23, .09, 1900 + i * 260);
+    return;
+  }
+  if (key === 'canasta') {
+    tone(fxBus, 43, time, .15, .16);
+    noise(time + .84, .19, .16, 4500);
+    tone(fxBus, 39, time + 1.15, .13, .16);
+    return;
+  }
   if (key === 'key' || key === 'click') {
     noise(time, 0.055, 0.28, 2900);
     tone(fxBus, 49, time, 0.06, 0.12);
@@ -108,6 +132,8 @@ function fx(key) {
     finish: [62, 66, 69, 74, 78, 81],
     bad: [55, 50],
     open: [64, 71, 76],
+    patio: [76, 71, 64],
+    boot: [51, 56, 68, 75],
     letter: [69 + Math.floor(Math.random() * 5)],
   }[key];
   seq.forEach((n, j) =>

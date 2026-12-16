@@ -9,10 +9,14 @@
     <!-- Registrar los niveles entre niveles.js y partida.js. -->
     <script defer src="./turno/niveles/aula-terminal.js"></script>
     <script defer src="./turno/niveles/aula.js"></script>
+    <script defer src="./turno/niveles/taller-red.js"></script>
+    <script defer src="./turno/niveles/taller.js"></script>
     <script defer src="./turno/partida.js"></script>
     <script defer src="./turno/iconos.js"></script>
     <script defer src="./turno/arte/pixel.js"></script>
     <script defer src="./turno/arte/aula.js"></script>
+    <script defer src="./turno/arte/taller.js"></script>
+    <script defer src="./turno/arte/fachada.js"></script>
     <script defer src="./turno/arte/campus.js"></script>
     <script defer src="./turno/mapa.js"></script>
     <script defer src="./turno/camara.js"></script>
@@ -21,6 +25,7 @@
     <script defer src="./turno/profesor.js"></script>
     <script defer src="./turno/escenas.js"></script>
     <script defer src="./turno/equipo.js"></script>
+    <script defer src="./turno/laboratorio.js"></script>
     <script defer src="./turno/inicio.js"></script>
   </head>
   <body>
@@ -30,11 +35,21 @@
     ></canvas>
     <canvas id="campus" aria-label="Mapa del instituto. Arrastra para recorrer el patio."></canvas>
     <div id="shade"></div>
-    <button id="campusPin">
-      <span id="medal"></span
-      ><span class="plate" id="mapLabel"><span id="mapTitle"></span><span id="mapCount"></span></span
-      ><span id="mapInfo"></span>
-    </button>
+    <nav id="campusRoute" hidden aria-label="Edificios del instituto"></nav>
+    <div id="mapActions" class="mapActions" hidden>
+      <button id="campusPin">
+        <span id="medal"></span
+        ><span class="plate" id="mapLabel"><span id="mapTitle"></span><span id="mapCount"></span></span
+        ><span id="mapInfo"></span>
+      </button>
+      <button id="shortExam" class="action" aria-haspopup="dialog">
+        <span data-icon="terminal"></span>Examen corto
+      </button>
+      <button id="levelGuide" class="action" aria-haspopup="dialog" hidden>
+        <span data-icon="notebook"></span>Resumen del nivel
+      </button>
+    </div>
+    <canvas id="doorway" aria-hidden="true" hidden></canvas>
     <nav id="pins" hidden aria-label="Incidencias del aula"></nav>
     <button id="pick" class="plate" hidden></button>
     <button id="goMap" class="action returnMap" aria-label="Volver al mapa" hidden>
@@ -102,6 +117,7 @@
           <button id="stand" title="Volver al aula" aria-label="Volver al aula">×</button>
         </div>
         <div id="screen">
+          <div id="labPanel" hidden></div>
           <div id="companion" hidden>
             <canvas id="face" width="40" height="40"></canvas>
             <p><b id="whose"></b> <span id="remark"></span></p>
@@ -185,6 +201,7 @@
       </select>
       <button class="option" id="music"></button><button class="option" id="effects"></button>
       <button class="option" id="motion"></button><button class="option" id="reset">Reiniciar caso</button>
+      <button class="option danger" id="resetLevel">Reiniciar nivel</button>
       <button class="option" id="backRoom">Elegir alumno</button>
       <button class="action returnMap" id="backCampus"><span data-icon="fold"></span>Volver al mapa</button>
       <button class="action" id="resume">Continuar</button>

@@ -20,7 +20,7 @@ const nuevo = () => ({
 });
 
 function restaurar(nivel, data) {
-  const base = { apuntes: '', quiz: 0, fin: false, visitas: [], indicios: [] };
+  const base = { apuntes: '', quiz: 0, fin: false, visitas: [], indicios: [], fallos: [] };
   const anterior = data?.porId || {};
   const puestos = nivel.casos.map((c) => {
     const p = anterior[c.id];
@@ -37,6 +37,9 @@ function restaurar(nivel, data) {
   });
   const juego = { ...base, ...data, puestos };
   delete juego.porId;
+  if (Number.isInteger(juego.ultimo)) {
+    juego.ultimo = nivel.casos[juego.ultimo]?.id;
+  }
   if (
     !puestos.every((p) => p.fase === 'finish') ||
     !Number.isInteger(juego.quiz) ||
@@ -75,7 +78,19 @@ function cargar() {
   } catch {}
   return restaurar(escenario, null);
 }
-const juego = cargar();
+function puestoPendiente(nivel, partida) {
+  const pendiente = (p) => p?.iniciado && p.fase !== 'finish';
+  const ultimo = nivel.casos.findIndex((c) => c.id === partida.ultimo);
+  return pendiente(partida.puestos[ultimo]) ? ultimo : partida.puestos.findIndex(pendiente);
+}
+
+function reiniciarNivel(nivel, partida) {
+  const limpia = restaurar(nivel, null);
+  for (const ajuste of ['quiet', 'music', 'effects']) limpia[ajuste] = partida[ajuste];
+  return limpia;
+}
+
+let juego = cargar();
 let phase = 'intro',
   caso = casos[0],
   index = 0;
@@ -114,4 +129,12 @@ function hora() {
 }
 function yaConsultado(paso) {
   return paso.comparar && juego.indicios.includes(recursos[paso.comparar].indicio);
+}
+
+function anotarFallo(destino, contexto, intento, pista, tipo = 'respuesta') {
+  destino.fallos ??= [];
+  const anterior = destino.fallos.find((f) => f.contexto === contexto && f.intento === intento && f.pista === pista && f.tipo === tipo);
+  if (anterior) anterior.veces++;
+  else if (destino.fallos.length < 80) destino.fallos.push({ contexto, intento, pista, tipo, veces: 1 });
+  guardar();
 }

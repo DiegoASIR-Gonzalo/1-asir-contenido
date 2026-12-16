@@ -21,7 +21,7 @@ function motor(almacen = {}) {
     if (file === 'partida.js') break;
   }
   return vm.runInContext(
-    '({niveles,ejecutarOrden,completarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego})',
+    '({niveles,ejecutarOrden,completarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego,puestoPendiente,guiaCaso,reiniciarNivel,redTaller})',
     ctx,
   );
 }
@@ -137,4 +137,92 @@ test('Avisa de identificadores repetidos y pistas ausentes', () => {
     pasos: [{ id: 'mal', titulo: 'Error', pregunta: '¿?', opciones: ['sí'], ok: 0 }],
   };
   assert.throws(() => api.registrarNivel({ ...aula, id: 'roto', casos: [caso] }), /pista/);
+});
+
+test('Continuar recuerda el último puesto pendiente por ID, incluso en partidas antiguas', () => {
+  const juego = api.restaurar(aula, null);
+  assert.equal(api.puestoPendiente(aula, juego), -1);
+  for (const p of juego.puestos) Object.assign(p, { iniciado: true, fase: 'pc' });
+  juego.ultimo = 1;
+  Object.assign(juego.puestos[1], { hechos: ['ip'], pista: 1, draft: 'nmc', log: ['UP'] });
+  const partida = api.restaurar(aula, JSON.parse(api.serializar(aula, juego)));
+  assert.equal(partida.ultimo, 'debian');
+  const invertido = { ...aula, casos: [...aula.casos].reverse() };
+  const copia = api.restaurar(invertido, JSON.parse(api.serializar(aula, partida)));
+  assert.equal(api.puestoPendiente(invertido, copia), 0);
+  assert.equal(copia.puestos[0].draft, 'nmc');
+  assert.equal(copia.puestos[0].pista, 1);
+  assert.equal(copia.puestos[0].hechos[0], 'ip');
+  assert.equal(copia.puestos[0].log[0], 'UP');
+  copia.puestos[0].fase = 'finish';
+  assert.equal(api.puestoPendiente(invertido, copia), 1);
+  copia.puestos[1].fase = 'finish';
+  assert.equal(api.puestoPendiente(invertido, copia), -1);
+});
+
+test('Reiniciar el nivel limpia los dos puestos y el repaso, y mantiene las preferencias', () => {
+  const juego = api.restaurar(aula, null);
+  for (const p of juego.puestos) Object.assign(p, { iniciado: true, fase: 'finish', hist: ['ip a'] });
+  Object.assign(juego, { quiz: 1, apuntes: 'DNS', visitas: ['Nora'], ultimo: 'debian', music: false, quiet: true });
+  const datos = JSON.parse(api.serializar(aula, juego));
+  assert.equal(api.restaurar(aula, datos).quiz, 1);
+  const limpia = api.reiniciarNivel(aula, juego);
+  assert.equal(limpia.music, false);
+  assert.equal(limpia.quiet, true);
+  assert.equal(limpia.quiz, 0);
+  assert.equal(limpia.apuntes, '');
+  assert.equal(limpia.visitas.length, 0);
+  assert.equal(limpia.ultimo, undefined);
+  assert.ok(limpia.puestos.every((p) => !p.iniciado && !p.hist.length));
+});
+
+test('El resumen incluye todas las órdenes una sola vez y admite casos sin guía escrita', () => {
+  for (const caso of aula.casos) {
+    const ordenes = caso.pasos.flatMap((paso) => (paso.pruebas || []).map((p) => p[3]));
+    const guia = api.guiaCaso(caso);
+    assert.deepEqual(Array.from(guia.keys()), [...new Set(ordenes)]);
+    for (const texto of guia.values()) assert.ok(texto.length > 10);
+  }
+  assert.equal(api.guiaCaso({ pasos: [{ pruebas: [['ip', 'Ver mi IP', '', 'ip a']] }] }).get('ip a'), 'Ver mi IP');
+});
+
+test('El taller mantiene separadas la configuración guardada y la activa', () => {
+  const { redTaller: red } = api;
+  const equipo = red.crear('nm', 'auto');
+  const fija = equipo.activa.ip;
+  red.orden(equipo, 'nmcli con mod Puesto ipv4.method manual ipv4.addresses 192.168.10.42/24 ipv4.gateway 192.168.10.1 ipv4.dns 192.168.10.53');
+  assert.equal(equipo.activa.modo, 'auto');
+  red.orden(equipo, 'nmcli connection up Puesto');
+  assert.deepEqual(Array.from(red.comprobar(equipo, { modo: 'manual' }, false)), []);
+  assert.equal(equipo.activa.ip, fija);
+  assert.match(red.orden(equipo, 'nmcli connection show Puesto')[0], /Método activo: manual/);
+});
+
+test('El archivo que coincide primero gana, y renombrar no cambia la red hasta recargar', () => {
+  const { redTaller: red } = api;
+  const equipo = red.crear('networkd', 'auto');
+  const { archivoDHCP, archivoFijo } = red.rutas;
+  equipo.archivos[archivoFijo] = '[Match]\nName=enp0s3\n[Network]\nAddress=192.168.10.42/24\nGateway=192.168.10.1\nDNS=192.168.10.53';
+  red.orden(equipo, 'networkctl reload');
+  assert.equal(equipo.activa.origen, archivoDHCP);
+  red.orden(equipo, 'mv ' + archivoDHCP + ' ' + archivoDHCP + '.bak');
+  assert.equal(equipo.activa.modo, 'auto');
+  red.orden(equipo, 'reboot');
+  assert.equal(equipo.activa.origen, archivoFijo);
+  assert.ok(red.comprobar(equipo, { modo: 'manual', reinicio: true }).length);
+  for (const comando of ['networkctl status enp0s3', 'ip route', 'dig taller.test']) red.orden(equipo, comando);
+  assert.deepEqual(Array.from(red.comprobar(equipo, { modo: 'manual', reinicio: true })), []);
+});
+
+test('ifupdown permite distinguir tener IPv4 de tener DNS tras el arranque', () => {
+  const { redTaller: red } = api;
+  const equipo = red.crear('interfaces', 'auto');
+  equipo.archivos[red.rutas.archivoInterfaces] = 'auto enp0s3\niface enp0s3 inet static\n address 192.168.10.42\n netmask 255.255.255.0\n gateway 192.168.10.1';
+  red.orden(equipo, 'systemctl restart networking');
+  assert.equal(equipo.activa.ip, '192.168.10.42/24');
+  assert.equal(red.aplicable(equipo).fuera, true);
+  assert.equal(red.aplicable(equipo).nombres, false);
+  equipo.archivos[red.rutas.archivoDNS] = 'nameserver 192.168.10.53';
+  red.orden(equipo, 'reboot');
+  assert.equal(red.aplicable(equipo).nombres, true);
 });

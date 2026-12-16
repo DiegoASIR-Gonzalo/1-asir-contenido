@@ -48,6 +48,13 @@ function renderPC() {
     prueba = pendiente(),
     p = part(),
     editor = paso.editor || paso.aplicar;
+  $('labPanel').hidden = !paso.laboratorio;
+  $('screen').classList.toggle('labScreen', !!paso.laboratorio);
+  $('task').hidden = !!paso.laboratorio;
+  if (paso.laboratorio) {
+    renderLaboratorio(paso, p);
+    return;
+  }
   const revisar = paso.pruebas && !prueba;
   $('companion').hidden = !paso.voz;
   $('whose').textContent = caso.nombre + ' ·';
@@ -151,6 +158,7 @@ function renderPC() {
         if (i !== paso.ok) {
           b.classList.add('wrong');
           mensaje(paso.fallos[i]);
+          anotarFallo(p, paso.titulo, op, paso.fallos[i]);
           fx('bad');
           return;
         }
@@ -290,14 +298,17 @@ $('form').onsubmit = (e) => {
   mensaje('');
   if (/^(cls|clear)$/i.test(cmd)) p.log = [];
   else {
-    const [text, key, orientacion] = ejecutarOrden(escenario, caso, p, cmd);
+    const [text, key, orientacion, error] = ejecutarOrden(escenario, caso, p, cmd);
     salida(caso.prompt + cmd, true);
     salida(text);
+    if (error) anotarFallo(p, actual().titulo, cmd, orientacion || text, 'orden');
     const prueba = actual().pruebas?.find((a) => a[0] === key);
     if (prueba && !p.hechos.includes(key)) {
       p.hechos.push(key);
       p.ordenes ??= {};
       p.ordenes[key] = cmd;
+      p.salidas ??= {};
+      p.salidas[key] = text;
       apuntar(prueba[4]);
       p.pista = 0;
       fx('ok');
