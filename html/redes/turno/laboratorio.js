@@ -143,7 +143,60 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
     }
   }
   if (maquina.ultima) abrirArchivo(maquina.ultima);
-  if (hooks.pista) boton(herramientas, 'Pedir pista', () => avisar(hooks.pista()), 'link');
+  if (hooks.ayuda) {
+    const panel = pieza(box, 'div', '', 'evidence');
+    const pista = boton(herramientas, '', () => cambiarAyuda((hooks.ayuda.progreso.pista + 1) % 3), 'link');
+    function pintarAyuda() {
+      const grado = hooks.ayuda.progreso.pista;
+      panel.hidden = !grado;
+      pista.textContent = ['Pedir pista', 'Ver solución', 'Ocultar pista'][grado];
+      panel.replaceChildren();
+      if (!grado) return;
+      pieza(panel, 'p', paso.pista);
+      if (grado !== 2) return;
+      pieza(panel, 'p', 'Sigue estos pasos en orden. Ejecuta cada comando o guarda el archivo después de rellenarlo. Al terminar, entrega el encargo.');
+      const lista = pieza(panel, 'ol', '');
+      for (const { archivo, texto } of solucionTaller(datos.gestor, paso.laboratorio, maquina)) {
+        const item = pieza(lista, 'li', '');
+        if (archivo) pieza(item, 'strong', archivo);
+        pieza(item, 'pre', texto);
+        boton(item, archivo ? 'Rellenar archivo' : 'Rellenar comando', () => {
+          if (archivo) {
+            abrirArchivo(archivo);
+            if (campo.value !== texto && maquina.borradores[archivo] !== undefined &&
+                !window.confirm('¿Sustituir el borrador de este archivo por el ejemplo del profesor?')) return;
+            campo.value = texto;
+            campo.oninput();
+            campo.focus();
+          } else {
+            terminal.entrada.value = texto;
+            terminal.entrada.oninput();
+            terminal.entrada.focus();
+          }
+        }, 'link');
+      }
+    }
+    function cambiarAyuda(grado) {
+      hooks.ayuda.progreso.pista = grado;
+      if (grado) hooks.ayuda.progreso.ayudas++;
+      hooks.guardar();
+      pintarAyuda();
+      if (grado) panel.scrollIntoView({ block: 'nearest' });
+      fx('talk');
+    }
+    ayudaTaller = () => {
+      if (!hooks.ayuda.progreso.pista) cambiarAyuda(1);
+      abrir('El profesor');
+      pieza(paper, 'p', '«' + paso.pista + '»');
+      boton(paper, 'Verlo paso a paso', () => {
+        sheet.close();
+        cambiarAyuda(2);
+      }, 'action');
+    };
+    boton(herramientas, 'Llamar al profe', ayudaTaller, 'link');
+    boton(herramientas, 'Cuaderno', libro, 'link');
+    pintarAyuda();
+  }
   boton(herramientas, hooks.etiqueta, () => {
     const fallos = redTaller.comprobar(maquina, paso.laboratorio);
     if (!hooks.examen && fallos.length) {
@@ -156,6 +209,42 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
   }, 'action');
 }
 
+function solucionTaller(gestor, { modo, reinicio }, maquina) {
+  const { ipFija, puerta, dns, rutas, textoNetwork, textoInterfaces } = redTaller;
+  const manual = modo === 'manual';
+  const orden = (texto) => ({ texto });
+  const editar = (archivo, texto) => ({ archivo, texto });
+  let pasos, estado;
+  if (gestor === 'nm') {
+    pasos = [
+      orden('nmcli connection modify Puesto ' + (manual
+        ? 'ipv4.method manual ipv4.addresses ' + ipFija + ' ipv4.gateway ' + puerta + ' ipv4.dns ' + dns
+        : 'ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns ""') + ' ipv4.ignore-auto-dns no'),
+      orden('nmcli connection up Puesto'),
+    ];
+    estado = 'nmcli connection show Puesto';
+  } else if (gestor === 'networkd') {
+    pasos = [];
+    if (manual && maquina.archivos[rutas.archivoDHCP]) {
+      pasos.push(orden('mv ' + rutas.archivoDHCP + ' ' + rutas.archivoDHCP + '.bak'));
+    }
+    if (!manual && !maquina.archivos[rutas.archivoDHCP] && maquina.archivos[rutas.archivoDHCP + '.bak']) {
+      pasos.push(orden('mv ' + rutas.archivoDHCP + '.bak ' + rutas.archivoDHCP));
+    }
+    pasos.push(editar(manual ? rutas.archivoFijo : rutas.archivoDHCP, textoNetwork(manual)), orden('networkctl reload'));
+    estado = 'networkctl status enp0s3';
+  } else {
+    pasos = [editar(rutas.archivoInterfaces, textoInterfaces(manual))];
+    if (manual) pasos.push(editar(rutas.archivoDNS, 'nameserver ' + dns + '\n'));
+    pasos.push(orden('systemctl restart networking'));
+    estado = 'ip -br addr';
+  }
+  if (reinicio) pasos.push(orden('reboot'));
+  pasos.push(orden(estado), orden('ip route'), orden('dig taller.test'));
+  return pasos;
+}
+
+let ayudaTaller;
 function renderLaboratorio(paso, progreso) {
   for (const id of ['companion', 'preview', 'log', 'form', 'editor', 'task']) $(id).hidden = true;
   const box = $('labPanel');
@@ -169,7 +258,7 @@ function renderLaboratorio(paso, progreso) {
       if (progreso.hist.length > 90) progreso.hist.shift();
     },
     fallo: (cmd, motivo) => anotarFallo(progreso, paso.titulo, cmd, motivo),
-    pista: () => { progreso.ayudas++; guardar(); return paso.pista; },
+    ayuda: { progreso },
     etiqueta: 'Entregar este encargo',
     entregar: () => {
       progreso.hechos.push(paso.id);

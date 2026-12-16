@@ -250,5 +250,6 @@ const redTaller = (() => {
   }
 
   return { interfaz, ipFija, puerta, dns, nombres, crear, orden, comprobar, aplicable: conectividad,
+    textoNetwork, textoInterfaces,
     rutas: { archivoDHCP, archivoFijo, archivoInterfaces, archivoDNS } };
 })();

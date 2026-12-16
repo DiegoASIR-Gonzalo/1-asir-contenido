@@ -85,7 +85,8 @@ function profe() {
     boton(paper, n.nombre + ' · ' + paso.titulo, () => {
       sheet.close();
       navigate(i);
-      if (phase === 'pc') ayudar();
+      if (phase === 'pc' && paso.laboratorio) ayudaTaller();
+      else if (phase === 'pc') ayudar();
       else if (phase !== 'end') aside(n.ayuda, 'prof');
     });
   });
