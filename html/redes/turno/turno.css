@@ -1988,37 +1988,56 @@ body.quiet *:after {
 .labLight.on::before { background: #83f7b7; box-shadow: 0 0 7px #65e4be8c; }
 #labPanel .labLog, #paper .labLog {
   display: block;
-  background: #171d31;
-  color: #a9f6c9;
-  border: 2px solid #494566;
-  height: clamp(95px, 19vh, 185px);
-  padding: 9px;
-  font: 13px/1.45 monospace;
+  background: #111426;
+  color: #e8eafa;
+  border: 0;
+  min-height: 120px;
+  max-height: 34dvh;
+  padding: 18px 22px;
+  font: clamp(14px, 1.18vw, 17px)/1.5 Nunito, sans-serif;
   white-space: pre-wrap;
   overflow: auto;
   overflow-wrap: anywhere;
   margin: 0;
 }
+body.debian #labPanel .labLog { background: #1b1729; }
 .labForm {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-height: 48px;
   margin: 7px 0;
+  padding: 12px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--mint);
+  font: 17px monospace;
 }
+.labForm:focus-within { box-shadow: 0 0 0 3px #309887; }
 .labPrompt {
   display: block;
   max-width: 38vw;
   overflow: hidden;
-  color: #ffcf77;
+  color: var(--mint);
   white-space: pre;
   text-overflow: ellipsis;
-  font: 700 14px/1.4 monospace;
+  font: inherit;
 }
 .labPromptUser { color: #74df9b; }
 .labPromptPath { color: #82b8ff; }
 .labPromptSymbol { color: #ffcf77; margin-left: 5px; }
-.labForm input, .labFile textarea {
+.labForm input {
+  color: #fff;
+  caret-color: #fff;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  font: inherit;
+  min-width: 0;
+}
+.labFile textarea {
   color: #fff;
   caret-color: #fff;
   background: #1d233a;
@@ -2093,3 +2112,4 @@ body.quiet *:after {
   filter: drop-shadow(0 4px #17183265);
 }
 #campusRoute .rumbo.izquierda { left: 12px; right: auto; }
+
