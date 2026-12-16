@@ -13,6 +13,90 @@ function updatePins(dx, dy) {
     pin.style.top = Math.max(mobile ? 148 : 106, y) + 'px';
   });
 }
+const edificiosCampus = {
+  aula: { x: 320, centroY: 169, puerta: 137, pin: 235 },
+  taller: { x: 934, centroY: 135, puerta: 145, pin: 192 },
+};
+const accesos = [];
+function colocarAccesos(dx, dy) {
+  for (const { nodo, flecha, sitio, numero } of accesos) {
+    const x = (sitio.x + dx) * innerWidth / campus.width;
+    const y = (sitio.pin + dy) * innerHeight / campus.height;
+    const margen = nodo.offsetWidth / 2 + 6;
+    const fuera = x < margen || x > innerWidth - margen;
+    nodo.style.visibility = fuera ? 'hidden' : 'visible';
+    nodo.style.left = x + 'px';
+    nodo.style.top = clamp(y, 65, innerHeight - nodo.offsetHeight - 12) + 'px';
+    flecha.hidden = !fuera || !!desplazamiento;
+    if (!flecha.hidden) {
+      const izquierda = x < innerWidth / 2;
+      flecha.classList.toggle('izquierda', izquierda);
+      const texto = izquierda ? '◀  ' + numero : numero + '  ▶';
+      if (flecha.textContent !== texto) flecha.textContent = texto;
+    }
+  }
+}
+const edificioActual = () => edificiosCampus[escenario.id] ?? edificiosCampus.aula;
+
+function accederNivel(id, accion = 'entrar') {
+  if (viajeActivo || phase !== 'map') return;
+  if (id === escenario.id) {
+    if (accion === 'examen') abrirExamenCorto();
+    else if (accion === 'resumen') resumenNivel();
+    else enterRoom();
+    return;
+  }
+  const url = new URL(location.href);
+  url.searchParams.set('nivel', id);
+  url.hash = accion;
+  location.assign(url.href);
+}
+
+function mostrarDestinos() {
+  const ruta = $('campusRoute');
+  ruta.replaceChildren();
+  for (const nivel of niveles.values()) {
+    if (nivel === escenario || !edificiosCampus[nivel.id]) continue;
+    let datos;
+    try { datos = JSON.parse(localStorage.getItem(clavePartida(nivel))); } catch {}
+    const partida = restaurar(nivel, datos);
+    const hechos = partida.puestos.filter((p) => p.fase === 'finish').length;
+    const destino = $('mapActions').cloneNode(true);
+    destino.removeAttribute('id');
+    destino.dataset.nivel = nivel.id;
+    destino.removeAttribute('style');
+    for (const nodo of destino.querySelectorAll('[id]')) {
+      nodo.classList.add(nodo.id);
+      nodo.removeAttribute('id');
+    }
+    const pin = destino.querySelector('.campusPin');
+    pin.removeAttribute('aria-label');
+    pin.classList.toggle('solved', partida.fin);
+    destino.querySelector('.medal').textContent = nivel.numero;
+    destino.querySelector('.mapTitle').textContent = nivel.nombre;
+    destino.querySelector('.mapCount').textContent = hechos + ' / ' + nivel.casos.length;
+    destino.querySelector('.mapInfo').textContent = partida.fin ? 'Ver informe' :
+      partida.puestos.some((p) => p.iniciado) ? 'Continuar' : 'Empezar nivel';
+    pin.onclick = () => accederNivel(nivel.id);
+    destino.querySelector('.shortExam').onclick = () => accederNivel(nivel.id, 'examen');
+    const guia = destino.querySelector('.levelGuide');
+    guia.hidden = !partida.fin;
+    guia.onclick = () => accederNivel(nivel.id, 'resumen');
+    ruta.append(destino);
+  }
+  $('mapActions').dataset.nivel = escenario.id;
+  accesos.length = 0;
+  for (const nodo of document.querySelectorAll('.mapActions')) {
+    const id = nodo.dataset.nivel;
+    const nivel = niveles.get(id);
+    const flecha = document.createElement('button');
+    flecha.className = 'action rumbo';
+    flecha.setAttribute('aria-label', 'Centrar mapa en ' + nivel.nombre);
+    flecha.onclick = () => centrarEdificio(id);
+    ruta.append(flecha);
+    accesos.push({ nodo, flecha, sitio: edificiosCampus[id] ?? edificioActual(), numero: nivel.numero });
+  }
+}
 function showCampus() {
   turn++;
   finishText();
@@ -22,7 +106,7 @@ function showCampus() {
   sizeMap();
   document.body.classList.remove('debian');
   $('number').textContent = 'REDES · MAPA';
-  $('aula').textContent = 'Turno de mañana';
+  $('aula').textContent = 'IES Gonzalo Nazareno';
   $('hour').textContent = juego.puestos.some((p) => p.iniciado) ? hora() : '08:00';
   $('place').title = 'Centrar mapa';
   const count = casos.filter((n) => saved(n)).length;
@@ -30,17 +114,23 @@ function showCampus() {
   $('mapTitle').textContent = escenario.nombre;
   $('mapCount').textContent = count + ' / ' + casos.length;
   $('campusPin').classList.toggle('solved', juego.fin);
-  $('mapInfo').textContent = juego.fin
-    ? 'Recreo · Nivel completado'
+  const pendiente = puestoPendiente(escenario, juego);
+  const etiqueta = juego.fin
+    ? 'Ver informe'
     : completos()
-      ? 'Habla con el profesor'
-      : juego.puestos.some((p) => p.iniciado)
-        ? 'Continuar la mañana'
-        : 'Entra en el aula';
+      ? 'Continuar repaso'
+      : pendiente >= 0
+        ? 'Continuar con ' + casos[pendiente].nombre
+        : juego.puestos.some((p) => p.iniciado)
+          ? 'Continuar nivel'
+          : 'Empezar nivel';
+  $('mapInfo').textContent = etiqueta;
+  $('levelGuide').hidden = !juego.fin;
   $('campusPin').setAttribute(
     'aria-label',
-    escenario.nombre + '. ' + count + ' de ' + casos.length + ' incidencias resueltas. Entrar',
+    etiqueta + ' · ' + escenario.nombre + ' · ' + count + ' de ' + casos.length + ' incidencias resueltas',
   );
+  mostrarDestinos();
   mapFrame();
 }
 function showRoom() {
@@ -100,36 +190,135 @@ function showRoom() {
     juego.bienvenida = true;
     guardar();
     teacherStop = t;
-    aside('«Buenos días. Hoy os toca investigar. Si os perdéis, aquí estoy.»', 'prof');
+    if (escenario.id !== 'taller') aside('«Buenos días. Hoy os toca investigar. Si os perdéis, aquí estoy.»', 'prof');
   }
 }
-async function enterRoom() {
-  if (entering || phase !== 'map') return;
-  fx('open');
-  const token = ++turn;
-  entering = token;
-  if (!quiet) {
-    campus.style.transformOrigin =
-      (0.5 + (320 - mapX) / campus.width) * 100 + '% ' + (0.5 + (145 - mapY) / campus.height) * 100 + '%';
-    const zoom = campus.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.45)' }], {
-      duration: 665,
-      easing: 'cubic-bezier(.42,0,.7,1)',
-      fill: 'forwards',
+function enterRoom() {
+  if (viajeActivo || phase !== 'map') return;
+  const pendiente = puestoPendiente(escenario, juego);
+  const retomandoDefensa = pendiente >= 0 && part(pendiente).fase === 'end' && part(pendiente).defensaIniciada;
+  navigate(pendiente >= 0 ? pendiente : -2, {
+    alLlegar: completos() ? examen : retomandoDefensa ? preguntarPrueba : undefined,
+  });
+}
+
+let viajeActivo = false;
+function navigate(i, { historial = true, reemplazar = false, alLlegar } = {}) {
+  if (viajeActivo) return;
+  const cambiar = () => {
+    const hash = i === -1 ? 'mapa' : i === -2 ? 'aula' : casos[i].id;
+    if (historial && location.hash !== '#' + hash) {
+      if (reemplazar) history.replaceState(null, '', '#' + hash);
+      else location.hash = hash;
+    }
+    if (i === -1) showCampus();
+    else if (i === -2) showRoom();
+    else start(i);
+  };
+  if ((phase === 'map') === (i === -1)) {
+    cambiar();
+    alLlegar?.();
+    return;
+  }
+  guardar();
+  fx(i === -1 ? 'patio' : 'open');
+  if (quiet) {
+    cambiar();
+    alLlegar?.();
+    return;
+  }
+  return cruzarPuerta(i === -1, cambiar, alLlegar);
+}
+
+// La cámara cruza la entrada mientras la oscuridad tapa el cambio de escena.
+async function cruzarPuerta(alPatio, cambiar, alLlegar) {
+  viajeActivo = true;
+  const telon = $('doorway');
+  const lienzo = telon.getContext('2d');
+  const salida = alPatio ? room : campus;
+  const llegada = alPatio ? campus : room;
+  const interfaz = $('mapActions');
+  const edificio = edificioActual();
+  const origenPatio = () =>
+    (0.5 + (edificio.x - mapX) / campus.width) * 100 + '% ' + (0.5 + (edificio.puerta - mapY) / campus.height) * 100 + '%';
+  const suave = (p) => p * p * (3 - 2 * p);
+  const esperar = (ms, frame) =>
+    new Promise((resolve) => {
+      const inicio = performance.now();
+      function tick(ahora) {
+        const p = clamp((ahora - inicio) / ms, 0, 1);
+        frame(p);
+        if (p === 1) resolve();
+        else requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
     });
-    $('campusPin').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-    await zoom.finished;
-    zoom.cancel();
-    $('campusPin')
-      .getAnimations()
-      .forEach((a) => a.cancel());
+  const pintar = (abertura, x, y) => {
+    const tam = Math.max(5, Math.round(innerWidth / 140));
+    const w = Math.ceil(innerWidth / tam);
+    const h = Math.ceil(innerHeight / tam);
+    if (telon.width !== w || telon.height !== h) {
+      telon.width = w;
+      telon.height = h;
+    }
+    const cx = Math.round(x * w), cy = Math.round(y * h);
+    const max = Math.hypot(w, h);
+    const radio = abertura * max;
+    lienzo.fillStyle = '#191932';
+    lienzo.fillRect(0, 0, w, h);
+    if (radio >= 1) {
+      // Un círculo por filas de píxeles deja ver el lienzo real en movimiento.
+      const borde = radio + 1.6;
+      for (let fila = Math.max(0, cy - Math.floor(borde)); fila <= Math.min(h - 1, cy + borde); fila++) {
+        const delta = fila - cy;
+        const ancho = Math.floor(Math.sqrt(borde ** 2 - delta ** 2));
+        lienzo.fillStyle = '#6e5367';
+        lienzo.fillRect(cx - ancho, fila, 2 * ancho + 1, 1);
+        if (Math.abs(delta) < radio) {
+          const hueco = Math.floor(Math.sqrt(radio ** 2 - delta ** 2));
+          lienzo.clearRect(cx - hueco, fila, 2 * hueco + 1, 1);
+        }
+      }
+    } else {
+      lienzo.fillStyle = '#ffcb46';
+      lienzo.fillRect(cx - 2, cy, 5, 1);
+      lienzo.fillRect(cx, cy - 2, 1, 5);
+    }
+  };
+  const xPatio = () => clamp(0.5 + (edificio.x - mapX) / campus.width, 0.18, 0.82);
+  const centroPatio = () => clamp(0.5 + (edificio.puerta - mapY) / campus.height, 0.18, 0.52);
+
+  telon.hidden = false;
+  document.body.classList.add('crossing');
+  salida.style.transformOrigin = alPatio ? '50% 49%' : origenPatio();
+  const primerX = alPatio ? 0.5 : xPatio();
+  const primerY = alPatio ? 0.49 : centroPatio();
+  try {
+    await esperar(415, (p) => {
+      salida.style.transform = 'scale(' + (1 + suave(p) * (alPatio ? 0.24 : 1.25)) + ')';
+      interfaz.style.opacity = String(Math.max(0, 1 - p * 3));
+      pintar(1 - suave(p), primerX, primerY);
+    });
+    salida.style.transform = '';
+    cambiar();
+    if (!alPatio) cam = { ...target };
+    const ultimoY = alPatio ? centroPatio() : 0.49;
+    llegada.style.transformOrigin = alPatio ? origenPatio() : '50% 49%';
+    await esperar(525, (p) => {
+      llegada.style.transform = 'scale(' + (1 + (1 - suave(p)) * (alPatio ? 1.1 : 0.16)) + ')';
+      interfaz.style.opacity = String(suave(p));
+      pintar(suave(p), alPatio ? xPatio() : 0.5, ultimoY);
+    });
+  } finally {
+    for (const canvas of [salida, llegada]) {
+      canvas.style.transform = '';
+      canvas.style.transformOrigin = '';
+    }
+    interfaz.style.opacity = '';
+    telon.hidden = true;
+    document.body.classList.remove('crossing');
+    viajeActivo = false;
   }
-  entering = 0;
-  if (token === turn) navigate(-2);
-}
-function navigate(i) {
-  const hash = i === -1 ? 'mapa' : i === -2 ? 'aula' : casos[i].id;
-  if (location.hash !== '#' + hash) location.hash = hash;
-  if (i === -1) showCampus();
-  else if (i === -2) showRoom();
-  else start(i);
+  alLlegar?.();
+  if (fromHash() !== index) recuperarRuta();
 }

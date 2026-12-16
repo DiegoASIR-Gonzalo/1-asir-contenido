@@ -17,15 +17,14 @@ function fromHash() {
   if (location.hash === '#aula') return -2;
   return casos.findIndex((n) => n.id === location.hash.slice(1));
 }
-window.addEventListener('hashchange', () => {
+function recuperarRuta() {
   const next = fromHash();
-  if (index === next) return;
+  if (viajeActivo || index === next) return;
   menu.close();
   sheet.close();
-  if (next === -1) showCampus();
-  else if (next === -2) showRoom();
-  else start(next);
-});
+  navigate(next, { historial: false });
+}
+window.addEventListener('hashchange', recuperarRuta);
 $('campusPin').onclick = enterRoom;
 $('goMap').onclick = $('backCampus').onclick = () => {
   menu.close();
@@ -62,6 +61,7 @@ $('place').onclick = () => {
   else navigate(phase === 'lobby' ? -1 : -2);
 };
 $('resume').onclick = () => menu.close();
+$('resetLevel').onclick = confirmarReinicio;
 $('reset').onclick = () => {
   menu.close();
   restart();
@@ -92,6 +92,10 @@ $('full').onclick = async () => {
   }
 };
 document.onkeydown = (e) => {
+  if (viajeActivo) {
+    e.preventDefault();
+    return;
+  }
   if (menu.open || sheet.open) return;
   if (e.key === 'Escape') {
     e.preventDefault();
@@ -124,3 +128,9 @@ else start(fromHash());
 if (quiet) cam = { ...target };
 else cam = { x: target.x - 22, y: target.y - 12, z: 1.13 };
 requestAnimationFrame(draw);
+
+if (['#entrar', '#examen', '#resumen'].includes(location.hash)) {
+  const accion = location.hash.slice(1);
+  history.replaceState(null, '', '#mapa');
+  accederNivel(escenario.id, accion);
+}

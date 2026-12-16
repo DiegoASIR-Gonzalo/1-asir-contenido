@@ -17,6 +17,12 @@ Abre [turno.html](../turno.html) directamente en el navegador. Al copiar o publi
 
 El [contexto de clase](contexto.md) conserva las notas del HTML original.
 
+## Taller de redes y mapa
+
+`niveles/taller.js` contiene los encargos de los tres puestos. `niveles/taller-red.js` simula por separado los archivos y perfiles guardados, la configuración efectiva y las pruebas. `laboratorio.js` conecta ese mismo banco con la historia y con el examen corto. La terminal trabaja dentro del juego y admite un conjunto acotado de órdenes de la práctica.
+
+El mapa isométrico original continúa hacia la derecha hasta el IES Gonzalo Nazareno. Puedes arrastrar el patio o pulsar las flechas para centrar la cámara. Cada edificio se abre al tocarlo o pulsar su marcador. Las coordenadas están en `edificiosCampus` en mapa.js. La ampliación se dibuja en [arte/fachada.js](arte/fachada.js) y el interior en [arte/taller.js](arte/taller.js).
+
 ## Añadir otro nivel en el aula
 
 1. Crea un archivo en `niveles/` con el siguiente ejemplo. Usa un bloque local para no compartir variables con otros niveles.
@@ -50,6 +56,8 @@ El [contexto de clase](contexto.md) conserva las notas del HTML original.
   });
 }
 ```
+
+El resumen del nivel usa el historial de la partida. Usa `guia.ordenes` en cada caso si quieres escribir tus propias explicaciones para los comandos de referencia. Para añadir una pregunta del profe, declara `defensa` en el caso con la pregunta, las claves de prueba que se ofrecen, la clave correcta y los textos de acierto y fallo.
 
 ## Reglas de edición
 

@@ -26,9 +26,11 @@ function registrarNivel(nivel) {
     for (const paso of caso.pasos) {
       exigir(paso.id && !pasos.has(paso.id), 'Paso sin ID o duplicado: ' + paso.titulo);
       pasos.add(paso.id);
-      const tipo = [paso.pruebas, paso.opciones, paso.comparar, paso.aplicar, paso.web].filter(Boolean);
+      const tipo = [paso.pruebas, paso.opciones, paso.comparar, paso.aplicar, paso.web, paso.laboratorio].filter(Boolean);
       exigir(tipo.length === 1, 'Se espera una acción en ' + paso.titulo);
-      if (paso.pruebas) {
+      if (paso.laboratorio) {
+        exigir(nivel.laboratorio && paso.ficha && paso.pregunta && paso.pista, 'Encargo de red incompleto: ' + paso.id);
+      } else if (paso.pruebas) {
         exigir(
           paso.pruebas.length && typeof nivel.simular === 'function',
           'Terminal incompleta: ' + paso.titulo,
@@ -54,6 +56,12 @@ function registrarNivel(nivel) {
           );
       }
     }
+    if (caso.defensa) {
+      const { pregunta, pruebas, correcta, acierto, fallo } = caso.defensa;
+      exigir(pregunta && acierto && fallo && pruebas?.length > 1 &&
+        new Set(pruebas).size === pruebas.length && pruebas.includes(correcta) &&
+        pruebas.every((clave) => claves.has(clave)), 'Revisa la pregunta final de ' + caso.id);
+    }
   }
   for (const recurso of Object.values(recursos)) {
     if (recurso.puesto != null) {
@@ -70,6 +78,16 @@ function registrarNivel(nivel) {
     exigir(pregunta && opciones[respuesta] && motivo, 'Pregunta de repaso incompleta');
   }
   niveles.set(id, nivel);
+}
+
+function guiaCaso(caso) {
+  const ordenes = new Map(caso.pasos.some((p) => p.laboratorio) ? Object.entries(caso.guia?.ordenes ?? {}) : []);
+  for (const paso of caso.pasos) {
+    for (const [, pregunta, , comando] of paso.pruebas ?? []) {
+      if (!ordenes.has(comando)) ordenes.set(comando, caso.guia?.ordenes?.[comando] ?? pregunta);
+    }
+  }
+  return ordenes;
 }
 
 function clavePartida(nivel) {

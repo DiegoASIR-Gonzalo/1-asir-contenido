@@ -12,47 +12,7 @@ function examen() {
         for (const [i, n] of [81, 76, 81, 76].entries())
           tone(fxBus, n, ac.currentTime + i * 0.35, 0.85, 0.16, 'sine');
     }
-    abrir('¡Recreo!');
-    pieza(paper, 'small', hora() + '   ·   NIVEL ' + escenario.numero + ' COMPLETADO');
-    pieza(paper, 'p', escenario.despedida);
-    for (const n of casos) pieza(paper, 'p', n.resumen, 'evidence');
-    pieza(
-      paper,
-      'h3',
-      casos.length +
-        ' ' +
-        (casos.length === 1 ? 'incidencia' : 'incidencias') +
-        ' · ' +
-        repaso.length +
-        '/' +
-        repaso.length +
-        ' aciertos',
-    );
-    const ordenes = new Set(juego.puestos.flatMap((p) => p.hist));
-    pieza(
-      paper,
-      'small',
-      ordenes.size +
-        ' órdenes distintas   ·   ' +
-        juego.puestos.reduce((s, p) => s + p.hechos.length, 0) +
-        ' pruebas anotadas',
-    );
-    pieza(paper, 'p', escenario.aprendizaje);
-    boton(
-      paper,
-      'Volver al mapa',
-      () => {
-        sheet.close();
-        navigate(-1);
-      },
-      'action returnMap',
-    );
-    boton(paper, 'Consultar el cuaderno', libro);
-    boton(paper, 'Repetir preguntas', () => {
-      juego.quiz = 0;
-      guardar();
-      examen();
-    });
+    resumenNivel();
     return;
   }
   const [pregunta, opciones, ok, razon] = repaso[juego.quiz];
@@ -67,6 +27,7 @@ function examen() {
       feedback.textContent = razon;
       if (i !== ok) {
         buttons[i].classList.add('wrong');
+        anotarFallo(juego, pregunta, op, razon);
         fx('bad');
         return;
       }
@@ -102,6 +63,10 @@ function examen() {
     'action',
   );
   seguir.hidden = true;
+  boton(paper, 'Volver al mapa', () => {
+    sheet.close();
+    navigate(-1);
+  }, 'link');
 }
 function profe() {
   teacherStop = t;
@@ -124,4 +89,64 @@ function profe() {
       else if (phase !== 'end') aside(n.ayuda, 'prof');
     });
   });
+}
+
+function preguntarPrueba() {
+  const { defensa } = caso;
+  const progreso = part();
+  progreso.defensaIniciada = true;
+  guardar();
+  abrir('El profesor');
+  fx('talk');
+  pieza(paper, 'small', 'ANTES DE CERRAR EL CASO · ' + caso.nombre);
+  pieza(paper, 'h3', defensa.pregunta);
+  pieza(paper, 'p', 'Elige la prueba en tu terminal.');
+  const opciones = pieza(paper, 'div', '', 'proofOptions');
+  const aviso = pieza(paper, 'p', '', 'evidence');
+  aviso.hidden = !progreso.pruebaExplicada;
+  aviso.setAttribute('role', 'status');
+  aviso.textContent = progreso.pruebaExplicada ? defensa.acierto : '';
+  const seguir = boton(paper, 'Cerrar el caso', () => {
+    sheet.close();
+    terminarCaso();
+  }, 'action');
+  seguir.hidden = !progreso.pruebaExplicada;
+  for (const clave of defensa.pruebas) {
+    const paso = caso.pasos.find((p) => p.pruebas?.some(([id]) => id === clave));
+    const prueba = paso.pruebas.find(([id]) => id === clave);
+    const comando = progreso.ordenes?.[clave] || prueba[3];
+    // Las partidas antiguas solo guardaban el comando. Reconstruimos su salida en el paso original.
+    const salida = progreso.salidas?.[clave] ??
+      ejecutarOrden(escenario, caso, { fase: 'pc', paso: caso.pasos.indexOf(paso) }, comando)[0];
+    const correcta = clave === defensa.correcta;
+    const botonPrueba = boton(opciones, '', () => {
+      aviso.hidden = false;
+      if (!correcta) {
+        fx('bad');
+        aviso.textContent = defensa.fallo;
+        botonPrueba.classList.add('wrong');
+        anotarFallo(progreso, defensa.pregunta, comando, defensa.fallo);
+        return;
+      }
+      fx('ok');
+      progreso.pruebaExplicada = true;
+      guardar();
+      aviso.textContent = defensa.acierto;
+      botonPrueba.classList.add('right');
+      opciones.querySelectorAll('button').forEach((b) => (b.disabled = true));
+      seguir.hidden = false;
+      seguir.focus();
+    }, 'option proof');
+    botonPrueba.disabled = !!progreso.pruebaExplicada;
+    botonPrueba.classList.toggle('right', correcta && !!progreso.pruebaExplicada);
+    const etiqueta = pieza(botonPrueba, 'code', caso.prompt + comando);
+    const texto = pieza(botonPrueba, 'span', salida.trim(), 'proofOutput');
+    etiqueta.id = 'orden-' + clave;
+    texto.id = 'salida-' + clave;
+    botonPrueba.setAttribute('aria-labelledby', etiqueta.id + ' ' + texto.id);
+  }
+  boton(paper, 'Volver al mapa', () => {
+    sheet.close();
+    navigate(-1);
+  }, 'link');
 }

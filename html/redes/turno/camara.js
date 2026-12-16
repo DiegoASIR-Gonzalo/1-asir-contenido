@@ -28,6 +28,7 @@ function resize() {
   surface.height = room.height + 230;
   view.imageSmoothingEnabled = false;
   g.imageSmoothingEnabled = false;
+  if (escenario.id === 'taller') construirTaller();
   if (!drag) aim();
   if (quiet) cam = { ...target };
   if (phase === 'pc')
@@ -37,6 +38,10 @@ function resize() {
 }
 function aim() {
   if (phase === 'lobby') {
+    if (escenario.id === 'taller' && innerWidth < innerHeight) {
+      target = { x: 310, y: 222, z: Math.min(.83, room.width / 238) };
+      return;
+    }
     const xs = casos.map((c) => students[c.puesto].x + 40);
     const min = Math.min(...xs),
       max = Math.max(...xs);
@@ -87,92 +92,7 @@ function draw(now) {
   g.fillRect(0, 0, w, h);
   g.setTransform(1, 0, 0, 1, worldX, worldY);
   g.drawImage(wall, -180, -200);
-  blinds += (blindGoal - blinds) * follow;
-  sunshine();
-  items = [];
-  for (let x = -80; x < 292; x += 8) hot(x, round((320 - x) / 2) - 86, 8, 98, 'window');
-  hot(404, 20, 126, 69, 'board');
-  for (const s of students) {
-    s.roll += (s.goal - s.roll) * follow;
-    tile(s.x + 10, s.y + 5, 73, 93, 0, '#1b2b5155');
-  }
-  rack(585, 203);
-  hot(540, 54, 93, 148, 'rack');
-  const objects = [];
-  // El profesor recorre el pasillo detrás de los equipos.
-  const walk = teacherPath();
-  objects.push([walk.y, () => teacher(walk)]);
-  plants.forEach(([x, y, size], i) =>
-    objects.push([
-      y,
-      () => {
-        const a = t - plantTime;
-        plant(x, y, size, !quiet && plantId === i && a < 1 ? sin(a * 25) * (1 - a) * 6 : 0);
-        hot(x - size * 1.5, y - size * 4, size * 3, size * 4, 'plant', i);
-      },
-    ]),
-  );
-  students.forEach((s, i) => {
-    const { x, y } = s,
-      X = round(x + 43 + s.roll),
-      Y = round(y + 20 + s.roll / 2);
-    objects.push([
-      y,
-      () => {
-        desk(x, y, i);
-        hot(x - 36, y - 105, 45, 57, 'monitor', i);
-        if (i < 2) hot(x + 17, y - 85, 17, 26, 'cup', i);
-      },
-    ]);
-    objects.push([
-      Y,
-      () => {
-        person(s, i, X, Y);
-        hot(X - 22, Y - 82, 39, 55, 'student', i);
-        hot(X + 8, Y - 59, 24, 57, 'chair', i);
-      },
-    ]);
-  });
-  objects.push([260, () => bag(260, 260, '#d95144')], [270, () => bag(67, 270, '#495487')]);
-  for (const [x, y] of [
-    [145, 341],
-    [375, 353],
-    [596, 345],
-    [-59, 350],
-  ]) {
-    objects.push([
-      y,
-      () => {
-        desk(x, y, 1);
-        chair(x + 46, y + 22);
-        backrest(x + 46, y + 22);
-      },
-    ]);
-  }
-  objects.sort((a, b) => a[0] - b[0]);
-  objects.forEach((o) => o[1]());
-  if (blinds > 0.01) r(-180, -200, 1000, 720, 'rgba(24,29,77,' + blinds * 0.28 + ')');
-  // El movimiento de la luz se mantiene lento para que se pueda leer.
-  if (blinds < 0.99) {
-    const sun = g.createRadialGradient(90, 60, 8, 90, 60, 235);
-    sun.addColorStop(0, 'rgba(255,215,132,' + (0.2 + 0.04 * sin(t * 0.65)) * (1 - blinds) + ')');
-    sun.addColorStop(1, '#ffdb8800');
-    r(-175, -170, 560, 490, sun);
-  }
-  for (let i = 0; i < 60; i++) {
-    const x = rand(i) * 530 + sin(t * 0.4 + i) * 12,
-      y = (rand(i + 45) * 365 + t * (1 + (i % 3))) % 365;
-    if (sin(t + i * 8) > 0.22) r(x, y, i % 3 ? 1 : 2, 1, '#fffaacba');
-  }
-  if (caso.so === 'debian') {
-    r(-180, -200, 1000, 720, '#4239931a');
-    const glow = g.createRadialGradient(530, 165, 5, 530, 165, 158);
-    glow.addColorStop(0, '#52cef022');
-    glow.addColorStop(1, '#52cef000');
-    r(360, 0, 350, 330, glow);
-  }
-  hot(243, 225, 33, 38, 'bag');
-  hot(51, 235, 32, 36, 'bag');
+  const walk = escenario.id === 'taller' ? dibujarTaller(follow) : dibujarAula(follow);
   resaltar();
   if (!quiet && phase === 'end') {
     if (caso.so === 'debian') linkUp(active(), t - solvedAt);
@@ -439,3 +359,93 @@ function note(msg) {
   notice = setTimeout(() => ($('note').hidden = true), 2600);
 }
 window.addEventListener('resize', resize);
+
+function dibujarAula(follow) {
+  blinds += (blindGoal - blinds) * follow;
+  sunshine();
+  items = [];
+  for (let x = -80; x < 292; x += 8) hot(x, round((320 - x) / 2) - 86, 8, 98, 'window');
+  hot(404, 20, 126, 69, 'board');
+  for (const s of students) {
+    s.roll += (s.goal - s.roll) * follow;
+    tile(s.x + 10, s.y + 5, 73, 93, 0, '#1b2b5155');
+  }
+  rack(585, 203);
+  hot(540, 54, 93, 148, 'rack');
+  const objects = [];
+  // El profesor recorre el pasillo detrás de los equipos.
+  const walk = teacherPath();
+  objects.push([walk.y, () => teacher(walk)]);
+  plants.forEach(([x, y, size], i) =>
+    objects.push([
+      y,
+      () => {
+        const a = t - plantTime;
+        plant(x, y, size, !quiet && plantId === i && a < 1 ? sin(a * 25) * (1 - a) * 6 : 0);
+        hot(x - size * 1.5, y - size * 4, size * 3, size * 4, 'plant', i);
+      },
+    ]),
+  );
+  students.forEach((s, i) => {
+    const { x, y } = s,
+      X = round(x + 43 + s.roll),
+      Y = round(y + 20 + s.roll / 2);
+    objects.push([
+      y,
+      () => {
+        desk(x, y, i);
+        hot(x - 36, y - 105, 45, 57, 'monitor', i);
+        if (i < 2) hot(x + 17, y - 85, 17, 26, 'cup', i);
+      },
+    ]);
+    objects.push([
+      Y,
+      () => {
+        person(s, i, X, Y);
+        hot(X - 22, Y - 82, 39, 55, 'student', i);
+        hot(X + 8, Y - 59, 24, 57, 'chair', i);
+      },
+    ]);
+  });
+  objects.push([260, () => bag(260, 260, '#d95144')], [270, () => bag(67, 270, '#495487')]);
+  for (const [x, y] of [
+    [145, 341],
+    [375, 353],
+    [596, 345],
+    [-59, 350],
+  ]) {
+    objects.push([
+      y,
+      () => {
+        desk(x, y, 1);
+        chair(x + 46, y + 22);
+        backrest(x + 46, y + 22);
+      },
+    ]);
+  }
+  objects.sort((a, b) => a[0] - b[0]);
+  objects.forEach((o) => o[1]());
+  if (blinds > 0.01) r(-180, -200, 1000, 720, 'rgba(24,29,77,' + blinds * 0.28 + ')');
+  // El movimiento de la luz se mantiene lento para que se pueda leer.
+  if (blinds < 0.99) {
+    const sun = g.createRadialGradient(90, 60, 8, 90, 60, 235);
+    sun.addColorStop(0, 'rgba(255,215,132,' + (0.2 + 0.04 * sin(t * 0.65)) * (1 - blinds) + ')');
+    sun.addColorStop(1, '#ffdb8800');
+    r(-175, -170, 560, 490, sun);
+  }
+  for (let i = 0; i < 60; i++) {
+    const x = rand(i) * 530 + sin(t * 0.4 + i) * 12,
+      y = (rand(i + 45) * 365 + t * (1 + (i % 3))) % 365;
+    if (sin(t + i * 8) > 0.22) r(x, y, i % 3 ? 1 : 2, 1, '#fffaacba');
+  }
+  if (caso.so === 'debian') {
+    r(-180, -200, 1000, 720, '#4239931a');
+    const glow = g.createRadialGradient(530, 165, 5, 530, 165, 158);
+    glow.addColorStop(0, '#52cef022');
+    glow.addColorStop(1, '#52cef000');
+    r(360, 0, 350, 330, glow);
+  }
+  hot(243, 225, 33, 38, 'bag');
+  hot(51, 235, 32, 36, 'bag');
+  return walk;
+}

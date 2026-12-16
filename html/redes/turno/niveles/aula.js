@@ -11,6 +11,21 @@
       puesto: 0,
       nombre: 'Lucía',
       sistema: 'Windows 11 · PowerShell',
+      guia: {
+        ordenes: {
+          'ipconfig /all': 'Enseña la IP, la puerta de enlace y el DNS configurado.',
+          'ping 192.168.1.1': 'Comprueba si el router del aula responde.',
+          'ping 1.1.1.1': 'Comprueba si llega a una dirección de fuera del aula sin usar DNS.',
+          'nslookup aula.test': 'Pide al DNS la IP de aula.test. Repite la consulta tras cambiar el DNS y comprueba que la web abre.',
+        },
+      },
+      defensa: {
+        pregunta: '¿Qué prueba te confirmó que el PC podía llegar al router?',
+        pruebas: ['config', 'lan', 'dns'],
+        correcta: 'lan',
+        acierto: 'Eso es. El router contestó al ping. Ya sabes que el equipo puede llegar hasta él.',
+        fallo: 'Busca una respuesta que venga del propio router. Ver su dirección escrita en la configuración no basta.',
+      },
       prompt: 'PS C:\\Aula> ',
       inicio:
         '¿Te abre el aula virtual? Llevo diez minutos con la práctica lista y la página sigue en blanco.',
@@ -161,6 +176,23 @@
       puesto: 3,
       nombre: 'Marcos',
       sistema: 'Debian 13 · VirtualBox',
+      guia: {
+        ordenes: {
+          'ip -br addr': 'Muestra un listado corto de las tarjetas y sus IP.',
+          'systemctl is-active NetworkManager': 'Dice si NetworkManager está en marcha.',
+          'nmcli device status': 'Dice qué tarjetas gestiona NetworkManager y qué perfil usa cada una.',
+          'cat /etc/network/interfaces': 'Lee el fichero donde ifupdown tiene apuntadas sus tarjetas.',
+          'sudo nano /etc/network/interfaces': 'Abre el fichero para editarlo con permisos de administrador en la máquina del juego.',
+          'ip -br addr show enp0s3': 'Vuelve a mirar la IP tras reiniciar, solo en la tarjeta de Marcos.',
+        },
+      },
+      defensa: {
+        pregunta: '¿Qué prueba te dijo que NetworkManager dejaba la tarjeta sin gestionar?',
+        pruebas: ['ip', 'servicio', 'estado'],
+        correcta: 'estado',
+        acierto: 'Eso es. NetworkManager muestra «sin gestión» en la fila de la tarjeta.',
+        fallo: 'Tener IP o ver que el servicio está activo solo da una parte de la historia. Busca el estado de la tarjeta en NetworkManager.',
+      },
       prompt: 'marcos@debian:~$ ',
       inicio:
         'He conseguido que la máquina virtual navegue, pero el escritorio no me deja configurar la tarjeta. ¿Tú entiendes esto?',
