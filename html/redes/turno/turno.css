@@ -2001,12 +2001,26 @@ body.quiet *:after {
 }
 .labForm {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: 6px;
   margin: 7px 0;
 }
+.labPrompt {
+  display: block;
+  max-width: 38vw;
+  overflow: hidden;
+  color: #ffcf77;
+  white-space: pre;
+  text-overflow: ellipsis;
+  font: 700 14px/1.4 monospace;
+}
+.labPromptUser { color: #74df9b; }
+.labPromptPath { color: #82b8ff; }
+.labPromptSymbol { color: #ffcf77; margin-left: 5px; }
 .labForm input, .labFile textarea {
-  color: #e1ffe8;
+  color: #fff;
+  caret-color: #fff;
   background: #1d233a;
   border: 2px solid #4f5276;
   padding: 8px;

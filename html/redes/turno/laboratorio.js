@@ -28,7 +28,7 @@ function pintarANSI(elemento, texto) {
   tramo(texto.slice(posicion));
 }
 
-function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alEscribir = () => {} } = {}) {
+function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alEscribir = () => {}, completar = null } = {}) {
   const salida = pieza(box, 'pre', '', 'labLog');
   salida.tabIndex = 0;
   salida.setAttribute('aria-label', 'Salida de la terminal');
@@ -38,14 +38,43 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
   };
   pintar();
   const form = pieza(box, 'form', '', 'labForm');
+  const prefijo = pieza(form, 'span', '', 'labPrompt');
+  function pintarPrefijo() {
+    prefijo.replaceChildren();
+    const texto = (typeof prompt === 'function' ? prompt() : prompt).trimEnd();
+    const partes = texto.match(/^(.+@[^:]+):(.+?)([$#])$/);
+    if (!partes) { prefijo.textContent = texto; return; }
+    pieza(prefijo, 'span', partes[1], 'labPromptUser');
+    pieza(prefijo, 'span', ':');
+    pieza(prefijo, 'span', partes[2], 'labPromptPath');
+    pieza(prefijo, 'span', partes[3], 'labPromptSymbol');
+  }
+  pintarPrefijo();
   const entrada = pieza(form, 'input', '');
-  entrada.setAttribute('aria-label', 'Comando de prácticas');
-  entrada.placeholder = 'Escribe un comando';
+  entrada.setAttribute('aria-label', 'Comando Linux');
   entrada.autocomplete = 'off';
   entrada.spellcheck = false;
   entrada.maxLength = 400;
   entrada.value = borrador;
   entrada.oninput = () => alEscribir(entrada.value);
+  let ultimaPulsacionTab = null;
+  entrada.onkeydown = (e) => {
+    if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !completar) return;
+    e.preventDefault();
+    const cursor = entrada.selectionStart;
+    const res = completar(entrada.value, cursor);
+    if (!res.opciones.length) return;
+    const repetida = ultimaPulsacionTab?.texto === entrada.value && ultimaPulsacionTab.cursor === cursor;
+    if (res.texto !== entrada.value) {
+      entrada.value = res.texto;
+      entrada.setSelectionRange(res.cursor, res.cursor);
+      alEscribir(entrada.value);
+    } else if (repetida && res.opciones.length > 1) {
+      historial.push(res.opciones.join('   '));
+      pintar();
+    }
+    ultimaPulsacionTab = { texto: entrada.value, cursor: entrada.selectionStart };
+  };
   const enviar = pieza(form, 'button', 'Ejecutar', 'action');
   enviar.type = 'submit';
   form.onsubmit = (e) => {
@@ -54,6 +83,7 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
     if (!comando) return;
     entrada.value = '';
     alEscribir('');
+    ultimaPulsacionTab = null;
     entrada.disabled = true;
     enviar.disabled = true;
     const espera = Math.min(280, 65 + comando.length * 3);
@@ -63,6 +93,7 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
       const resultado = ejecutar(comando);
       if (resultado && comando !== 'clear') historial.push(resultado);
       if (historial.length > 100) historial.splice(0, historial.length - 100);
+      pintarPrefijo();
       entrada.disabled = false;
       enviar.disabled = false;
       pintar();
@@ -178,6 +209,7 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
   }, {
     borrador: maquina.borrador ?? '',
     alEscribir: (valor) => { maquina.borrador = valor; hooks.guardar(); },
+    completar: (texto, cursor) => completarOrden(escenario, datos, texto, cursor),
   });
   const herramientas = pieza(box, 'div', '', 'labButtons');
   pieza(herramientas, 'small', 'Explora y abre los archivos desde la terminal: ls, cat y nano.', 'labNanoHelp');
