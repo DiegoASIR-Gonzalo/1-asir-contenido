@@ -1,11 +1,39 @@
 'use strict';
 
+function pintarANSI(elemento, texto) {
+  const colores = ['#242331','#e87574','#7fd6a4','#f0c674','#78a8ff','#d29bff','#65d9df','#e8e4df'];
+  let estilo = {}, posicion = 0;
+  const secuencia = /\x1b\[([\d;]*)m/g;
+  const tramo = (contenido) => {
+    if (!contenido) return;
+    const nodo = document.createElement('span');
+    nodo.textContent = contenido;
+    Object.assign(nodo.style, estilo);
+    elemento.append(nodo);
+  };
+  elemento.replaceChildren();
+  for (const match of texto.matchAll(secuencia)) {
+    tramo(texto.slice(posicion, match.index));
+    for (const codigo of (match[1] || '0').split(';').map(Number)) {
+      if (codigo === 0) estilo = {};
+      else if (codigo === 1) estilo.fontWeight = '700';
+      else if (codigo >= 30 && codigo <= 37) estilo.color = colores[codigo - 30];
+      else if (codigo >= 90 && codigo <= 97) estilo.color = colores[codigo - 90];
+      else if (codigo === 39) delete estilo.color;
+      else if (codigo === 4) estilo.textDecoration = 'underline';
+      else if (codigo === 24) delete estilo.textDecoration;
+    }
+    posicion = match.index + match[0].length;
+  }
+  tramo(texto.slice(posicion));
+}
+
 function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alEscribir = () => {} } = {}) {
   const salida = pieza(box, 'pre', '', 'labLog');
   salida.tabIndex = 0;
   salida.setAttribute('aria-label', 'Salida de la terminal');
   const pintar = () => {
-    salida.textContent = historial.slice(-45).join('\n\n') || 'Terminal del banco de prácticas';
+    pintarANSI(salida, historial.slice(-45).join('\n\n') || 'Terminal del banco de prácticas');
     salida.scrollTop = salida.scrollHeight;
   };
   pintar();
@@ -26,10 +54,20 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
     if (!comando) return;
     entrada.value = '';
     alEscribir('');
-    historial.push(prompt + comando);
-    historial.push(ejecutar(comando));
-    if (historial.length > 100) historial.splice(0, historial.length - 100);
-    pintar();
+    entrada.disabled = true;
+    enviar.disabled = true;
+    const espera = Math.min(280, 65 + comando.length * 3);
+    setTimeout(() => {
+      if (comando === 'clear') historial.length = 0;
+      else historial.push((typeof prompt === 'function' ? prompt() : prompt) + comando);
+      const resultado = ejecutar(comando);
+      if (resultado && comando !== 'clear') historial.push(resultado);
+      if (historial.length > 100) historial.splice(0, historial.length - 100);
+      entrada.disabled = false;
+      enviar.disabled = false;
+      pintar();
+      entrada.focus();
+    }, espera);
   };
   return { salida, entrada };
 }
@@ -110,7 +148,7 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
   }
   const consola = pieza(box, 'div', '', 'labConsole');
   maquina.historial ??= [];
-  const terminal = terminalPractica(consola, datos.prompt, maquina.historial, (cmd) => {
+  const terminal = terminalPractica(consola, () => redTaller.prompt(maquina, datos.prompt), maquina.historial, (cmd) => {
     hooks.orden(cmd);
     const [texto, accion, ruta] = redTaller.orden(maquina, cmd);
     actualizarLuces();
@@ -123,7 +161,7 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
       maquina.eventos.push('Reiniciaste el equipo');
       if (!quiet) {
         const arranque = pieza(consola, 'div', '', 'arranqueDebian');
-        for (const linea of ['Debian GNU/Linux 13', 'Iniciando la interfaz enp0s3…', maquina.activa.ip || 'Sin dirección IPv4']) {
+        for (const linea of ['Debian GNU/Linux 13', 'Iniciando la interfaz enp0s3…', maquina.arranqueRed === 'FAILED' ? 'FAILED · interfaz sin IPv4' : maquina.arranqueRed === 'DEGRADED' ? 'WARNING · conectividad parcial' : maquina.activa.ip || 'Sin dirección IPv4']) {
           pieza(arranque, 'span', linea);
         }
         setTimeout(() => arranque.remove(), 1500);
@@ -204,29 +242,29 @@ function solucionTaller(gestor, { modo, reinicio }, maquina) {
   let pasos, estado;
   if (gestor === 'nm') {
     pasos = [
-      orden('nmcli connection modify Puesto ' + (manual
+      orden('sudo nmcli connection modify Puesto ' + (manual
         ? 'ipv4.method manual ipv4.addresses ' + ipFija + ' ipv4.gateway ' + puerta + ' ipv4.dns ' + dns
         : 'ipv4.method auto ipv4.addresses "" ipv4.gateway "" ipv4.dns ""') + ' ipv4.ignore-auto-dns no'),
-      orden('nmcli connection up Puesto'),
+      orden('sudo nmcli connection up Puesto'),
     ];
     estado = 'nmcli connection show Puesto';
   } else if (gestor === 'networkd') {
     pasos = [];
     if (manual && maquina.archivos[rutas.archivoDHCP]) {
-      pasos.push(orden('mv ' + rutas.archivoDHCP + ' ' + rutas.archivoDHCP + '.bak'));
+      pasos.push(orden('sudo mv ' + rutas.archivoDHCP + ' ' + rutas.archivoDHCP + '.bak'));
     }
     if (!manual && !maquina.archivos[rutas.archivoDHCP] && maquina.archivos[rutas.archivoDHCP + '.bak']) {
-      pasos.push(orden('mv ' + rutas.archivoDHCP + '.bak ' + rutas.archivoDHCP));
+      pasos.push(orden('sudo mv ' + rutas.archivoDHCP + '.bak ' + rutas.archivoDHCP));
     }
-    pasos.push(editar(manual ? rutas.archivoFijo : rutas.archivoDHCP, textoNetwork(manual)), orden('networkctl reload'));
+    pasos.push(editar(manual ? rutas.archivoFijo : rutas.archivoDHCP, textoNetwork(manual)), orden('sudo networkctl reload'));
     estado = 'networkctl status enp0s3';
   } else {
     pasos = [editar(rutas.archivoInterfaces, textoInterfaces(manual))];
     if (manual) pasos.push(editar(rutas.archivoDNS, 'nameserver ' + dns + '\n'));
-    pasos.push(orden('systemctl restart networking'));
+    pasos.push(orden('sudo systemctl restart networking'));
     estado = 'ip -br addr';
   }
-  if (reinicio) pasos.push(orden('reboot'));
+  if (reinicio) pasos.push(orden('sudo reboot'));
   pasos.push(orden(estado), orden('ip route'), orden('dig taller.test'));
   return pasos;
 }

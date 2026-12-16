@@ -19,7 +19,7 @@ El [contexto de clase](contexto.md) conserva las notas del HTML original.
 
 ## Taller de redes y mapa
 
-`niveles/taller.js` contiene los encargos de los seis puestos. `niveles/taller-red.js` simula por separado los archivos y perfiles guardados, la configuración efectiva y las pruebas. `laboratorio.js` conecta ese mismo banco con la historia y con el examen corto. La terminal permite explorar con `ls`, leer con `cat`, copiar o mover con `cp`/`mv` y editar con Nano; el autocompletado sugiere comandos y rutas del equipo simulado.
+`niveles/taller.js` contiene los encargos de los seis puestos. `niveles/taller-red.js` simula el shell, el sistema de archivos, los perfiles guardados, la configuración efectiva y las pruebas. La terminal mantiene el directorio actual, resuelve rutas relativas, permisos de `sudo`, `cp`/`mv`/`rm`, y abre Nano desde el comando; el autocompletado sugiere comandos y rutas. Las salidas se generan a partir del estado virtual de cada PC e incluyen colores ANSI, una breve latencia y errores de red al arrancar con una configuración inválida.
 
 El mapa isométrico original continúa hacia la derecha hasta el IES Gonzalo Nazareno. Puedes arrastrar el patio o pulsar las flechas para centrar la cámara. Cada edificio se abre al tocarlo o pulsar su marcador. Las coordenadas están en `edificiosCampus` en mapa.js. La ampliación se dibuja en [arte/fachada.js](arte/fachada.js) y el interior en [arte/taller.js](arte/taller.js).
 

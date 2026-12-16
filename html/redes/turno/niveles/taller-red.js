@@ -14,6 +14,127 @@ const redTaller = (() => {
   const archivoDNS = '/etc/resolv.conf';
   const directorios = ['/etc', '/etc/systemd', '/etc/systemd/network', '/etc/network', '/etc/NetworkManager', '/etc/NetworkManager/system-connections'];
   const permitirRuta = (ruta) => directorios.some((d) => ruta.startsWith(d + '/')) && !ruta.split('/').includes('..');
+  const dirsBase = ['/', '/bin', '/dev', '/etc', '/etc/systemd', '/etc/systemd/network', '/etc/network', '/etc/NetworkManager', '/etc/NetworkManager/system-connections', '/home', '/home/user', '/tmp', '/usr', '/var', '/var/log'];
+  const resolverRuta = (cwd, ruta = '.') => {
+    ruta = ruta.replace(/^~/, '/home/user');
+    const partes = (ruta.startsWith('/') ? ruta : cwd + '/' + ruta).split('/');
+    const normal = [];
+    for (const p of partes) if (p && p !== '.') p === '..' ? normal.pop() : normal.push(p);
+    return '/' + normal.join('/');
+  };
+  const hijos = (maquina, ruta) => {
+    const set = new Set();
+    for (const p of [...(maquina.directorios || dirsBase), ...Object.keys(maquina.archivos)]) {
+      if (!p.startsWith(ruta === '/' ? '/' : ruta + '/')) continue;
+      const hijo = p.slice(ruta === '/' ? 1 : ruta.length + 1).split('/')[0];
+      if (hijo) set.add(hijo);
+    }
+    return [...set].sort((a, b) => a.localeCompare(b));
+  };
+  const colorLS = (nombre, esDir) => esDir ? '\x1b[1;34m' + nombre + '/\x1b[0m' : nombre;
+
+  function shell(maquina, entrada) {
+    const superusuario = /^\s*sudo\s+/.test(entrada);
+    const texto = entrada.trim().replace(/^sudo\s+/, '');
+    const tokens = (texto.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\S+/g) ?? []).map((p) => p.replace(/^("|')(.*)\1$/, '$2'));
+    const comando = tokens[0];
+    const exigirRoot = (ruta) => ruta.startsWith('/etc/') && !superusuario;
+    const estado = (salida, accion, ruta) => [salida, accion, ruta];
+    if (comando === 'pwd') return [maquina.cwd || '/home/user'];
+    if (comando === 'cd') {
+      if (tokens[1] === '-') {
+        [maquina.cwd, maquina.anterior] = [maquina.anterior || '/home/user', maquina.cwd || '/home/user'];
+        return [maquina.cwd];
+      }
+      const destino = resolverRuta(maquina.cwd || '/home/user', tokens[1] || '/home/user');
+      const dirs = maquina.directorios || dirsBase;
+      if (!dirs.includes(destino) && !Object.keys(maquina.archivos).some((p) => p.startsWith(destino + '/'))) return ['bash: cd: ' + (tokens[1] || '~') + ': No existe el directorio'];
+      maquina.directorios = dirs;
+      maquina.anterior = maquina.cwd || '/home/user';
+      maquina.cwd = destino;
+      return [''];
+    }
+    if (comando === 'ls') {
+      const args = tokens.slice(1).filter((t) => !t.startsWith('-'));
+      const rutas = args.length ? args.map((r) => resolverRuta(maquina.cwd || '/home/user', r)) : [maquina.cwd || '/home/user'];
+      return [rutas.map((ruta) => {
+        const entries = hijos(maquina, ruta);
+        return entries.map((nombre) => colorLS(nombre, (maquina.directorios || dirsBase).includes(resolverRuta(ruta, nombre)) || Object.keys(maquina.archivos).some((p) => p.startsWith(resolverRuta(ruta, nombre) + '/')))).join('  ') || '(vacío)';
+      }).join('\n')];
+    }
+    if (['cat', 'less', 'more', 'head', 'tail'].includes(comando)) {
+      const rutas = tokens.slice(1).filter((t) => !t.startsWith('-')).map((r) => resolverRuta(maquina.cwd || '/home/user', r));
+      if (!rutas.length) return ['' + comando + ': falta indicar un archivo'];
+      return [rutas.map((ruta) => {
+        if (ruta === archivoDNS) return maquina.activa.dns ? 'nameserver ' + maquina.activa.dns : '# Sin servidor DNS activo';
+        const contenido = maquina.archivos[ruta];
+        if (contenido === undefined) return 'cat: ' + ruta + ': No existe el archivo';
+        if (comando === 'head') return contenido.split('\n').slice(0, 10).join('\n');
+        if (comando === 'tail') return contenido.split('\n').slice(-10).join('\n');
+        return contenido;
+      }).join('\n')];
+    }
+    if (comando === 'mkdir') {
+      const recursivo = tokens.includes('-p');
+      const ruta = resolverRuta(maquina.cwd || '/home/user', tokens.filter((t) => !t.startsWith('-')).at(-1) || '.');
+      if (exigirRoot(ruta)) return ['mkdir: no se pudo crear el directorio: Permiso denegado (prueba con sudo)'];
+      if (!recursivo && !(maquina.directorios || dirsBase).includes(resolverRuta(ruta, '..'))) return ['mkdir: el directorio padre no existe'];
+      const dirs = [...(maquina.directorios || dirsBase)];
+      if (recursivo) {
+        const partes = ruta.split('/').filter(Boolean);
+        let actual = '';
+        for (const parte of partes) { actual += '/' + parte; dirs.push(actual); }
+      } else dirs.push(ruta);
+      maquina.directorios = [...new Set(dirs)];
+      return [''];
+    }
+    if (['touch', 'nano', 'edit'].includes(comando)) {
+      const ruta = resolverRuta(maquina.cwd || '/home/user', tokens.filter((t) => !t.startsWith('-'))[1] || '');
+      if (!ruta || ruta === '/') return [comando + ': falta indicar un archivo'];
+      if (exigirRoot(ruta)) return [comando + ': ' + ruta + ': Permiso denegado (prueba con sudo)'];
+      const padre = resolverRuta(ruta, '..');
+      if (!(maquina.directorios || dirsBase).includes(padre)) return [comando + ': ' + ruta + ': No existe el directorio'];
+      if (comando === 'touch') { maquina.archivos[ruta] ??= ''; return ['']; }
+      maquina.archivos[ruta] ??= '';
+      return estado('GNU nano · ' + ruta, 'editor', ruta);
+    }
+    if (['cp', 'mv'].includes(comando)) {
+      const args = tokens.slice(1).filter((t) => !t.startsWith('-'));
+      if (args.length < 2) return [comando + ': falta el destino'];
+      const origen = resolverRuta(maquina.cwd || '/home/user', args.at(-2));
+      let destino = resolverRuta(maquina.cwd || '/home/user', args.at(-1));
+      if (exigirRoot(destino)) return [comando + ': ' + destino + ': Permiso denegado (prueba con sudo)'];
+      if (maquina.directorios?.includes(destino)) destino = resolverRuta(destino, origen.split('/').at(-1));
+      const contenido = maquina.archivos[origen];
+      if (contenido === undefined) return [comando + ': no se puede efectuar stat sobre ' + origen + ': No existe el archivo'];
+      if (comando === 'mv' && maquina.archivos[destino] !== undefined) return ['mv: no se puede sobrescribir ' + destino + ' sin confirmación'];
+      maquina.archivos[destino] = contenido;
+      if (comando === 'mv') delete maquina.archivos[origen];
+      return [comando === 'cp' ? '' : ''];
+    }
+    if (comando === 'rm') {
+      const recursivo = tokens.some((t) => /^-(?:r|R|rf|fr)$/.test(t));
+      const forzar = tokens.some((t) => t.includes('f'));
+      const rutas = tokens.slice(1).filter((t) => !t.startsWith('-')).map((r) => resolverRuta(maquina.cwd || '/home/user', r));
+      if (!rutas.length) return ['rm: falta indicar un archivo'];
+      for (const ruta of rutas) {
+        if (ruta === '/' || ruta === '/etc') return ['rm: operación rechazada sobre un directorio protegido'];
+        if (exigirRoot(ruta)) return ['rm: no se puede borrar ' + ruta + ': Permiso denegado (prueba con sudo)'];
+        if (maquina.archivos[ruta] !== undefined) { delete maquina.archivos[ruta]; continue; }
+        if (recursivo) {
+          const hijosRuta = Object.keys(maquina.archivos).filter((p) => p.startsWith(ruta + '/'));
+          hijosRuta.forEach((p) => delete maquina.archivos[p]);
+          maquina.directorios = (maquina.directorios || dirsBase).filter((d) => d !== ruta && !d.startsWith(ruta + '/'));
+          if (!hijosRuta.length && !maquina.directorios.includes(ruta) && !forzar) return ['rm: no se puede borrar ' + ruta + ': No existe'];
+          continue;
+        }
+        if (!forzar) return ['rm: no se puede borrar ' + ruta + ': No existe'];
+      }
+      return [''];
+    }
+    if (comando === 'clear') return ['\x1b[2J\x1b[H'];
+    return null;
+  }
   const ipv4 = (valor) => /^(\d{1,3}\.){3}\d{1,3}$/.test(valor) && valor.split('.').every((n) => +n <= 255);
   const conPrefijo = (valor) => {
     const [ip, prefijo, extra] = valor.split('/');
@@ -45,6 +166,17 @@ const redTaller = (() => {
     return secciones;
   }
 
+  function leerPerfilNM(maquina) {
+    const ipv4 = ini(maquina.archivos[archivoNM] ?? '').get('ipv4');
+    if (!ipv4) return { ...maquina.perfil, origen: perfil };
+    const [ip = '', gateway = ''] = (ipv4.get('address1') ?? '').split(',');
+    return {
+      modo: ipv4.get('method') === 'manual' ? 'manual' : 'auto', ip, gateway,
+      dns: (ipv4.get('dns') ?? '').split(';').filter(Boolean).join(' '),
+      ignorarDNS: ipv4.get('ignore-auto-dns') === 'yes', origen: perfil,
+    };
+  }
+
   function leerInterfaces(texto) {
     const lineas = texto.split('\n').map((l) => l.replace(/#.*$/, '').trim()).filter(Boolean);
     const cabecera = lineas.findIndex((l) => /^iface enp0s3 inet (static|dhcp)$/.test(l));
@@ -64,7 +196,7 @@ const redTaller = (() => {
   }
 
   function guardada(maquina) {
-    if (maquina.gestor === 'nm') return { ...maquina.perfil, origen: perfil };
+    if (maquina.gestor === 'nm') return leerPerfilNM(maquina);
     if (maquina.gestor === 'interfaces') {
       const config = leerInterfaces(maquina.archivos[archivoInterfaces]);
       if (config) {
@@ -108,12 +240,35 @@ const redTaller = (() => {
     return maquina.activa;
   }
 
+  function reiniciar(maquina) {
+    aplicar(maquina);
+    maquina.reinicios++;
+    const a = maquina.activa;
+    const salud = conectividad(maquina);
+    if (!a.ip) {
+      const fallo = maquina.gestor === 'networkd'
+        ? 'systemd-networkd[1]: enp0s3: No valid address configuration found.'
+        : maquina.gestor === 'interfaces'
+          ? 'ifup: failed to bring up enp0s3: invalid or missing iface configuration.'
+          : 'NetworkManager[1]: activation of connection “Puesto” failed: no valid IPv4 configuration.';
+      maquina.arranqueRed = 'FAILED';
+      return ['Debian GNU/Linux 13\n' + fallo + '\nnetwork-online.target: dependency failed · sin IPv4', 'reinicio'];
+    }
+    const avisos = [];
+    if (!salud.fuera) avisos.push('WARNING: no hay ruta predeterminada funcional.');
+    if (!salud.nombres) avisos.push('WARNING: no hay un DNS funcional para taller.test.');
+    maquina.arranqueRed = avisos.length ? 'DEGRADED' : 'OK';
+    return ['Debian GNU/Linux 13\n' + a.origen + ': configuración aplicada · ' + a.ip +
+      (avisos.length ? '\n' + avisos.join('\n') : '\nnetwork-online.target: reached'), 'reinicio'];
+  }
+
   function sugerir(caso, anteriores = []) {
     if (anteriores[0]?.toLowerCase() === 'sudo') anteriores = anteriores.slice(1);
     const comando = (anteriores[0] || '').toLowerCase();
-    const comunes = ['help', 'ls', 'cat', 'less', 'nano', 'cp', 'mv', 'ip', 'ping', 'dig', 'systemctl'];
+    const comunes = ['help', 'pwd', 'cd', 'ls', 'cat', 'less', 'head', 'tail', 'nano', 'touch', 'mkdir', 'cp', 'mv', 'rm', 'ip', 'ping', 'dig', 'systemctl'];
     if (!comando) return comunes.concat(caso.gestor === 'nm' ? ['nmcli'] : caso.gestor === 'networkd' ? ['networkctl'] : ['ifup', 'ifdown']);
-    if (['ls', 'cat', 'less', 'nano', 'cp', 'mv'].includes(comando)) {
+    if (['ls', 'cd'].includes(comando)) return dirsBase;
+    if (['cat', 'less', 'head', 'tail', 'nano', 'touch', 'cp', 'mv', 'rm'].includes(comando)) {
       const dirs = ['/etc', '/etc/systemd', '/etc/systemd/network', '/etc/network'];
       const files = caso.gestor === 'networkd'
         ? [archivoDHCP, archivoFijo, archivoDHCP + '.bak', archivoFijo + '.bak']
@@ -130,7 +285,7 @@ const redTaller = (() => {
 
   function crear(gestor, inicial) {
     const maquina = {
-      gestor, activa: {}, perfil: { modo: 'auto', ip: '', gateway: '', dns: '', ignorarDNS: false },
+      gestor, activa: {}, cwd: '/home/user', directorios: [...dirsBase], perfil: { modo: 'auto', ip: '', gateway: '', dns: '', ignorarDNS: false },
       archivos: {}, borradores: {}, pruebas: {}, reinicios: 0, eventos: [], ultima: '',
     };
     if (gestor === 'nm') {
@@ -147,6 +302,12 @@ const redTaller = (() => {
     }
     aplicar(maquina);
     return maquina;
+  }
+
+  function prompt(maquina, base) {
+    const cwd = maquina.cwd || '/home/user';
+    const visible = cwd === '/home/user' ? '~' : cwd;
+    return base.replace(/~\$\s*$/, visible + '$ ');
   }
 
   function conectividad(maquina) {
@@ -184,66 +345,54 @@ const redTaller = (() => {
       cambios[clave] = clave === 'ignorarDNS' ? valor === 'yes' : valor;
     }
     maquina.perfil = cambios;
+    maquina.archivos[archivoNM] = '[connection]\nid=Puesto\ntype=ethernet\ninterface-name=' + interfaz + '\n\n[ipv4]\n' +
+      'method=' + cambios.modo + '\n' +
+      (cambios.modo === 'manual' ? 'address1=' + cambios.ip + ',' + cambios.gateway + '\ndns=' + cambios.dns + ';\n' : '') +
+      'ignore-auto-dns=' + (cambios.ignorarDNS ? 'yes' : 'no');
     return 'Perfil Puesto guardado. La interfaz mantiene sus valores hasta activar el perfil.';
   }
 
   function orden(maquina, entrada) {
+    const comandoShell = shell(maquina, entrada);
+    if (comandoShell) return comandoShell;
     const texto = entrada.trim().replace(/^sudo\s+/, '');
     const tokens = (texto.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((p) => p.replace(/^(["'])(.*)\1$/, '$2'));
     const a = maquina.activa;
     const red = conectividad(maquina);
     const gestor = maquina.gestor;
-    if (/^systemctl (?:is-active|status)\b/.test(texto)) {
-      const servicio = tokens[2]?.replace(/\.service$/, '');
-      return [servicio === nombres[gestor] ? 'active (running)' : 'inactive'];
+    if (tokens[0] === 'systemctl') {
+      const accion = tokens[1], servicio = tokens.slice(2).find((x) => Object.values(nombres).includes(x.replace(/\.service$/, '')))?.replace(/\.service$/, '');
+      if (['is-active', 'is-enabled'].includes(accion)) return [servicio === nombres[gestor] ? 'active' : 'inactive'];
+      if (accion === 'status') return ['● ' + (servicio || 'systemd') + '.service\n     Loaded: loaded (' + (servicio === nombres[gestor] ? 'enabled' : 'disabled') + ')\n     Active: ' + (servicio === nombres[gestor] ? 'active (running)' : 'inactive (dead)')];
+      if (['restart', 'reload', 'start'].includes(accion) && servicio === nombres[gestor]) {
+        aplicar(maquina);
+        return ['Configuración aplicada · ' + (maquina.activa.origen || 'sin archivo que coincida')];
+      }
     }
-    if (/^ip (?:-br|-brief) (?:a|addr)\b|^ip (?:a|addr|address)\b/.test(texto)) {
+    if (tokens[0] === 'ip' && ['a', 'addr', 'address'].includes(tokens.slice(1).find((x) => !x.startsWith('-')))) {
       if (a.ip && (a.modo === 'auto' || gestor === 'interfaces')) maquina.pruebas.estado = true;
-      return ['enp0s3   UP   ' + (a.ip || 'sin IPv4') + (a.modo === 'auto' ? ' dynamic' : '') + (a.ipAdicional ? '  ' + a.ipAdicional : '')];
+      if (tokens.some((x) => ['-br', '-brief'].includes(x))) return ['lo        UNKNOWN  127.0.0.1/8 ::1/128\nenp0s3    UP       ' + (a.ip || '') + (a.ipAdicional ? ' ' + a.ipAdicional : '')];
+      return ['1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 state UNKNOWN\n    inet 127.0.0.1/8 scope host lo\n2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    link/ether 08:00:27:4a:91:2c brd ff:ff:ff:ff:ff:ff' + (a.ip ? '\n    inet ' + a.ip + (a.modo === 'auto' ? ' dynamic' : '') + ' scope global enp0s3' : '') + (a.ipAdicional ? '\n    inet ' + a.ipAdicional + ' scope global secondary enp0s3' : '')];
     }
-    if (/^ip (?:r|route)(?: show)?$/.test(texto)) {
+    if (tokens[0] === 'ip' && ['r', 'route'].includes(tokens.slice(1).find((x) => !x.startsWith('-')))) {
       maquina.pruebas.ruta = true;
       return [(a.gateway ? 'default via ' + a.gateway + ' dev ' + interfaz + ' proto ' + (a.modo === 'auto' ? 'dhcp' : 'static') + '\n' : '') + (a.ip ? 'dev ' + interfaz + ' scope link src ' + a.ip.split('/')[0] : 'Sin rutas IPv4')];
     }
-    if (/^ping\b/.test(texto)) {
-      const destino = tokens.at(-1);
+    if (tokens[0] === 'ping') {
+      const destino = tokens.slice(1).filter((x) => !x.startsWith('-')).at(-1);
       const responde = destino === puerta ? red.lan : ipv4(destino) ? red.fuera : red.nombres && red.fuera;
-      return [responde ? 'Respuesta de ' + destino + ' · 0% de pérdida' : 'No se recibió respuesta de ' + destino];
+      return [responde ? 'PING ' + destino + ' (' + (destino === 'taller.test' ? '192.168.10.80' : destino) + '): 56 data bytes\n64 bytes from ' + destino + ': icmp_seq=1 ttl=64 time=0.42 ms\n--- ' + destino + ' ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss' : 'ping: ' + destino + ': Fallo temporal en la resolución del nombre'];
     }
-    if (/^(dig|nslookup|getent hosts)\b/.test(texto)) {
+    if (['dig', 'nslookup', 'getent'].includes(tokens[0])) {
       if (!tokens.includes('taller.test')) return ['Este banco de pruebas resuelve taller.test.'];
       maquina.pruebas.nombres = red.nombres;
-      return [red.nombres ? 'taller.test.  IN  A  192.168.10.80\nServidor DNS: ' + a.dns : 'El servidor DNS activo no responde a la consulta.'];
+      return [red.nombres ? 'Server:  ' + a.dns + '\nName:    taller.test\nAddress: 192.168.10.80' : ';; communications error to ' + (a.dns || '127.0.0.1') + '#53: timed out'];
     }
     if (/^resolvectl (?:status|dns)\b/.test(texto)) return ['Link 2 (enp0s3)\nDNS Servers: ' + (a.dns || 'ninguno')];
     if (/^journalctl -u (NetworkManager|systemd-networkd|networking)\b/.test(texto))
       return [a.origen ? 'enp0s3: configuration from ' + a.origen + (a.ip ? '\nIPv4 address: ' + a.ip : '\nNo IPv4 address configured') : 'enp0s3: no matching file'];
     if (texto === 'command -v dhclient') return [gestor === 'interfaces' ? '/usr/sbin/dhclient' : ''];
     if (/^ifconfig(?: -a| enp0s3)?$/.test(texto)) return ['enp0s3: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>\n    inet ' + (a.ip || 'sin IPv4')];
-    if (/^(cat|less|more)\b/.test(texto)) {
-      const ruta = tokens.find((t) => t.startsWith('/'));
-      if (!ruta) return ['Indica la ruta del archivo que quieres leer.'];
-      if (ruta === archivoDNS) return [a.dns ? 'nameserver ' + a.dns : '# Sin servidor DNS activo'];
-      return [maquina.archivos[ruta] ?? 'El archivo no existe.'];
-    }
-    if (/^ls\b/.test(texto)) {
-      const ruta = [...tokens].reverse().find((t) => t.startsWith('/'))?.replace(/\/$/, '') || '/etc';
-      if (!directorios.includes(ruta)) return ['No existe ese directorio. Prueba a listar /etc.'];
-      if (ruta === '/etc') return ['NetworkManager\nnetwork\nresolv.conf\nsystemd'];
-      if (ruta === '/etc/systemd') return ['network'];
-      const nombres = Object.keys(maquina.archivos).filter((p) => p.startsWith(ruta + '/') && !p.slice(ruta.length + 1).includes('/'));
-      return [nombres.map((p) => p.slice(ruta.length + 1)).sort().join('\n') || '(directorio vacío)'];
-    }
-    if (/^(nano|edit)\b/.test(texto) && gestor !== 'nm') {
-      const ruta = tokens.find((t) => t.startsWith('/'));
-      if (!ruta) return ['Indica la ruta del archivo que quieres editar.'];
-      if (!permitirRuta(ruta)) return ['Nano solo puede editar archivos de configuración de este equipo de prácticas.'];
-      if (!Object.hasOwn(maquina.archivos, ruta)) {
-        if (!(gestor === 'networkd' && ruta.startsWith('/etc/systemd/network/') && ruta.endsWith('.network'))) return ['El archivo no existe. Para crear uno nuevo, usa un nombre .network dentro de /etc/systemd/network.'];
-        maquina.archivos[ruta] = '';
-      }
-      return ['GNU nano · ' + ruta, 'editor', ruta];
-    }
     if (/^nmcli (?:d|device) (?:s|status)$/.test(texto)) return ['DEVICE   TYPE      STATE       CONNECTION\nenp0s3   ethernet  ' + (gestor === 'nm' ? 'connected   Puesto' : 'unmanaged   --')];
     if (/^networkctl (?:status|list)\b/.test(texto)) {
       if (gestor !== 'networkd') return ['enp0s3: unmanaged'];
@@ -255,8 +404,8 @@ const redTaller = (() => {
       if (tokens[2] === 'show') {
         if (!tokens[3] || tokens[3] === '--active') return ['NAME     DEVICE\nPuesto   enp0s3'];
         if (tokens[3] !== perfil) return ['No existe el perfil ' + tokens[3] + '.'];
-        maquina.pruebas.estado = a.modo === maquina.perfil.modo;
-        const p = maquina.perfil;
+        const p = leerPerfilNM(maquina);
+        maquina.pruebas.estado = a.modo === p.modo;
         return ['ipv4.method: ' + p.modo + '\nipv4.addresses: ' + (p.ip || '--') + '\nipv4.gateway: ' + (p.gateway || '--') + '\nipv4.dns: ' + (p.dns || '--') + '\nipv4.ignore-auto-dns: ' + (p.ignorarDNS ? 'yes' : 'no') + '\nIP4.ADDRESS[1]: ' + (a.ip || '--') + '\nMétodo activo: ' + a.modo];
       }
       if (tokens[3] !== perfil) return ['Indica el perfil Puesto.'];
@@ -266,33 +415,18 @@ const redTaller = (() => {
         return ['Perfil Puesto activado.'];
       }
     }
-    if (/^(cp|mv)\b/.test(texto)) {
-      const rutas = tokens.filter((t) => t.startsWith('/'));
-      if (rutas.length !== 2 || !rutas.every(permitirRuta)) return ['Indica un archivo de origen y otro de destino dentro de /etc.'];
-      const [origen, destino] = rutas;
-      if (!Object.hasOwn(maquina.archivos, origen) || !maquina.archivos[origen]) return ['El archivo de origen no existe o está vacío.'];
-      if (origen === destino) return ['El origen y el destino son el mismo archivo.'];
-      if (tokens[0] === 'mv' && Object.hasOwn(maquina.archivos, destino)) return ['El destino ya existe. Elige otro nombre o haz una copia con cp.'];
-      maquina.archivos[destino] = maquina.archivos[origen];
-      if (texto.startsWith('mv ')) delete maquina.archivos[origen];
-      return [texto.startsWith('cp ') ? 'Copia guardada. El original se conserva.' : 'Archivo movido. La interfaz mantiene la configuración activa hasta recargar.'];
-    }
     if ((gestor === 'networkd' && /^(networkctl reload|systemctl restart systemd-networkd)$/.test(texto)) ||
         (gestor === 'interfaces' && /^(systemctl restart networking|\/etc\/init\.d\/networking restart|ifdown enp0s3\s*&&\s*(sudo )?ifup enp0s3|ifup enp0s3)$/.test(texto))) {
       aplicar(maquina);
       return ['Configuración aplicada · ' + (maquina.activa.origen || 'sin archivo que coincida')];
     }
     if (gestor === 'networkd' && /^networkctl reconfigure enp0s3$/.test(texto)) return ['Interfaz reconfigurada con el archivo cargado. Si lo has editado, recarga primero.'];
-    if (/^(reboot|systemctl reboot)$/.test(texto)) {
-      aplicar(maquina);
-      maquina.reinicios++;
-      return ['Debian ha arrancado · ' + (maquina.activa.ip || 'sin IPv4') + ' · ' + (maquina.activa.origen || 'sin configuración'), 'reinicio'];
-    }
-    if (texto === 'help') return ['Comandos de consulta: ls, cat, less, ip, nmcli, networkctl, systemctl, ip route, ping, dig.\nArchivos: nano /ruta/al/archivo, cp origen destino, mv origen destino.\nPrueba ls /etc para empezar.'];
-    return ['Orden fuera de esta terminal de prácticas. Revisa la sintaxis.', 'error'];
+    if (tokens[0] === 'reboot' || (tokens[0] === 'systemctl' && tokens[1] === 'reboot')) return reiniciar(maquina);
+    if (texto === 'help') return ['Debian · comandos disponibles\nNavegación: pwd, cd, ls\nArchivos: cat, less, head, tail, touch, mkdir, cp, mv, rm, nano\nRed: ip, ping, dig, nmcli, networkctl, systemctl\nUsa rutas relativas o absolutas. Pulsa Tab para completar nombres.'];
+    return ['bash: ' + tokens[0] + ': orden no encontrada', 'error'];
   }
 
-  return { interfaz, ipFija, puerta, dns, nombres, crear, orden, sugerir, comprobar, aplicable: conectividad,
+  return { interfaz, ipFija, puerta, dns, nombres, crear, orden, sugerir, prompt, comprobar, reiniciar, aplicable: conectividad,
     textoNetwork, textoInterfaces,
     rutas: { archivoDHCP, archivoFijo, archivoInterfaces, archivoDNS } };
 })();

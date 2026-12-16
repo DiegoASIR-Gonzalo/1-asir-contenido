@@ -205,7 +205,7 @@ test('El archivo que coincide primero gana, y renombrar no cambia la red hasta r
   equipo.archivos[archivoFijo] = '[Match]\nName=enp0s3\n[Network]\nAddress=192.168.10.42/24\nGateway=192.168.10.1\nDNS=192.168.10.53';
   red.orden(equipo, 'networkctl reload');
   assert.equal(equipo.activa.origen, archivoDHCP);
-  red.orden(equipo, 'mv ' + archivoDHCP + ' ' + archivoDHCP + '.bak');
+  red.orden(equipo, 'sudo mv ' + archivoDHCP + ' ' + archivoDHCP + '.bak');
   assert.equal(equipo.activa.modo, 'auto');
   red.orden(equipo, 'reboot');
   assert.equal(equipo.activa.origen, archivoFijo);
@@ -235,7 +235,7 @@ test('El taller permite explorar, respaldar y editar archivos desde la terminal'
   assert.match(red.orden(equipo, 'ls /etc')[0], /systemd/);
   assert.match(red.orden(equipo, 'ls /etc/systemd/network')[0], /10-dhcp\.network/);
   const original = equipo.archivos[red.rutas.archivoDHCP];
-  assert.match(red.orden(equipo, 'cp /etc/systemd/network/10-dhcp.network /etc/systemd/network/10-dhcp.network.bak')[0], /Copia guardada/);
+  assert.equal(red.orden(equipo, 'sudo cp /etc/systemd/network/10-dhcp.network /etc/systemd/network/10-dhcp.network.bak')[0], '');
   assert.equal(equipo.archivos[red.rutas.archivoDHCP], original);
   assert.equal(equipo.archivos[red.rutas.archivoDHCP + '.bak'], original);
   const [salida, accion, ruta] = red.orden(equipo, 'sudo nano /etc/systemd/network/20-nueva.network');
@@ -245,4 +245,56 @@ test('El taller permite explorar, respaldar y editar archivos desde la terminal'
   assert.equal(equipo.archivos[ruta], '');
   const completado = completarOrden(nivel, caso, 'nano /etc/systemd/network/10', 31);
   assert.match(completado.texto, /10-dhcp\.network/);
+});
+
+test('La shell virtual resuelve directorios, rutas relativas, permisos y borrado', () => {
+  const { redTaller: red } = api;
+  const equipo = red.crear('networkd', 'auto');
+  assert.equal(red.orden(equipo, 'pwd')[0], '/home/user');
+  assert.deepEqual(Array.from(red.orden(equipo, 'cd /etc/systemd/network')), ['']);
+  assert.equal(equipo.cwd, '/etc/systemd/network');
+  assert.match(red.prompt(equipo, 'dani@debian:~$ '), /dani@debian:\/etc\/systemd\/network\$ /);
+  assert.match(red.orden(equipo, 'ls /etc/systemd')[0], /\x1b\[1;34mnetwork/);
+  assert.match(red.orden(equipo, 'ls -la')[0], /10-dhcp\.network/);
+  assert.match(red.orden(equipo, 'ls -la')[0], /10-dhcp\.network/);
+  assert.match(red.orden(equipo, 'nano 10-dhcp.network')[0], /Permiso denegado/);
+  assert.equal(red.orden(equipo, 'sudo nano 20-clase.network')[1], 'editor');
+  red.orden(equipo, 'cd /home/user');
+  red.orden(equipo, 'mkdir practicas');
+  red.orden(equipo, 'cd practicas');
+  red.orden(equipo, 'touch nota.txt');
+  red.orden(equipo, 'cp nota.txt copia.txt');
+  assert.equal(equipo.archivos['/home/user/practicas/copia.txt'], '');
+  red.orden(equipo, 'rm nota.txt');
+  assert.equal(equipo.archivos['/home/user/practicas/nota.txt'], undefined);
+});
+
+test('La salida de red acepta variantes habituales y refleja el estado de la interfaz', () => {
+  const { redTaller: red } = api;
+  const equipo = red.crear('nm', 'manual');
+  assert.match(red.orden(equipo, 'ip address show enp0s3')[0], /inet 192\.168\.10\.42\/24/);
+  assert.match(red.orden(equipo, 'ip route show')[0], /default via 192\.168\.10\.1/);
+  assert.match(red.orden(equipo, 'systemctl status NetworkManager.service')[0], /active \(running\)/);
+  assert.match(red.orden(equipo, 'ping -c 2 192.168.10.1')[0], /0% packet loss/);
+});
+
+test('NetworkManager activa los valores que se guardaron en el archivo del perfil', () => {
+  const { redTaller: red } = api;
+  const equipo = red.crear('nm', 'manual');
+  equipo.archivos['/etc/NetworkManager/system-connections/Puesto.nmconnection'] = '[connection]\nid=Puesto\ntype=ethernet\ninterface-name=enp0s3\n\n[ipv4]\nmethod=auto\naddress1=192.168.10.42/24,192.168.10.1\ndns=192.168.10.53;\nignore-auto-dns=yes';
+  red.orden(equipo, 'nmcli con up Puesto');
+  assert.equal(equipo.activa.modo, 'auto');
+  assert.equal(equipo.activa.conservaManual, true);
+  assert.ok(red.comprobar(equipo, { modo: 'auto' }, false).some((fallo) => fallo.includes('valores manuales')));
+});
+
+test('El reinicio muestra el fallo del gestor si el archivo de red es inválido', () => {
+  const { redTaller: red } = api;
+  const equipo = red.crear('networkd', 'vacia');
+  equipo.archivos[red.rutas.archivoFijo] = '[Match]\nName=enp0s3\n\n[Network]\nAddress=no-es-una-ip\nGateway=192.168.10.1\nDNS=192.168.10.53';
+  const [salida, evento] = red.orden(equipo, 'sudo reboot');
+  assert.equal(evento, 'reinicio');
+  assert.match(salida, /No valid address configuration/);
+  assert.equal(equipo.arranqueRed, 'FAILED');
+  assert.equal(equipo.activa.ip, '');
 });
