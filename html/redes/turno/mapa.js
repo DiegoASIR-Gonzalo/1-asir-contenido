@@ -106,7 +106,7 @@ function showCampus() {
   sizeMap();
   document.body.classList.remove('debian');
   $('number').textContent = 'REDES · MAPA';
-  $('aula').textContent = 'IES Gonzalo Nazareno';
+  $('aula').textContent = 'Menú principal';
   $('hour').textContent = juego.puestos.some((p) => p.iniciado) ? hora() : '08:00';
   $('place').title = 'Centrar mapa';
   const count = casos.filter((n) => saved(n)).length;
