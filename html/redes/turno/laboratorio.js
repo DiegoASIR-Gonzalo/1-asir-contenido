@@ -57,23 +57,25 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
   entrada.maxLength = 400;
   entrada.value = borrador;
   entrada.oninput = () => alEscribir(entrada.value);
-  let ultimaPulsacionTab = null;
   entrada.onkeydown = (e) => {
-    if (e.key !== 'Tab' || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !completar) return;
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey || !completar) return;
     e.preventDefault();
     const cursor = entrada.selectionStart;
     const res = completar(entrada.value, cursor);
     if (!res.opciones.length) return;
-    const repetida = ultimaPulsacionTab?.texto === entrada.value && ultimaPulsacionTab.cursor === cursor;
-    if (res.texto !== entrada.value) {
+    const sinCambio = res.texto === entrada.value;
+    if (!sinCambio) {
       entrada.value = res.texto;
       entrada.setSelectionRange(res.cursor, res.cursor);
       alEscribir(entrada.value);
-    } else if (repetida && res.opciones.length > 1) {
+    }
+    // Si Tab no puede alargar el prefijo, enseña las alternativas a la
+    // primera pulsación. Si sí lo alargó, la siguiente Tab las muestra.
+    if (res.opciones.length > 1 && sinCambio) {
       historial.push(res.opciones.join('   '));
       pintar();
     }
-    ultimaPulsacionTab = { texto: entrada.value, cursor: entrada.selectionStart };
   };
   const enviar = pieza(form, 'button', 'Ejecutar', 'action');
   enviar.type = 'submit';
@@ -83,7 +85,6 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
     if (!comando) return;
     entrada.value = '';
     alEscribir('');
-    ultimaPulsacionTab = null;
     entrada.disabled = true;
     enviar.disabled = true;
     const espera = Math.min(280, 65 + comando.length * 3);
@@ -390,3 +391,4 @@ function corregirExamen(intentos, fallos, eventos = []) {
 }
 
 $('shortExam').onclick = () => { fx('talk'); abrirExamenCorto(); };
+
