@@ -274,6 +274,8 @@ const students = [
     coat: ['#69d3ef', '#3087d4', '#2b508d'],
     hair: ['#75372b', '#c76429', '#f5a335', '#ffdc70'],
   },
+  { x: 155, y: 310, coat: ['#df9afa', '#9658bc', '#563575'], hair: ['#1d2139', '#343754', '#626b91', '#9ea6cf'], bun: true },
+  { x: 405, y: 310, coat: ['#ffb56b', '#d97542', '#8e4050'], hair: ['#292038', '#604052', '#a76552', '#e3a06b'], phones: true },
 ].map((s) => ({ ...s, roll: 0, goal: 0, wave: -20 }));
 const active = () => students[caso.puesto];
 const skin = '#ffbf86',

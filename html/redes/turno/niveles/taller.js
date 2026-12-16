@@ -41,6 +41,9 @@
       orden: ['auto', 'manual'],
       final: 'En este puesto cambiaste el bloque de enp0s3 en /etc/network/interfaces. Comprobaste qué método quedó tras volver a arrancar.',
     },
+    { id: 'nm-dhcp', nombre: 'Leo', puesto: 1, gestor: 'nm', inicial: 'manual', entrada: 'El equipo de Leo quedó con una IP fija de otra práctica. Hoy debe recibir la configuración del router.', fija: 'Pon el perfil en DHCP, limpia los valores manuales y reactívalo.', auto: 'Pon el perfil en DHCP, limpia los valores manuales y reactívalo.', guias: { 'nmcli device status': 'Consulta el perfil activo.' }, orden: ['auto'], final: 'NetworkManager entrega ahora la configuración por DHCP.' },
+    { id: 'networkd-fija', nombre: 'Amina', puesto: 4, gestor: 'networkd', inicial: 'auto', entrada: 'Amina necesita una dirección reservada para que el servidor del taller pueda localizar su equipo.', fija: 'Crea el archivo .network con dirección, puerta de enlace y DNS; aparta el archivo DHCP y recarga.', auto: 'Configura DHCP en el archivo .network.', guias: { 'networkctl status enp0s3': 'Identifica el archivo aplicado.' }, orden: ['manual'], final: 'systemd-networkd aplica la IP reservada desde su archivo .network.' },
+    { id: 'interfaces-dhcp', nombre: 'Hugo', puesto: 5, gestor: 'interfaces', inicial: 'manual', entrada: 'Hugo se sienta en un puesto compartido; su tarjeta debe recibir una concesión automática.', fija: 'Usa iface enp0s3 inet dhcp y reinicia networking.', auto: 'Usa iface enp0s3 inet dhcp y reinicia networking.', guias: { 'cat /etc/network/interfaces': 'Aquí se define la interfaz.' }, orden: ['auto'], final: 'ifupdown configura la tarjeta mediante DHCP.' },
   ];
 
   const casos = familias.map((f) => ({
