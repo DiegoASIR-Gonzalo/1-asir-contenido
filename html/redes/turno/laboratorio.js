@@ -210,7 +210,7 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
   }, {
     borrador: maquina.borrador ?? '',
     alEscribir: (valor) => { maquina.borrador = valor; hooks.guardar(); },
-    completar: (texto, cursor) => completarOrden(escenario, datos, texto, cursor),
+    completar: (texto, cursor) => completarOrden(escenario, datos, texto, cursor, maquina),
   });
   const herramientas = pieza(box, 'div', '', 'labButtons');
   pieza(herramientas, 'small', 'Explora y abre los archivos desde la terminal: ls, cat y nano.', 'labNanoHelp');

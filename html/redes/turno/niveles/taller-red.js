@@ -31,6 +31,24 @@ const redTaller = (() => {
     }
     return [...set].sort((a, b) => a.localeCompare(b));
   };
+  const completarRuta = (maquina, cwd, prefijo, soloDirectorios = false) => {
+    const barra = prefijo.lastIndexOf('/');
+    const rutaEscrita = barra >= 0 ? prefijo.slice(0, barra + 1) : '';
+    const nombrePrefijo = barra >= 0 ? prefijo.slice(barra + 1) : prefijo;
+    const directorio = resolverRuta(cwd, rutaEscrita || '.');
+    const nombres = hijos(maquina, directorio);
+    if (nombrePrefijo.startsWith('.')) nombres.unshift('.', '..');
+    return [...new Set(nombres)]
+      .filter((nombre) => nombre.startsWith(nombrePrefijo))
+      .map((nombre) => {
+        const ruta = resolverRuta(directorio, nombre);
+        const esDir = nombre === '.' || nombre === '..' || (maquina.directorios || dirsBase).includes(ruta) ||
+          Object.keys(maquina.archivos).some((p) => p.startsWith(ruta + '/'));
+        return { nombre, esDir };
+      })
+      .filter((entrada) => !soloDirectorios || entrada.esDir)
+      .map(({ nombre, esDir }) => rutaEscrita + nombre + (esDir ? '/' : ''));
+  };
   const colorLS = (nombre, esDir) => esDir ? '\x1b[1;34m' + nombre + '/\x1b[0m' : nombre;
 
   function shell(maquina, entrada) {
@@ -262,9 +280,20 @@ const redTaller = (() => {
       (avisos.length ? '\n' + avisos.join('\n') : '\nnetwork-online.target: reached'), 'reinicio'];
   }
 
-  function sugerir(caso, anteriores = []) {
+  function sugerir(caso, anteriores = [], contexto = {}) {
     if (anteriores[0]?.toLowerCase() === 'sudo') anteriores = anteriores.slice(1);
     const comando = (anteriores[0] || '').toLowerCase();
+    const argumentos = anteriores.slice(1).filter((arg) => !arg.startsWith('-'));
+    const maquina = contexto.estado;
+    const prefijo = contexto.prefijo || '';
+    const cwd = maquina?.cwd || '/home/user';
+    const rutas = maquina && (
+      comando === 'cd' && argumentos.length === 0 ||
+      comando === 'ls' ||
+      ['cat', 'less', 'more', 'head', 'tail', 'nano', 'touch', 'mkdir', 'rm'].includes(comando) ||
+      ['cp', 'mv'].includes(comando) && argumentos.length < 2
+    );
+    if (rutas) return completarRuta(maquina, cwd, prefijo, comando === 'cd' || comando === 'mkdir');
     const comunes = ['help', 'pwd', 'cd', 'ls', 'cat', 'less', 'head', 'tail', 'nano', 'touch', 'mkdir', 'cp', 'mv', 'rm', 'ip', 'ping', 'dig', 'systemctl'];
     if (!comando) return comunes.concat(caso.gestor === 'nm' ? ['nmcli'] : caso.gestor === 'networkd' ? ['networkctl'] : ['ifup', 'ifdown']);
     if (['ls', 'cd'].includes(comando)) return dirsBase;
@@ -430,3 +459,4 @@ const redTaller = (() => {
     textoNetwork, textoInterfaces,
     rutas: { archivoDHCP, archivoFijo, archivoInterfaces, archivoDNS } };
 })();
+
