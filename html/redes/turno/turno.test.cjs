@@ -245,6 +245,10 @@ test('El taller permite explorar, respaldar y editar archivos desde la terminal'
   assert.equal(equipo.archivos[ruta], '');
   const completado = completarOrden(nivel, caso, 'nano /etc/systemd/network/10', 31);
   assert.match(completado.texto, /10-dhcp\.network/);
+  const relativa = completarOrden(nivel, caso, 'cd /etc/sys', 'cd /etc/sys'.length);
+  assert.match(relativa.texto, /\/etc\/systemd/);
+  const conSudo = completarOrden(nivel, caso, 'sudo nano /etc/systemd/network/20-', 'sudo nano /etc/systemd/network/20-'.length);
+  assert.match(conSudo.texto, /20-fija\.network/);
 });
 
 test('La shell virtual resuelve directorios, rutas relativas, permisos y borrado', () => {
