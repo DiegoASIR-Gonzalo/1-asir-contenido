@@ -525,12 +525,12 @@ const GRUPOS = [
     ]},
     { nombre:"fdisk", resumen:"Crear particiones", diapositivas:[
       { cast:"cast/particiones/fdisk1.cast",
-        exp:'<h3>Creando particiones</h3><p>Podemos crear particiones y tablas de particiones con este comando y de forma interactiva.</p>'},
-      { cast:"cast/particiones/fdisk2.cast",
-        exp:'<h3>Consultando las particiones</h3><p>Con la opción <code>p</code> podemos consultar cuantas particiones y de que tipo son las que tiene el disco.</p>',
+        exp:'<h3>Creando particiones</h3><p>Podemos crear particiones y tablas de particiones con este comando y de forma interactiva.</p>',
         mini:{ boton:"¿Y que sucede despues?", titulo:"Dándole formato",
                cast:'cast/particiones/fdisk_mkfs.cast',
                exp:'<h3>Se le da formato</h3><p>Despues de crear las particiones con <code>fdisk</code> tenemos que especificar que tipo de gestor de archivos se va a usar, para ello usamos la herramienta <code>mkfs</code> especificando la partición.</p>' } },
+      { cast:"cast/particiones/fdisk2.cast",
+        exp:'<h3>Consultando las particiones</h3><p>Con la opción <code>p</code> podemos consultar cuantas particiones y de que tipo son las que tiene el disco.</p>'},
     ]},
   ]}
 ];
