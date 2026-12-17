@@ -1,5 +1,5 @@
 {"version": 2, "width": 80, "height": 26, "timestamp": 1797497670, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}}
-[4.110734, "o", "\u001b[H\u001b[2J\u001b]0;debian@debian-diegom: ~\u0007\u001b[01;32mdebian@debian-diegom\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
+[4.110734, "o", "\u001b[H\u001b[2J\u001b]0;debian@debian-user: ~\u0007\u001b[01;32mdebian@debian-user\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
 [6.558673, "o", "s"]
 [7.082335, "o", "u"]
 [7.18421, "o", "d"]
@@ -28,7 +28,7 @@
 [16.190242, "o", "n"]
 [16.755805, "o", "t"]
 [17.022758, "o", "\r\n\u001b[?2004l\r"]
-[17.227311, "o", "\u001b[?2004h\u001b]0;debian@debian-diegom: ~\u0007\u001b[01;32mdebian@debian-diegom\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
+[17.227311, "o", "\u001b[?2004h\u001b]0;debian@debian-user: ~\u0007\u001b[01;32mdebian@debian-user\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
 [19.18543, "o", "l"]
 [20.447719, "o", "s"]
 [22.062648, "o", "\b\u001b[K"]
@@ -55,4 +55,4 @@
 [30.874336, "o", "\r\n\u001b[?2004l\r"]
 [30.878246, "o", "touch: cannot touch '/mnt/hola.txt'"]
 [30.878597, "o", ": Read-only file system\r\n"]
-[30.879593, "o", "\u001b[?2004h\u001b]0;debian@debian-diegom: ~\u0007\u001b[01;32mdebian@debian-diegom\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
+[30.879593, "o", "\u001b[?2004h\u001b]0;debian@debian-user: ~\u0007\u001b[01;32mdebian@debian-user\u001b[00m:\u001b[01;34m~\u001b[00m$ "]

@@ -1,5 +1,5 @@
 {"version": 2, "width": 80, "height": 26, "timestamp": 1797497894, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}}
-[2.549322, "o", "\u001b[H\u001b[2J\u001b]0;debian@debian-diegom: ~\u0007\u001b[01;32mdebian@debian-diegom\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
+[2.549322, "o", "\u001b[H\u001b[2J\u001b]0;debian@debian-user: ~\u0007\u001b[01;32mdebian@debian-user\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
 [4.741271, "o", "s"]
 [4.878161, "o", "u"]
 [4.955921, "o", "d"]
@@ -17,7 +17,7 @@
 [8.441713, "o", "n"]
 [8.520767, "o", "t"]
 [8.777143, "o", "\r\n\u001b[?2004l\r"]
-[8.829083, "o", "\u001b[?2004h\u001b]0;debian@debian-diegom: ~\u0007\u001b[01;32mdebian@debian-diegom\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
+[8.829083, "o", "\u001b[?2004h\u001b]0;debian@debian-user: ~\u0007\u001b[01;32mdebian@debian-user\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
 [10.428685, "o", "sudo umount /mnt"]
 [10.567823, "o", "\b\b\b\b\b\b\b\b\b\b\b\b\b\b\b\bexit\u001b[K"]
 [10.956216, "o", "\b\b\b\bsudo mkfs.ext4 /dev/vdb"]
@@ -41,4 +41,4 @@
 [15.563902, "o", "0/8\b\b\b"]
 [15.600896, "o", "   \b\b\b"]
 [15.661226, "o", "done\r\n\r\n"]
-[15.670797, "o", "\u001b[?2004h\u001b]0;debian@debian-diegom: ~\u0007\u001b[01;32mdebian@debian-diegom\u001b[00m:\u001b[01;34m~\u001b[00m$ "]
+[15.670797, "o", "\u001b[?2004h\u001b]0;debian@debian-user: ~\u0007\u001b[01;32mdebian@debian-user\u001b[00m:\u001b[01;34m~\u001b[00m$ "]

@@ -520,7 +520,7 @@ const GRUPOS = [
       { cast:"cast/particiones/mkfs1.cast",
         exp:'<h3>Creando sistema de ficheros</h3><p>Cuando tenemos un disco o dispositivo que queremos usar pero es la primera vez que lo vamos a usar, tendremos que crear un sistema de archivos.</p><p>Para ello tenemos este comando que nos permite convertirlo en multiples formatos como:<ul><li>FAT (12, 16, 32)</li><li>exFAT</li><li>ext (2, 3 ,4)</li><li>NTFS</li><li>Muchos mas...</li></p>',
         mini:{ boton:"¿Y para los formatos de FAT?", titulo:"Formatos de FAT",
-               cast:'cast/tema2/sed/lineas/sedlin3.cast',
+               cast:'cast/particiones/mkfs_fat.cast',
                exp:'<h3>FAT</h3><p>Para formatear el dispositivo en FAT tendríamos que usar la opción <code>-F</code>, ademas de poner si queremos FAT12, FAT16 o FAT32.</p>' } },
     ]},
   ]}
