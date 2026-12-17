@@ -859,6 +859,23 @@
     .christmas-hero .search-empty { color: #f4d8e4; }
     .christmas-hero .btn-primary { background: #e5e8ff; color: #252c50; }
     .christmas-hero .hero-cta { align-items: center; }
+    :is(.card, .hub-tree-resource).resource-featured {
+      border: 1px solid transparent;
+      background: linear-gradient(var(--bg), var(--bg)) padding-box,
+        linear-gradient(115deg, #ed789e, #f3c86d 30%, #61cead 57%, #7795f7 80%, #bd85ef) border-box;
+    }
+    :is(.card, .hub-tree-resource).resource-featured:hover {
+      background: linear-gradient(var(--surface), var(--surface)) padding-box,
+        linear-gradient(115deg, #ed789e, #f3c86d 30%, #61cead 57%, #7795f7 80%, #bd85ef) border-box;
+    }
+    .resource-star {
+      display: inline-block; margin-inline-start: .35em; color: #966300; font-size: .9em;
+    }
+    @media (prefers-color-scheme: dark) { .resource-star { color: #ffd37b; } }
+    .christmas-tree {
+      position: absolute; inset: auto max(8%, calc(50% - 510px)) 1.2rem auto;
+      width: clamp(120px, 16vw, 210px); height: auto; pointer-events: none;
+    }
     .snow-toggle {
       cursor: pointer; font-family: inherit; color: #e0e6f7;
       background: #ffffff0a; border: 1px solid #ffffff30;
@@ -920,6 +937,7 @@
     }
     @media (max-width: 700px) {
       .christmas-hero { padding: 3.6rem 1.25rem 10rem; }
+      .christmas-tree { width: 116px; right: 50%; bottom: .7rem; transform: translateX(50%); }
       .winter-landscape { width: 170%; max-width: none; left: -35%; height: 175px; }
       .winter-ornament { width: 65px; height: 115px; opacity: .65; }
       .winter-ornament-left { left: -12px; }
@@ -927,7 +945,7 @@
       .christmas-hero .eyebrow { font-size: .7rem; letter-spacing: .08em; }
     }
     @media (prefers-reduced-motion: reduce) { .snowfall { display: none; } .snowflake { animation: none; } }
-    @media print { .snowfall, .snow-toggle, .winter-ornament, .winter-lights { display: none !important; } }
+    @media print { .snowfall, .snow-toggle, .winter-ornament, .winter-lights, .christmas-tree { display: none !important; } }
   </style>
 </head>
 <body>
@@ -1017,6 +1035,29 @@
         <span>Pausar nieve</span>
       </button>
     </div>
+
+    <svg class="christmas-tree" viewBox="0 0 192 208" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="christmas-fir" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#489b7d"/><stop offset="1" stop-color="#143f49"/>
+        </linearGradient>
+        <radialGradient id="christmas-star-glow">
+          <stop stop-color="#ffdc8c" stop-opacity=".75"/><stop offset="1" stop-color="#ffdc8c" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="96" cy="193" rx="82" ry="12" fill="#192d49" opacity=".28"/>
+      <rect x="88" y="156" width="17" height="32" rx="3" fill="#865c56"/>
+      <path d="M96 35 143 98h-20l36 44h-23l40 37H16l40-37H33l36-44H49z" fill="url(#christmas-fir)" stroke="#255b59" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M96 35 72 91l24-10 34 8zM73 105l-24 29 47-8 42 5-18-20-24 7zM62 149l-30 22 64-9 63 8-20-17-44 4z" fill="#c1e7d7" opacity=".28"/>
+      <path d="M73 83q20 13 49 1M60 121q35 17 74-1M45 155q47 19 100 0" fill="none" stroke="#ffe0a2" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="96" cy="27" r="28" fill="url(#christmas-star-glow)"/>
+      <path d="m96 12 4.5 9.5 10.5 1.5-7.5 7.5 2 10.5-9.5-5-9.5 5 2-10.5-7.5-7.5 10.5-1.5z" fill="#ffe5a7"/>
+      <g fill="#f3a4b9"><circle cx="103" cy="69" r="5"/><circle cx="73" cy="113" r="5"/><circle cx="133" cy="147" r="5"/></g>
+      <g fill="#b5d7ff"><circle cx="86" cy="96" r="4"/><circle cx="116" cy="111" r="5"/><circle cx="61" cy="152" r="5"/></g>
+      <g fill="#ffda91"><circle cx="96" cy="139" r="5"/><circle cx="111" cy="171" r="4"/><circle cx="78" cy="169" r="4"/></g>
+      <rect x="39" y="175" width="35" height="19" rx="3" fill="#cb7795"/><path d="M55 175v19m-16-12h35" stroke="#ffe2a5" stroke-width="3"/>
+      <rect x="118" y="172" width="29" height="22" rx="3" fill="#778bcc"/><path d="M132 172v22m-14-14h29" stroke="#ffe2a5" stroke-width="3"/>
+    </svg>
 
     <svg class="winter-landscape" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
@@ -1204,9 +1245,9 @@
         <div class="topic-title">General</div>
         <div class="topic-content">
           <div class="grid">
-          <a class="card" href="html/iso/linux-terminal.html">
+          <a class="card resource-featured" href="html/iso/linux-terminal.html" aria-label="Atajos y Comandos (destacado)">
             <span class="icon"><svg><use href="#i-tool"/></svg></span>
-            <span class="card-body"><strong>Atajos y Comandos</strong><small>Atajos y comandos utiles.</small></span>
+            <span class="card-body"><strong><span class="resource-name">Atajos y Comandos</span> <span class="resource-star" aria-hidden="true">★</span></strong><small>Atajos y comandos útiles.</small></span>
             <span class="arrow">→</span>
           </a>
           <!--
@@ -1355,9 +1396,9 @@
         <div class="topic-title">Tema 3 · TCP/IP</div>
         <div class="topic-content">
           <div class="grid">
-          <a class="card" href="html/redes/turno.html">
+          <a class="card resource-featured" href="html/redes/turno.html" aria-label="Turno de mañana (destacado)">
             <span class="icon"><svg><use href="#i-play"/></svg></span>
-            <span class="card-body"><strong>Turno de mañana</strong><small>Dos casos de Redes en un aula de pixel art. Practica con Windows y Debian.</small></span>
+            <span class="card-body"><strong><span class="resource-name">Turno de mañana</span> <span class="resource-star" aria-hidden="true">★</span></strong><small>Dos casos de Redes en un aula de pixel art. Practica con Windows y Debian.</small></span>
             <span class="arrow">→</span>
           </a>
           <a class="card" href="pdfs/redes/ResumenTema3.pdf">
@@ -1678,7 +1719,7 @@
           const topic = { id: node.id || subject.id + '-' + slug(name), name, node, title, index };
           node.id = topic.id;
           topic.resources = [...node.querySelectorAll('.card')].map(card => {
-            const name = (card.querySelector('strong') || card).textContent.trim();
+            const name = (card.querySelector('.resource-name') || card.querySelector('strong') || card).textContent.trim();
             return { id: card.id || topic.id + '-' + slug((card.dataset.quiz || card.dataset.anim || card.dataset.src || card.getAttribute('href')) + '-' + name),
               name, node: card };
           });
@@ -1815,7 +1856,13 @@
               const link = selectedButton(button('', () => r.node.click(), { className: 'hub-button hub-tree-resource' }), s, t, r);
               link.dataset.focusKey = r.id;
               const icon = r.node.querySelector('.icon'); if (icon) link.append(icon.cloneNode(true));
-              link.append(make('span', { textContent: r.name })); resources.append(link);
+              const label = make('span', { textContent: r.name });
+              if (r.node.classList.contains('resource-featured')) {
+                link.classList.add('resource-featured');
+                link.setAttribute('aria-label', r.node.getAttribute('aria-label'));
+                label.append(r.node.querySelector('.resource-star').cloneNode(true));
+              }
+              link.append(label); resources.append(link);
             });
           });
         });
