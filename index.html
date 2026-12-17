@@ -860,15 +860,17 @@
     .christmas-hero .btn-primary { background: #e5e8ff; color: #252c50; }
     .christmas-hero .hero-cta { align-items: center; }
     /* Resplandor de los recursos destacados. Ajusta la intensidad cambiando
-       el porcentaje de luz o la distancia del halo (19px). */
+       el porcentaje de luz o la distancia del halo (30px). */
     :is(.card, .hub-tree-resource).resource-featured {
       --featured-light: #b87916;
-      box-shadow: 0 0 19px color-mix(in srgb, var(--featured-light) 31%, transparent),
-        inset 0 0 22px color-mix(in srgb, var(--featured-light) 10%, transparent);
+      box-shadow: 0 0 12px 3px color-mix(in srgb, var(--featured-light) 65%, transparent),
+        0 0 30px 6px color-mix(in srgb, var(--featured-light) 45%, transparent),
+        inset 0 0 25px color-mix(in srgb, var(--featured-light) 18%, transparent);
     }
     :is(.card, .hub-tree-resource).resource-featured:is(:hover, :focus-visible) {
-      box-shadow: 0 0 24px color-mix(in srgb, var(--featured-light) 44%, transparent),
-        inset 0 0 22px color-mix(in srgb, var(--featured-light) 12%, transparent);
+      box-shadow: 0 0 16px 4px color-mix(in srgb, var(--featured-light) 80%, transparent),
+        0 0 36px 8px color-mix(in srgb, var(--featured-light) 55%, transparent),
+        inset 0 0 25px color-mix(in srgb, var(--featured-light) 23%, transparent);
     }
     .resource-star {
       display: inline-block; margin-inline-start: .35em; color: #966300; font-size: .9em;
