@@ -867,6 +867,8 @@
         0 0 30px 6px color-mix(in srgb, var(--featured-light) 45%, transparent),
         inset 0 0 25px color-mix(in srgb, var(--featured-light) 18%, transparent);
     }
+    /* Las tarjetas destacadas ocupan toda la fila de su apartado. */
+    .grid > .card.resource-featured { grid-column: 1 / -1; }
     :is(.card, .hub-tree-resource).resource-featured:is(:hover, :focus-visible) {
       box-shadow: 0 0 16px 4px color-mix(in srgb, var(--featured-light) 80%, transparent),
         0 0 36px 8px color-mix(in srgb, var(--featured-light) 55%, transparent),
