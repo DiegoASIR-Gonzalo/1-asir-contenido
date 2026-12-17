@@ -859,19 +859,24 @@
     .christmas-hero .search-empty { color: #f4d8e4; }
     .christmas-hero .btn-primary { background: #e5e8ff; color: #252c50; }
     .christmas-hero .hero-cta { align-items: center; }
+    /* Resplandor de los recursos destacados. Ajusta la intensidad cambiando
+       el porcentaje de luz o la distancia del halo (19px). */
     :is(.card, .hub-tree-resource).resource-featured {
-      border: 1px solid transparent;
-      background: linear-gradient(var(--bg), var(--bg)) padding-box,
-        linear-gradient(115deg, #ed789e, #f3c86d 30%, #61cead 57%, #7795f7 80%, #bd85ef) border-box;
+      --featured-light: #b87916;
+      box-shadow: 0 0 19px color-mix(in srgb, var(--featured-light) 31%, transparent),
+        inset 0 0 22px color-mix(in srgb, var(--featured-light) 10%, transparent);
     }
-    :is(.card, .hub-tree-resource).resource-featured:hover {
-      background: linear-gradient(var(--surface), var(--surface)) padding-box,
-        linear-gradient(115deg, #ed789e, #f3c86d 30%, #61cead 57%, #7795f7 80%, #bd85ef) border-box;
+    :is(.card, .hub-tree-resource).resource-featured:is(:hover, :focus-visible) {
+      box-shadow: 0 0 24px color-mix(in srgb, var(--featured-light) 44%, transparent),
+        inset 0 0 22px color-mix(in srgb, var(--featured-light) 12%, transparent);
     }
     .resource-star {
       display: inline-block; margin-inline-start: .35em; color: #966300; font-size: .9em;
     }
-    @media (prefers-color-scheme: dark) { .resource-star { color: #ffd37b; } }
+    @media (prefers-color-scheme: dark) {
+      :is(.card, .hub-tree-resource).resource-featured { --featured-light: #ffd37b; }
+      .resource-star { color: #ffd37b; }
+    }
     .christmas-tree {
       position: absolute; inset: auto max(8%, calc(50% - 510px)) 1.2rem auto;
       width: clamp(120px, 16vw, 210px); height: auto; pointer-events: none;
@@ -1245,6 +1250,12 @@
         <div class="topic-title">General</div>
         <div class="topic-content">
           <div class="grid">
+          <!-- Cómo destacar otra tarjeta
+               1. Busca su enlace y cambia class="card" por class="card resource-featured".
+                  Con eso se activa el resplandor también en la vista Explorador.
+               2. Si quieres una estrella, copia el span resource-star del título de abajo
+                  y deja el texto del título dentro del span resource-name.
+               3. Guarda index.html y recarga la página. -->
           <a class="card resource-featured" href="html/iso/linux-terminal.html" aria-label="Atajos y Comandos (destacado)">
             <span class="icon"><svg><use href="#i-tool"/></svg></span>
             <span class="card-body"><strong><span class="resource-name">Atajos y Comandos</span> <span class="resource-star" aria-hidden="true">★</span></strong><small>Atajos y comandos útiles.</small></span>
@@ -1859,8 +1870,9 @@
               const label = make('span', { textContent: r.name });
               if (r.node.classList.contains('resource-featured')) {
                 link.classList.add('resource-featured');
-                link.setAttribute('aria-label', r.node.getAttribute('aria-label'));
-                label.append(r.node.querySelector('.resource-star').cloneNode(true));
+                link.setAttribute('aria-label', r.name + ' (destacado)');
+                const star = r.node.querySelector('.resource-star');
+                if (star) label.append(star.cloneNode(true));
               }
               link.append(label); resources.append(link);
             });
