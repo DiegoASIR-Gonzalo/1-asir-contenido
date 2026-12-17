@@ -521,7 +521,16 @@ const GRUPOS = [
         exp:'<h3>Creando sistema de ficheros</h3><p>Cuando tenemos un disco o dispositivo que queremos usar pero es la primera vez que lo vamos a usar, tendremos que crear un sistema de archivos.</p><p>Para ello tenemos este comando que nos permite convertirlo en multiples formatos como:<ul><li>FAT (12, 16, 32)</li><li>exFAT</li><li>ext (2, 3 ,4)</li><li>NTFS</li><li>Muchos mas...</li></p>',
         mini:{ boton:"¿Y para los formatos de FAT?", titulo:"Formatos de FAT",
                cast:'cast/particiones/mkfs_fat.cast',
-               exp:'<h3>FAT</h3><p>Para formatear el dispositivo en FAT tendríamos que usar la opción <code>-F</code>, ademas de poner si queremos FAT12, FAT16 o FAT32.</p>' } },
+               exp:'<h3>FAT</h3><p>Para formatear el dispositivo en FAT tendríamos que usar la opción <code>-F</code>, además de poner si queremos FAT12, FAT16 o FAT32.</p>' } },
+    ]},
+    { nombre:"fdisk", resumen:"Crear particiones", diapositivas:[
+      { cast:"cast/particiones/fdisk1.cast",
+        exp:'<h3>Creando particiones</h3><p>Podemos crear particiones y tablas de particiones con este comando y de forma interactiva.</p>'},
+      { cast:"cast/particiones/fdisk2.cast",
+        exp:'<h3>Consultando las particiones</h3><p>Con la opción <code>p</code> podemos consultar cuantas particiones y de que tipo son las que tiene el disco.</p>',
+        mini:{ boton:"¿Y que sucede despues?", titulo:"Dándole formato",
+               cast:'cast/particiones/fdisk_mkfs.cast',
+               exp:'<h3>Se le da formato</h3><p>Despues de crear las particiones con <code>fdisk</code> tenemos que especificar que tipo de gestor de archivos se va a usar, para ello usamos la herramienta <code>mkfs</code> especificando la partición.</p>' } },
     ]},
   ]}
 ];
