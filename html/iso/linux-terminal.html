@@ -981,7 +981,7 @@ async function pintar(){
   });
   if (activo) activo.scrollIntoView({ block: 'nearest' });
   $('titulo-ventana').textContent = 'usuario@linux: ~ — ' + cm.nombre;
-  $('contador').textContent = (s === 0 ? 'Explicación' : 'Ejemplo ' + s) + ' · ' + (s + 1) + ' / ' + cm.diapositivas.length;
+  $('contador').textContent = (s + 1) + ' / ' + cm.diapositivas.length;
   $('ant').disabled = s === 0; $('sig').disabled = s === cm.diapositivas.length - 1;
   $('explicacion').innerHTML = dia.exp || '';
   const zona = document.querySelector('.principal');

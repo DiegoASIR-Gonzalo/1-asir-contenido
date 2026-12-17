@@ -1,0 +1,11 @@
+{"version": 2, "width": 80, "height": 26, "timestamp": 1797497759, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}}
+[0.0218, "o", "\u001b[?2004h\u001b[38;5;245m┌─(\u001b[1;38;5;46musuario\u001b[38;5;245m-\u001b[1;38;5;51mdebian-326\u001b[38;5;245m)-[\u001b[1;38;5;141m~\u001b[38;5;245m]\u001b[38;5;245m\r\r\n└─\u001b[1;38;5;46m❯ \u001b[0m"]
+[1.175354, "o", "l"]
+[1.303293, "o", "s"]
+[1.575308, "o", "b"]
+[1.71909, "o", "l"]
+[1.943324, "o", "k"]
+[2.439115, "o", "\r\n\u001b[?2004l\r"]
+[2.452607, "o", "NAME   MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS\r\nsda      8:0    0 238,5G  0 disk \r\n├─sda1   8:1    0   487M  0 part /boot/efi\r\n├─sda2   8:2    0   977M  0 part /boot"]
+[2.453527, "o", "\r\n├─sda3   8:3    0   3,8G  0 part [SWAP]\r\n├─sda4   8:4    0  90,4G  0 part /\r\n└─sda5   8:5    0 142,8G  0 part /home\r\nsdb      8:16   0 931,5G  0 disk \r\n└─sdb1   8:17   0 931,5G  0 part /media/usuario/445E-5153\r\nsr0     11:0    1  1024M  0 rom  \r\n"]
+[2.467665, "o", "\u001b[?2004h\u001b[38;5;245m┌─(\u001b[1;38;5;46musuario\u001b[38;5;245m-\u001b[1;38;5;51mdebian-326\u001b[38;5;245m)-[\u001b[1;38;5;141m~\u001b[38;5;245m]\u001b[38;5;245m\r\r\n└─\u001b[1;38;5;46m❯ \u001b[0m"]

@@ -516,5 +516,12 @@ const GRUPOS = [
       { fichero:"fstab.txt",
         exp:'<h3>El fichero de montajes</h3><p>Aquí se muestran todos los dispositivos y rutas que estan montadas en el sistema, es digamos un archivo de configuración que indica cómo deben montarse en el sistema los discos.</p>' },
     ]},
+    { nombre:"mkfs", resumen:"Crear un sistema de archivo", diapositivas:[
+      { cast:"cast/particiones/mkfs1.cast",
+        exp:'<h3>Creando sistema de ficheros</h3><p>Cuando tenemos un disco o dispositivo que queremos usar pero es la primera vez que lo vamos a usar, tendremos que crear un sistema de archivos.</p><p>Para ello tenemos este comando que nos permite convertirlo en multiples formatos como:<ul><li>FAT (12, 16, 32)</li><li>exFAT</li><li>ext (2, 3 ,4)</li><li>NTFS</li><li>Muchos mas...</li></p>',
+        mini:{ boton:"¿Y para los formatos de FAT?", titulo:"Formatos de FAT",
+               cast:'cast/tema2/sed/lineas/sedlin3.cast',
+               exp:'<h3>FAT</h3><p>Para formatear el dispositivo en FAT tendríamos que usar la opción <code>-F</code>, ademas de poner si queremos FAT12, FAT16 o FAT32.</p>' } },
+    ]},
   ]}
 ];
