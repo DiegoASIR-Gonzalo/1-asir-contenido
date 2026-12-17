@@ -70,7 +70,8 @@ const GLOBOS_ACTIVOS = true;
 // Con tuberías o cadenas (a | b, a && b, a; b) el globo describe cada comando por separado.
 const FUNCION_COMANDOS = {
   ls:       "Lista el contenido de una carpeta.",
-  grep:     "Para buscar partes de un fichero o texto."
+  grep:     "Para buscar partes de un fichero o texto.",
+  mount:    "Montar sistemas de ficheros."
 };
 
 const GRUPOS = [
@@ -492,5 +493,28 @@ const GRUPOS = [
                cast:'cast/tema2/sed/lineas/sedlin3.cast',
                exp:'<h3>Expresiones regulares</h3><p>Con expresiones regulares podremos sustituir líneas tambien.</p>' } },
     ]}
+  ]},
+  
+  { titulo:"Sistemas de ficheros", tema:"Tema 2", comandos:[
+    { nombre:"mount", resumen:"Montar dispositivos", diapositivas:[
+      { cast:"cast/particiones/mount1.cast",
+        exp:'<h3>Como montar un dispositivo</h3><p>Para montar un dispositivo siempre usaremos <code>mount</code> con la sintaxis <code>"ruta en el sistema del dispositivo" "donde lo queremos montar"</code></p>' },
+      { cast:"cast/particiones/mount2.cast",
+        exp:'<h3>Montando en solo lectura</h3><p>La opción <code>-r</code> nos permite montar un dispositivo en solo lectura, util cuando no queremos modificar nada.</p>' }
+    ]},
+    { nombre:"lsblk", resumen:"Listar los discos", diapositivas:[
+      { cast:"cast/particiones/lsblk1.cast",
+        exp:'<h3>Listando dispositivos</h3><p>Para listar dispositivos podemos usar este comando simple y podremos ver que es lo que tenemos y sus nombres técnicos.</p>' },
+      { cast:"cast/particiones/lsblk2.cast",
+        exp:'<h3>Ver tambien UUID</h3><p>La opción <code>-f</code> nos permite ver los UUID de los dispositivos.</p>' }
+    ]},
+    { nombre:"blkid", resumen:"Listar por UUID", diapositivas:[
+      { cast:"cast/particiones/blkid1.cast",
+        exp:'<h3>Listando por UUID</h3><p>Es una forma de ver los dispositivos que tenemos, ya que unicamente podremos ver su UUID.</p><p><b>NOTA</b>: Tenemos que usarlo con <code>sudo</code>, si no no podremos usar el comando.</p>' },
+    ]},
+    { nombre:"fstab", resumen:"Fichero de arranque de montajes", diapositivas:[
+      { fichero:"fstab.txt",
+        exp:'<h3>El fichero de montajes</h3><p>Aquí se muestran todos los dispositivos y rutas que estan montadas en el sistema, es digamos un archivo de configuración que indica cómo deben montarse en el sistema los discos.</p>' },
+    ]},
   ]}
 ];

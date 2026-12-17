@@ -74,6 +74,7 @@
   .mini-sin-exp .mini-cuerpo{grid-template-columns:minmax(0,1fr)}
   .mini-term{display:flex;flex-direction:column;min-width:0;min-height:180px;background:var(--term);color:var(--term-txt)}
   .mini-pantalla{flex:1;overflow:auto;padding:16px 18px;font:15px/1.55 "Ubuntu Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+  .mini-pie[hidden]{display:none}
   .mini-pie{flex:none;display:flex;justify-content:flex-end;padding:8px 12px;border-top:1px solid color-mix(in srgb,var(--term-txt) 20%,transparent)}
   .mini-rep{font:inherit;font-size:13px;font-weight:700;color:var(--term-txt);background:color-mix(in srgb,var(--term-txt) 12%,transparent);
     border:1px solid color-mix(in srgb,var(--term-txt) 25%,transparent);padding:5px 12px;border-radius:8px;cursor:pointer}
@@ -187,6 +188,13 @@
     const prompt = ruta => (typeof promptHtml === 'function' ? promptHtml(ruta) : '$ ');
     if (typeof ocultarGlobo === 'function') ocultarGlobo();
 
+    // Fichero del proyecto (visor-fichero.js): sin terminal ni botón "Repetir"
+    VisorFichero.limpiar(p);
+    btnRepetir.parentElement.hidden = !!def.fichero;
+    p.setAttribute('aria-label', def.fichero ? VisorFichero.nombre(def.fichero) : 'Terminal simulada');
+    p.tabIndex = 0;
+    if (def.fichero) { await VisorFichero.pintar(def.fichero, p, vivo); return; }
+
     // Grabación de asciinema: { cast:"clave-o-ruta", maxPausa, tiempo:"real", cmds }
     if (def.cast) {
       p.innerHTML = '';
@@ -243,8 +251,8 @@
     if (!lista.length || !zona) return;
     const fila = nuevo('div', 'mini-acciones');
     lista.forEach((def, i) => {
-      const hayComando = def.cast || def.cmd || (Array.isArray(def.pasos) && def.pasos.length);
-      if (!hayComando) { console.warn('Mini-panel: el elemento ' + (i + 1) + ' de "mini" necesita cmd, pasos o cast; se ignora.'); return; }
+      const hayComando = def.fichero || def.cast || def.cmd || (Array.isArray(def.pasos) && def.pasos.length);
+      if (!hayComando) { console.warn('Mini-panel: el elemento ' + (i + 1) + ' de "mini" necesita cmd, pasos, cast o fichero; se ignora.'); return; }
       const b = nuevo('button', 'mini-btn');
       b.type = 'button';
       b.setAttribute('aria-haspopup', 'dialog');

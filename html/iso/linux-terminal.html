@@ -81,7 +81,10 @@
   .items{overflow:hidden} /* recorta los subapartados mientras se pliegan con desvanecimiento */
   .item{display:flex;justify-content:space-between;gap:8px;align-items:baseline;width:100%;text-align:left;
     background:none;border:0;color:#fff;font:inherit;padding:7px 10px 7px 22px;border-radius:6px;cursor:pointer}
-  .item small{color:#c0bfbc;font-size:12px;white-space:nowrap}
+  .item small{color:#c0bfbc;font-size:12px;white-space:nowrap;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right}
+  .item code{flex:none}
+  .item small span{display:inline-block}
+  .item small.desliza{text-overflow:clip}
   .item:hover{background:rgba(255,255,255,.08)}
   .item.activo{background:var(--acento)}
   .item.activo small{color:#fff}
@@ -663,6 +666,9 @@
 <!-- Mini-panel de ejemplo: botón en la explicación que abre un panel con un comando simulado (campo "mini" en ejemplos.js). Debe ir ANTES del script principal. -->
 <script src="mini-panel.js"></script>
 
+<!-- Ejemplos que muestran un fichero del proyecto (campo "fichero" en ejemplos.js). Debe ir ANTES del script principal. -->
+<script src="visor-fichero.js"></script>
+
 <!-- Datos de las actividades (ver instrucciones dentro del archivo). Debe ir ANTES del script principal.
      Si las repartes en varios archivos, añade aquí un <script src="..."> por cada uno; su orden decide el orden del panel. -->
 <script src="actividades.js"></script>
@@ -743,6 +749,41 @@ grupos.forEach((gr, gi) => {
   });
   bloquesLat.push({ gr, det, items });
   $('lateral').appendChild(det);
+});
+
+// Descripciones que no caben en el panel: se desplazan poco a poco, se desvanecen al final y vuelven a empezar.
+const DESLIZA_PX_S = 25, DESLIZA_PAUSA = 1500, DESLIZA_FUNDIDO = 500;   // EDITABLE: velocidad (px/s) y tiempos (ms)
+const animDesc = new WeakMap();
+function ajustarDesc(small){
+  const texto = small.firstElementChild, previa = animDesc.get(small);
+  const d = small.clientWidth ? Math.ceil(texto.offsetWidth - small.clientWidth) : 0;
+  if (previa && previa.d === d) return;
+  if (previa){ previa.anim.cancel(); animDesc.delete(small); }
+  small.classList.remove('desliza');
+  if (d <= 0) return;
+  if (reducido){ small.title = texto.textContent; return; }   // sin movimiento: puntos suspensivos y texto completo al pasar el ratón
+  small.classList.add('desliza');
+  const mover = d / DESLIZA_PX_S * 1000, total = DESLIZA_PAUSA * 2 + mover + DESLIZA_FUNDIDO * 2;
+  const en = ms => ms / total, ini = 'translateX(0)', fin = 'translateX(' + -d + 'px)';
+  const corte = en(total - DESLIZA_FUNDIDO);
+  const anim = texto.animate([
+    { transform: ini, opacity: 1, offset: 0 },
+    { transform: ini, opacity: 1, offset: en(DESLIZA_PAUSA) },
+    { transform: fin, opacity: 1, offset: en(DESLIZA_PAUSA + mover) },
+    { transform: fin, opacity: 1, offset: en(DESLIZA_PAUSA * 2 + mover) },
+    { transform: fin, opacity: 0, offset: corte },
+    { transform: ini, opacity: 0, offset: corte },     // vuelve al principio mientras no se ve
+    { transform: ini, opacity: 1, offset: 1 }
+  ], { duration: total, iterations: Infinity });
+  animDesc.set(small, { d, anim });
+}
+// Se recalcula solo al desplegar grupos, cambiar de pestaña, buscar o redimensionar
+const vigiaDesc = new ResizeObserver(cambios => cambios.forEach(c => ajustarDesc(c.target.closest('small'))));
+document.querySelectorAll('#lateral .item small').forEach(small => {
+  const span = document.createElement('span');
+  span.textContent = small.textContent;
+  small.replaceChildren(span);
+  vigiaDesc.observe(small); vigiaDesc.observe(span);
 });
 
 // Temas del panel lateral: cada grupo de ejemplos.js puede llevar  tema:"Nombre". Salen pestañas bajo el buscador y la
@@ -942,8 +983,21 @@ async function pintar(){
   $('titulo-ventana').textContent = 'usuario@linux: ~ — ' + cm.nombre;
   $('contador').textContent = (s === 0 ? 'Explicación' : 'Ejemplo ' + s) + ' · ' + (s + 1) + ' / ' + cm.diapositivas.length;
   $('ant').disabled = s === 0; $('sig').disabled = s === cm.diapositivas.length - 1;
-  $('explicacion').innerHTML = dia.exp;
+  $('explicacion').innerHTML = dia.exp || '';
+  const zona = document.querySelector('.principal');
+  zona.classList.toggle('con-fichero', !!dia.fichero);
+  zona.classList.toggle('sin-exp', !!dia.fichero && !dia.exp && !dia.mini);
+  VisorFichero.limpiar($('pantalla'));
   if (window.MiniPanel) MiniPanel.montar(dia, $('explicacion'));   // botón(es) "mini" de la diapositiva (mini-panel.js)
+
+  // Diapositiva sin terminal: muestra un fichero del proyecto { fichero:"ruta", exp:"..." }
+  if (dia.fichero){
+    ocultarGlobo();
+    $('titulo-ventana').textContent = 'usuario@linux: ' + (dia.titulo || VisorFichero.nombre(dia.fichero)) + ' — ' + cm.nombre;
+    $('anuncio').textContent = 'Fichero ' + VisorFichero.nombre(dia.fichero) + ', diapositiva ' + (s + 1) + ' de ' + cm.diapositivas.length + '.';
+    await VisorFichero.pintar(dia.fichero, $('pantalla'), () => mio === turno);
+    return;
+  }
 
   // Diapositiva con grabación de asciinema: { cast:"clave-o-ruta", maxPausa:0.8, exp:"..." }
   if (dia.cast){
