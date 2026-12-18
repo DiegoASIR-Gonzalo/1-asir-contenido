@@ -32,43 +32,14 @@ function construirVia() {
   }
 }
 
-// Rótulo de la propia estación, con letras de cinco píxeles de altura.
-const letrasTren = {
-  C:'111100100100111', I:'111010010010111', U:'101101101101111',
-  D:'110101101101110', A:'010101111101101', M:'1000111011101011000110001',
-  P:'110101110100100', S:'111100111001111',
-};
-function cartelTren(x,y,texto) {
-  at(x,y,()=>{
-    for(const d of [-1,1]) {
-      r(d*26-1,-5,3,12,ink);
-      r(d*26,-4,1,9,'#a8a8b8');
-      r(d*26-3,6,7,2,ink);
-    }
-    r(-37,-20,75,18,ink);
-    r(-35,-18,71,14,'#234463');
-    r(-34,-18,69,1,'#589496');
-    let xx=-31;
-    for(const letra of texto) {
-      const bits=letrasTren[letra], w=bits.length/5;
-      for(let j=0;j<bits.length;j++) if(bits[j]==='1') r(xx+2*(j%w),-16+2*Math.floor(j/w),2,2,'#fff2b3');
-      xx+=2*w+2;
-    }
-    const flecha=round(sin(t*4));
-    line(25+flecha,-15,29+flecha,-11,'#ffb839',2);
-    line(29+flecha,-11,25+flecha,-7,'#ffb839',2);
-    r(20+flecha,-11,9,2,'#ffb839');
-  });
-}
-
 function sobreTrenCampus(x,y) {
   const dy=y-viaCampus(x);
   const [cx,cy]=rotuloCampus();
   return (x>=382 && x<=555 && dy>=-46 && dy<=17) ||
-    (Math.abs(x-cx)<=39 && y>=cy-22 && y<=cy+8);
+    (Math.abs(x-cx)<=47 && y>=cy-22 && y<=cy+8);
 }
 
-function cocheCampus(x, primero) {
+function cocheCampus(x, primero, a) {
   const y=viaCampus(x)-10;
   at(x,y,()=>{
     block(0,0,72,22,3,'#211d37bb','#282342','#282342');
@@ -85,8 +56,8 @@ function cocheCampus(x, primero) {
         const X=-22+a+i, Y=11+(a+i)/2;
         r(X,Y-28,1,12,ink);
         if(i>0 && i<(a===63?5:8)) {
-          r(X,Y-27,1,9,'#3b6481');
-          r(X,Y-27,1,4,'#8bd8de');
+          r(X,Y-27,1,9,a.foco?'#eca359':'#3b6481');
+          r(X,Y-27,1,4,a.foco?'#fff5b4':'#8bd8de');
           if(i<5) r(X,Y-24-i,1,2,'#d8ffea');
         }
       }
@@ -98,9 +69,13 @@ function cocheCampus(x, primero) {
     for(let i=0;i<15;i++) {
       const X=3+i,Y=24+i/2;
       r(X,Y-28,1,23,ink);
-      if(Math.abs(i-7)>1+4*puertasTren) {
+      if(Math.abs(i-7)>=round(6*a.apertura)) {
         r(X,Y-27,1,21,'#dd4938');r(X,Y-25,1,9,'#345170');
-      } else r(X,Y-9,1,2,'#ffbf57');
+      } else {
+        r(X,Y-26,1,18,a.foco?'#a16a49':'#383355');
+        r(X,Y-26,1,2,a.foco?'#fffcae':'#ffce74');
+        r(X,Y-9,1,2,'#ffbf57');
+      }
     }
     for(const a of [-12,34]) {
       oval(a,19+(a+12)/2,4,4,ink);oval(a,19+(a+12)/2,2,2,'#797893');
@@ -125,16 +100,22 @@ function cocheCampus(x, primero) {
 }
 
 function trenCampus() {
-  const x=406+avanceTren;
-  cocheCampus(x,false);
-  cocheCampus(x+76,true);
+  const a=estadoAnden(0);
+  const x=406+a.avance;
+  cocheCampus(x,false,a);
+  cocheCampus(x+76,true,a);
+  if(a.foco) {
+    for(const puerta of [416,492]) {
+      const y=viaCampus(puerta)+7;
+      poly('#ffe47888',puerta-5,y-3,puerta+6,y+2,puerta-4,y+11,puerta-20,y+3);
+    }
+  }
 }
 
-function sobreTrenPuerto(x,y) {
+function sobreTrenPuerto(x,y,cx) {
   const dy=y-alturaVia();
-  return paradasPuerto().some(cx =>
-    (Math.abs(x-cx)<84 && dy>=-27 && dy<=6) ||
-    (Math.abs(x-cx)<39 && dy>=-53 && dy<=-22));
+  return (Math.abs(x-cx)<86 && dy>=-30 && dy<=16) ||
+    (Math.abs(x-(cx-51))<=47 && dy>=-60 && dy<=-28);
 }
 function trenPuerto(x0,w) {
   const y=alturaVia();
@@ -143,8 +124,25 @@ function trenPuerto(x0,w) {
   }
   r(x0,y+2,w,10,ink);r(x0,y+3,w,2,'#e49874');
   for(const cx of paradasPuerto()) {
-    cartelTren(cx,y-31,'CAMPUS');
-    tranvia(cx+80+avanceTren,y,puertasTren);
+    const a=estadoAnden(cx);
+    if(cx+90+Math.max(a.avance,0)<x0 || cx-90+Math.min(a.avance,0)>x0+w) continue;
+    // Andén con marquesina de luz cálida sobre el agua.
+    cartelTren(cx-51,y-36,a);
+    tranvia(cx+80+a.avance,y,a.apertura,a.foco);
+    r(cx-87,y+3,175,14,ink);
+    r(cx-85,y+4,171,8,'#a66e72');
+    for(let i=-84;i<84;i+=8) {
+      r(cx+i,y+4,6,2,'#ffce68');
+      r(cx+i,y+8,1,4,'#7e5266');
+    }
+    for (const d of [-1,1]) {
+      r(cx+d*81,y-18,2,22,ink);
+      oval(cx+d*81,y-20,8,8,'#ffbd563b');
+      r(cx+d*81-2,y-23,6,7,ink);
+      r(cx+d*81-1,y-22,4,5,'#ffef9e');
+    }
+    if(a.foco) poly('#ffed976b',a.x-5,y-2,a.x+5,y-2,a.x+16,y+12,a.x-16,y+12);
+    personalAnden(a);
   }
 }
 
@@ -180,34 +178,70 @@ async function recorridoTren(cambiar) {
   telon.hidden=false;
   document.body.classList.add('enTren');
   try {
-    const parada=enCiudad ? paradaCercana() : 480;
-    const focoY=enCiudad ? Math.min(alturaVia()-65, 560-campus.height/2) : 106;
-    await animar(1140,p=>{
-      const camara=Math.min(1,p*2.7);
-      const f=camara*camara*(3-2*camara);
-      puertasTren=1-clamp(p*4,0,1);
-      avanceTren=245*Math.pow(clamp((p-.23)/.77,0,1),2);
-      mapX=origen+(parada-origen)*f+avanceTren*.62;
-      mapY=altura+(focoY-altura)*f+(enCiudad?0:avanceTren*.31);
-      tunel(.5*clamp((p-.59)/.41,0,1));
+    const parada=anden.parada;
+    const puerta=posicionAnden(parada);
+    const focoX=puerta.x-10, focoY=puerta.piesY-18;
+    const zoom=1.48;
+    const acercar=p=>{ campus.style.transform='scale('+(1+(zoom-1)*p)+')'; };
+    const aperturaInicial=anden.apertura;
+    // Se acerca primero a la persona para que el silbido y la subida se vean
+    // incluso al viajar con el teclado desde el otro extremo del mapa.
+    anden.fase='preparar';
+    anden.tiempo=0;
+    await animar(Math.abs(origen-focoX)>400?700:350,p=>{
+      anden.tiempo=p;
+      const f=curvaAnden(p);
+      mapX=origen+(focoX-origen)*f;
+      mapY=altura+(focoY-altura)*f;
+      puertasTren=aperturaInicial+(1-aperturaInicial)*f;
+      acercar(f);
+    });
+    anden.fase='subir';
+    anden.tiempo=0;
+    fx('silbatoTren');
+    await animar(1550,p=>{ anden.tiempo=p*1.55; });
+    anden.fase='salida';
+    fx('puertasTren');
+    await animar(320,p=>{ puertasTren=1-curvaAnden(p); });
+    fx('marchaTren');
+    await animar(920,p=>{
+      avanceTren=245*p*p;
+      mapX=focoX+avanceTren*.62;
+      mapY=focoY+(enCiudad?0:avanceTren*.31);
+      acercar(1-.55*curvaAnden(p));
+      tunel(.5*clamp((p-.49)/.51,0,1));
     });
     cambiar();
     const destino=mapX, finalY=mapY;
-    const estacion=enCiudad ? paradaCercana() : 480;
-    const focoDestino=enCiudad ? Math.min(alturaVia()-65, 560-campus.height/2) : 106;
-    await animar(1330,p=>{
-      const avance=1-Math.pow(1-Math.min(1,p/.81),2);
-      const f=clamp((p-.33)/.67,0,1);
-      const encuadre=f*f*(3-2*f);
-      avanceTren=-210*(1-avance);
-      mapX=destino+(estacion-destino+avanceTren*.42)*(1-encuadre);
-      mapY=finalY+(focoDestino-finalY)*(1-encuadre);
-      puertasTren=clamp((p-.81)/.19,0,1);
-      tunel(.5+.5*clamp(p/.37,0,1));
+    anden.parada=enCiudad ? paradaCercana() : 0;
+    anden.fase='llegada';
+    const fin=posicionAnden(anden.parada);
+    await animar(1100,p=>{
+      avanceTren=-210*(1-p)*(1-p);
+      mapX=fin.x-10+avanceTren*.42;
+      mapY=fin.piesY-18+(enCiudad?0:avanceTren*.21);
+      acercar(.45+.55*curvaAnden(p));
+      tunel(.5+.5*clamp(p/.5,0,1));
+    });
+    fx('puertasTren');
+    await animar(270,p=>{ puertasTren=curvaAnden(p); });
+    anden.fase='bajar';
+    anden.tiempo=0;
+    await animar(990,p=>{
+      anden.tiempo=p*.99;
+      const f=pasoAnden(p,.2,1);
+      mapX=fin.x-10+(destino-fin.x+10)*f;
+      mapY=fin.piesY-18+(finalY-fin.piesY+18)*f;
+      acercar(1-f);
     });
   } finally {
     avanceTren=0;
     puertasTren=1;
+    anden.parada=null;
+    anden.fase='espera';
+    prepararAnden();
+    anden.apertura=1;
+    campus.style.transform='';
     mapFrame();
     telon.hidden=true;
     document.body.classList.remove('enTren');

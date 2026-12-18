@@ -148,6 +148,44 @@ function audioStart() {
 function fx(key) {
   if (!ac || !effects || !sound) return;
   const time = ac.currentTime;
+  if (key === 'campanaTren') {
+    for (const [j,nota] of [86,93].entries()) {
+      tone(fxBus,nota,time+j*.12,.58,.063,'sine');
+      tone(fxBus,nota+12,time+j*.12,.21,.012,'sine');
+    }
+    return;
+  }
+  if (key === 'silbatoTren') {
+    // Dos notas de aire con una breve subida de tono.
+    for(const [offset,duracion] of [[0,.12],[.16,.33]]) {
+      const cuando=time+offset;
+      const voz=ac.createOscillator(), volumen=ac.createGain();
+      voz.frequency.setValueAtTime(1160,cuando);
+      voz.frequency.linearRampToValueAtTime(1540,cuando+.047);
+      voz.frequency.linearRampToValueAtTime(1420,cuando+duracion);
+      volumen.gain.setValueAtTime(.0001,cuando);
+      volumen.gain.linearRampToValueAtTime(.068,cuando+.018);
+      volumen.gain.exponentialRampToValueAtTime(.0001,cuando+duracion);
+      voz.connect(volumen).connect(fxBus);
+      voz.start(cuando);
+      voz.stop(cuando+duracion);
+      noise(cuando,duracion,.033,2600);
+    }
+    return;
+  }
+  if (key === 'puertasTren') {
+    noise(time,.24,.14,1400);
+    noise(time+.23,.07,.17,580);
+    tone(fxBus,47,time+.23,.12,.085);
+    return;
+  }
+  if (key === 'marchaTren') {
+    for (const d of [0,.23,.4,.54,.66,.77]) {
+      noise(time+d,.07,.09,950);
+      tone(fxBus,38+d*12,time+d,.14,.065);
+    }
+    return;
+  }
   if (key === 'agua') {
     for (let i = 0; i < 10; i++) noise(time + i * .12, .23, .09, 1900 + i * 260);
     return;

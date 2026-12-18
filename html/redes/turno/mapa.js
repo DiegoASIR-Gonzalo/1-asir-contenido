@@ -107,6 +107,7 @@ function mostrarDestinos() {
   }
 }
 function showCampus() {
+  prepararAnden();
   turn++;
   finishText();
   index = -1;
@@ -357,7 +358,7 @@ function cambiarMundo(nivel) {
   showCampus();
 }
 
-async function viajarMundo() {
+async function viajarMundo(parada=enCiudad ? paradaCercana() : 0) {
   if (viajeActivo || phase !== 'map') return;
   viajeActivo = true;
   desplazamiento = mapDrag = null;
@@ -371,9 +372,14 @@ async function viajarMundo() {
     cambiarMundo(destino);
   };
   try {
-    fx('tren');
-    if (quiet) cambiar();
-    else await recorridoTren(cambiar);
+    if (quiet) {
+      fx('tren');
+      cambiar();
+    } else {
+      campanaAnden();
+      anden.parada=parada;
+      await recorridoTren(cambiar);
+    }
   } finally {
     viajeActivo = false;
     if (nivelDeURL() !== escenario) recuperarRuta();
