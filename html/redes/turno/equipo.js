@@ -257,7 +257,6 @@ function completar() {
     $('matches').textContent = repetida ? opciones.join('   ') : 'Pulsa Tab otra vez para ver las opciones.';
   }
 }
-$('complete').hidden = !escenario.sugerir;
 $('complete').onmousedown = (e) => e.preventDefault();
 $('complete').onclick = completar;
 $('cmd').oninput = () => {

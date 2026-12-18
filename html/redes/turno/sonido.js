@@ -76,10 +76,28 @@ function musicaDiagnostico(n, noche) {
     if (nota) tone(musicBus, nota, when, .42, .038, 'sine');
   }
 }
+// El tren y el puerto comparten el motivo. El turno nocturno baja de octava.
+function musicaCiudad(n) {
+  const nocturno = escenario.id === 'vecinos' && phase === 'tablero';
+  const bajo = [50, 45, 47, 43][Math.floor(n/8)%4];
+  const k = n%8;
+  if (k === 0 || k === 5) tone(musicBus, bajo-12, when, 1.1, .12, 'sine');
+  if (k === 2 || k === 6) {
+    for (const [i, salto] of [7,14,19].entries()) tone(musicBus, bajo+salto, when+i*.035, .56, .035);
+  }
+  const nota = [74,0,76,78,0,81,0,0, 76,0,0,73,71,0,69,0, 71,0,74,0,78,0,81,83, 81,0,78,76,0,74,0,0][n%32];
+  if (nota) tone(musicBus, nota-(nocturno?12:0), when, nocturno ? .82 : .4, .048, 'sine');
+  if (!nocturno && k%2) noise(when,.04,.027,3500);
+}
 function schedule() {
   if (!ac || ac.state !== 'running') return;
   if (when < ac.currentTime) when = ac.currentTime + 0.04;
   while (when < ac.currentTime + 0.19) {
+    if (enCiudad) {
+      musicaCiudad(beat++);
+      when += escenario.id === 'vecinos' && phase === 'tablero' ? .34 : .258;
+      continue;
+    }
     if (escenario.diagnostico && phase !== 'map') {
       const noche = escenario.id === 'guardia';
       musicaDiagnostico(beat++, noche);
@@ -151,6 +169,8 @@ function fx(key) {
   }
   const seq = {
     talk: [75, 79],
+    tren: [62, 69, 74, 81],
+    barco: [43, 43, 50],
     next: [69, 76],
     ok: [71, 76, 80],
     finish: [62, 66, 69, 74, 78, 81],

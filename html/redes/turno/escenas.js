@@ -38,7 +38,8 @@ function scene(state) {
     lobby = state === 'lobby',
     pc = state === 'pc';
   $('campus').hidden = $('mapActions').hidden = $('campusRoute').hidden = !map;
-  $('room').hidden = map;
+  $('room').hidden = map || state === 'tablero';
+  $('tablero').hidden = state !== 'tablero';
   $('pins').hidden = $('pick').hidden = $('camera').hidden = !lobby;
   $('goMap').hidden = !lobby;
   $('backCampus').hidden = map;
@@ -46,7 +47,7 @@ function scene(state) {
   $('reset').hidden = map || lobby;
   $('choose').hidden = map;
   $('help').textContent = map
-    ? 'Arrastra para recorrer el patio o elige un edificio. Puedes entrar al nivel o abrir su examen corto.'
+    ? 'Arrastra el mapa para explorar el campus. Toca el tren junto al aula 01 o pulsa T para ir a la ciudad.'
     : 'Arrastra para mover la cámara. Usa H o el ojo para descubrir objetos. Pulsa Esc para levantarte y N para abrir el cuaderno.';
   document.body.classList.toggle('map', map);
   document.body.classList.toggle('case', !map && !lobby);
@@ -57,6 +58,12 @@ function scene(state) {
   $('note').hidden = true;
   $('hour').textContent = hora();
   $('chatChoices').replaceChildren();
+  if (enCiudad && map) $('help').textContent = 'Arrastra para recorrer el puerto. Toca una sede para entrar. Toca el tren del muelle o pulsa T para volver al campus.';
+  if (state === 'tablero') {
+    $('backRoom').hidden = true;
+    $('help').textContent = 'N abre tus apuntes. Esc vuelve a la ciudad. El progreso se guarda con cada paso.';
+    return;
+  }
   if (index < 0) return;
   const p = part();
   p.fase = state;
@@ -114,6 +121,7 @@ function next() {
   }
 }
 function start(i) {
+  if (escenario.tablero) return abrirTablero(i);
   index = i;
   caso = casos[i];
   turn++;
@@ -161,7 +169,7 @@ function restart() {
     'p',
     '¿Empezar de nuevo con ' +
       caso.nombre +
-      '? Se reiniciarán sus pruebas y el repaso final. Conservarás tus apuntes y el resto del aula.',
+      '? Se reiniciarán sus pruebas y el repaso final. Conservarás tus apuntes y los demás casos.',
   );
   boton(paper, 'Seguir como estaba', () => sheet.close(), 'action');
   boton(paper, 'Reiniciar este caso', () => {

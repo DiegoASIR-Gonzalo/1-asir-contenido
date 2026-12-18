@@ -14,6 +14,7 @@
     <script defer src="./turno/niveles/diagnostico.js"></script>
     <script defer src="./turno/niveles/oficina.js"></script>
     <script defer src="./turno/niveles/guardia.js"></script>
+    <script defer src="./turno/niveles/ciudad.js"></script>
     <script defer src="./turno/partida.js"></script>
     <script defer src="./turno/iconos.js"></script>
     <script defer src="./turno/arte/pixel.js"></script>
@@ -23,6 +24,9 @@
     <script defer src="./turno/arte/campus.js"></script>
     <script defer src="./turno/arte/salas.js"></script>
     <script defer src="./turno/arte/anexos.js"></script>
+    <script defer src="./turno/arte/ciudad.js"></script>
+    <script defer src="./turno/arte/central.js"></script>
+    <script defer src="./turno/arte/tren.js"></script>
     <script defer src="./turno/mapa.js"></script>
     <script defer src="./turno/camara.js"></script>
     <script defer src="./turno/sonido.js"></script>
@@ -31,6 +35,7 @@
     <script defer src="./turno/escenas.js"></script>
     <script defer src="./turno/equipo.js"></script>
     <script defer src="./turno/laboratorio.js"></script>
+    <script defer src="./turno/central.js"></script>
     <script defer src="./turno/inicio.js"></script>
   </head>
   <body>
@@ -38,7 +43,7 @@
       id="room"
       aria-label="Aula en pixel art. Pulsa las persianas, los equipos, las plantas y las sillas para interactuar."
     ></canvas>
-    <canvas id="campus" aria-label="Mapa del instituto. Arrastra para recorrer el patio."></canvas>
+    <canvas id="campus" tabindex="0" aria-keyshortcuts="T Enter" aria-label="Mapa del instituto. Arrastra para recorrer el patio."></canvas>
     <div id="shade"></div>
     <nav id="campusRoute" hidden aria-label="Edificios del instituto"></nav>
     <div id="mapActions" class="mapActions" hidden>
@@ -60,6 +65,22 @@
     <button id="goMap" class="action returnMap" aria-label="Volver al mapa" hidden>
       <span data-icon="fold"></span><span>Mapa</span>
     </button>
+    <section id="tablero" hidden aria-label="Centro de operaciones">
+      <div class="central">
+        <div class="estacion">
+          <div id="maqueta">
+            <canvas id="redPixel" width="432" height="200"></canvas>
+            <div id="mandos"></div>
+          </div>
+          <div id="consola"></div>
+        </div>
+        <aside id="encargo" class="frame"></aside>
+        <nav class="pieRed">
+          <button id="volverCiudad" class="action returnMap"><span data-icon="fold"></span>Ciudad</button>
+          <button id="profeRed" class="plate">Pedir ayuda al profe</button>
+        </nav>
+      </div>
+    </section>
     <header>
       <button class="plate" id="place" title="Cambiar caso">
         <span data-icon="pc"></span><span><span id="number"></span><span id="aula"></span></span>

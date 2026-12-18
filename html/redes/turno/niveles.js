@@ -26,7 +26,7 @@ function registrarNivel(nivel) {
     for (const paso of caso.pasos) {
       exigir(paso.id && !pasos.has(paso.id), 'Paso sin ID o duplicado: ' + paso.titulo);
       pasos.add(paso.id);
-      const tipo = [paso.pruebas, paso.opciones, paso.comparar, paso.aplicar, paso.web, paso.laboratorio].filter(Boolean);
+      const tipo = [paso.pruebas, paso.opciones, paso.comparar, paso.aplicar, paso.web, paso.laboratorio, paso.tablero].filter(Boolean);
       exigir(tipo.length === 1, 'Se espera una acción en ' + paso.titulo);
       if (paso.laboratorio) {
         exigir(nivel.laboratorio && paso.ficha && paso.pregunta && paso.pista, 'Encargo de red incompleto: ' + paso.id);
@@ -81,7 +81,7 @@ function registrarNivel(nivel) {
 }
 
 function guiaCaso(caso) {
-  const ordenes = new Map(caso.pasos.some((p) => p.laboratorio) ? Object.entries(caso.guia?.ordenes ?? {}) : []);
+  const ordenes = new Map(caso.pasos.some((p) => p.laboratorio || p.tablero) ? Object.entries(caso.guia?.ordenes ?? {}) : []);
   for (const paso of caso.pasos) {
     for (const [, pregunta, , comando] of paso.pruebas ?? []) {
       if (!ordenes.has(comando)) ordenes.set(comando, caso.guia?.ordenes?.[comando] ?? pregunta);

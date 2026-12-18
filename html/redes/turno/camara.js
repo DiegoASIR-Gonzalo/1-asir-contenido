@@ -79,6 +79,11 @@ function draw(now) {
     t += dt;
     if (t - teacherStop > 2.6) teacherTime += dt;
   }
+  if (phase === 'tablero') {
+    animarTablero();
+    requestAnimationFrame(draw);
+    return;
+  }
   if (phase === 'map') {
     mapFrame();
     requestAnimationFrame(draw);

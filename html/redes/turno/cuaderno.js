@@ -35,11 +35,11 @@ function libro() {
       'h3',
       n.nombre + ' · ' + (saved(n) ? 'Resuelto' : p.iniciado ? n.pasos[p.paso].titulo : 'Pendiente'),
     );
-    if (!p.iniciado) pieza(paper, 'p', 'Acércate a su mesa para hablar.');
+    if (!p.iniciado) pieza(paper, 'p', escenario.tablero ? 'Encargo pendiente.' : 'Acércate a su mesa para hablar.');
     else {
       const d = document.createElement('details');
       paper.append(d);
-      pieza(d, 'summary', 'Conversación con ' + n.nombre);
+      pieza(d, 'summary', escenario.tablero ? 'Parte de trabajo' : 'Conversación con ' + n.nombre);
       pieza(d, 'p', n.inicio);
       for (const k of p.charla) {
         pieza(d, 'strong', n.charla[k][0]);
@@ -55,9 +55,10 @@ function libro() {
       pieza(d, 'summary', 'Órdenes probadas');
       pieza(d, 'pre', [...new Set(p.hist)].join('\n'));
     }
+    if (escenario.tablero && bloqueado(n)) return;
     boton(
       paper,
-      saved(n) ? 'Ver resumen de ' + n.nombre : (p.iniciado ? 'Retomar con ' : 'Hablar con ') + n.nombre,
+      escenario.tablero ? 'Abrir ' + n.nombre : saved(n) ? 'Ver resumen de ' + n.nombre : (p.iniciado ? 'Retomar con ' : 'Hablar con ') + n.nombre,
       () => {
         sheet.close();
         navigate(i);

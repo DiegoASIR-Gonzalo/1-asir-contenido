@@ -71,3 +71,11 @@ El resumen del nivel usa el historial de la partida. Usa `guia.ordenes` en cada 
 ## Comprobar cambios
 
 Desde la raíz del repositorio ejecuta `node --test html/redes/turno/turno.test.cjs`. Las pruebas leen los niveles registrados en el HTML y comprueban los comandos de solución. En el navegador prueba también el recorrido con pistas, cambia de puesto, recarga y termina el repaso.
+
+## Ciudad del Río · niveles 05 y 06
+
+Toca el tren junto al aula 01 para ir a la ciudad y el tren del muelle para volver. La tecla T permite hacer el mismo viaje. El dibujo y las zonas de interacción están en [arte/tren.js](arte/tren.js). El campo `mundo` de cada nivel filtra sus edificios en `mapa.js`. Los niveles del campus conservan sus identificadores y sus partidas. La ciudad tiene su propio escenario en [arte/ciudad.js](arte/ciudad.js).
+
+Para añadir un encargo, inserta un objeto en `encargosRutas` o `vecinos` en [niveles/ciudad.js](niveles/ciudad.js). Dale un ID estable. Escribe la introducción, las consultas con sus variantes y las acciones en orden. `despacho` calcula el siguiente salto por prefijo y métrica total. `cable` enlaza fichas con tomas, `sello` aplica una dirección en el recorrido NAT y `decidir` pide interpretar un resultado. Hay tres tomas por panel. Los datos son ficticios y las consultas no salen del navegador.
+
+[central.js](central.js) gestiona los controles, el examen corto y la ayuda. [arte/central.js](arte/central.js) dibuja cada escena. Solo se guardan las respuestas confirmadas, el borrador y las capturas. Las animaciones se reconstruyen al entrar. El examen corto es independiente del progreso.
