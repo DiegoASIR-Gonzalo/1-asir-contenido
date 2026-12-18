@@ -114,16 +114,22 @@ function construirCiudad() {
   g=antes;
 }
 
-function tranvia(x,y,puertas=0) {
+function tranvia(x,y,puertas=0,iluminado=false) {
   at(x,y,()=>{
     for(let i=0;i<3;i++) at(-i*54,0,()=>{
       r(-53,-3,58,3,ink);
       for(const a of [-43,-10]) oval(a,0,4,4,ink);
       r(-51,-21,50,21,ink);r(-49,-22,46,3,'#ffde94');
       r(-49,-19,46,16,'#db5547');r(-49,-16,46,9,'#313457');
-      for(let j=-47;j<-4;j+=8) r(j,-15,6,6,j%3?'#ffd27d':'#83c6ca');
+      for(let j=-47;j<-4;j+=8) r(j,-15,6,6,iluminado?'#fffac5':j%3?'#ffd27d':'#83c6ca');
       r(-49,-6,46,2,'#ffd894');r(-18,-17,9,14,'#963952');r(-17,-15,7,8,'#5e83a5');
-      if (puertas>0) r(-14-3*puertas,-16,6*puertas,13,ink);
+      if (puertas>0) {
+        const ancho=round(6*puertas);
+        r(-14-ancho,-18,ancho*2,16,ink);
+        r(-14-ancho,-17,ancho*2,13,iluminado?'#a26743':'#423755');
+        r(-14-ancho,-17,ancho*2,2,iluminado?'#fffcd4':'#ffbb69');
+        r(-14-ancho,-4,ancho*2,2,'#ffd688');
+      }
       r(-3,-8,3,4,'#fffcb1');
     });
   });
@@ -182,13 +188,13 @@ function pintarCiudad(dx,dy,W,H) {
 }
 function posBarco() { return (t*16+325)%1560-200; }
 function objetoCiudad(x,y) {
-  if(sobreTrenPuerto(x,y)) return 'tren';
+  if(trenEn(x,y)!==null) return 'tren';
   if(Math.abs(x-posBarco())<36 && Math.abs(y-247)<14) return 'barco';
   if(y<191 && y>-16 && Math.abs(x-320)<(y<98?37:92)) return 'rutas';
   if(y<191 && y>50 && Math.abs(x-838)<103) return 'vecinos';
 }
-function tocarCiudad(objeto) {
-  if(objeto==='tren') viajarMundo();
+function tocarCiudad(objeto,x,y) {
+  if(objeto==='tren') viajarMundo(trenEn(x,y));
   else if(objeto==='barco') { bocina=t; fx('barco'); }
   else if(objeto) accederNivel(objeto);
 }

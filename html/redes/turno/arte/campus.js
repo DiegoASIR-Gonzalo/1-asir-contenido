@@ -417,6 +417,7 @@ function buildCampus() {
   g = prev;
 }
 function sizeMap() {
+  enfocarAnden(null);
   const w = innerWidth,
     h = innerHeight;
   mapScale = Math.max(w / 810, h / 690, Math.min(w / 602, h / 338));
@@ -462,6 +463,7 @@ function centrarEdificio(id) {
 }
 
 function mapFrame() {
+  actualizarAnden();
   if (desplazamiento) {
     const { inicio, x, y, destino } = desplazamiento;
     const p = quiet ? 1 : Math.min(1, (performance.now() - inicio) / 950);
@@ -566,7 +568,9 @@ function mapFrame() {
   animarAnexos();
   sprites.sort((a, b) => a.y - b.y).forEach((sprite) => sprite.paint());
   // El cartel del andén queda delante de las ramas también en vertical.
-  cartelTren(...rotuloCampus(), 'CIUDAD');
+  const estacion=estadoAnden(0);
+  cartelTren(...rotuloCampus(), estacion);
+  personalAnden(estacion);
   for (const [x, y] of [
     [74, 303],
     [50, 316],
@@ -608,37 +612,46 @@ function sobreInstituto(x, y) {
 campus.onpointerdown = (e) => {
   if (viajeActivo) return;
   desplazamiento = null;
+  const x=mapX+(e.clientX-innerWidth/2)/mapScale, y=mapY+(e.clientY-innerHeight/2)/mapScale;
+  enfocarAnden(trenEn(x,y));
   campus.setPointerCapture(e.pointerId);
   mapDrag = { x: e.clientX, y: e.clientY, a: mapX, b: mapY };
 };
 campus.onpointermove = (e) => {
   const x = (e.clientX - innerWidth / 2) / mapScale + mapX,
     y = (e.clientY - innerHeight / 2) / mapScale + mapY;
+  const parada=trenEn(x,y);
+  if (!mapDrag && !desplazamiento) enfocarAnden(parada);
   campus.style.cursor = mapDrag
     ? 'grabbing'
     : enCiudad ? (objetoCiudad(x, y) ? 'pointer' : 'grab')
-    : sobreTrenCampus(x, y) || Math.abs(x - 320) < 130 && y > 35 && y < 231 || sobreInstituto(x, y) || anexoEn(x, y) || objetoPatio(x, y)
+    : parada!==null || Math.abs(x - 320) < 130 && y > 35 && y < 231 || sobreInstituto(x, y) || anexoEn(x, y) || objetoPatio(x, y)
       ? 'pointer'
       : 'grab';
   if (!mapDrag) return;
   const u = e.clientX - mapDrag.x,
     v = e.clientY - mapDrag.y;
   if (Math.abs(u) + Math.abs(v) < 5) return;
+  enfocarAnden(null);
   mapDrag.moved = true;
   mapX = clamp(mapDrag.a - u / mapScale, 245, enCiudad ? 915 : 2210);
   mapY = clamp(mapDrag.b - v / mapScale, 105, enCiudad ? 184 : 240);
 };
-campus.onpointercancel = () => (mapDrag = null);
+campus.onpointerleave = campus.onblur = () => enfocarAnden(null);
+campus.onpointercancel = () => { mapDrag=null; enfocarAnden(null); };
+campus.onfocus = () => {
+  if(campus.matches(':focus-visible')) enfocarAnden(enCiudad ? paradaCercana() : 0);
+};
 campus.onpointerup = (e) => {
   if (mapDrag && !mapDrag.moved) {
     const x = (e.clientX - innerWidth / 2) / mapScale + mapX,
       y = (e.clientY - innerHeight / 2) / mapScale + mapY;
     if (enCiudad) {
-      tocarCiudad(objetoCiudad(x, y));
+      tocarCiudad(objetoCiudad(x, y),x,y);
       mapDrag = null;
       return;
     }
-    if (sobreTrenCampus(x, y)) {
+    if (trenEn(x,y)!==null) {
       mapDrag = null;
       viajarMundo();
       return;

@@ -364,3 +364,33 @@ test('Ciudad · al salir se conservan el cable conectado, la consulta y el borra
   assert.equal(copia.puestos[0].draft,'ipcon');
   assert.equal(api.reiniciarNivel(nivel,copia).puestos[0].hechos.length,0);
 });
+
+test('Andenes · el maquinista, la flecha y el panel permiten viajar en ambos tamaños de mapa', () => {
+  for (const [width, height] of [[602,338],[319,690]]) {
+    for (const enCiudad of [false,true]) {
+      const ctx = vm.createContext({campus: {width,height}, enCiudad, t: 0, quiet: false, viajeActivo: false,
+        clamp: (x,a,b) => Math.max(a,Math.min(x,b))});
+      for (const archivo of ['arte/tren.js','arte/anden.js']) vm.runInContext(leer(archivo),ctx);
+      const api = vm.runInContext('({trenEn, estadoAnden, rotuloCampus, alturaVia, paradasPuerto, anden})',ctx);
+      for (const cx of enCiudad ? api.paradasPuerto() : [0]) {
+        const a = api.estadoAnden(cx);
+        assert.equal(api.trenEn(a.piesX,a.piesY-12),cx);
+        assert.equal(api.trenEn(a.x,a.y-40),cx);
+        const cartel = enCiudad ? [cx-51,api.alturaVia()-44] : api.rotuloCampus();
+        assert.equal(api.trenEn(...cartel),cx);
+        assert.equal(api.trenEn(a.x,a.y-8),cx);
+        assert.equal(api.trenEn(a.x,a.y+80),null);
+        Object.assign(api.anden,{parada:cx,fase:'subir',tiempo:.23});
+        assert.equal(api.estadoAnden(cx).gesto,'silbato');
+        api.anden.tiempo=.71;
+        assert.equal(api.estadoAnden(cx).gesto,'guardar');
+        api.anden.tiempo=1.2;
+        assert.equal(api.estadoAnden(cx).gesto,'pasos');
+        api.anden.fase='salida';
+        assert.equal(api.estadoAnden(cx).visible,false);
+        api.anden.fase='bajar';
+        assert.equal(api.estadoAnden(cx).gesto,'saludo');
+      }
+    }
+  }
+});

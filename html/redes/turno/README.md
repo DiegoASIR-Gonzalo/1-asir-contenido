@@ -74,7 +74,7 @@ Desde la raíz del repositorio ejecuta `node --test html/redes/turno/turno.test.
 
 ## Ciudad del Río · niveles 05 y 06
 
-Toca el tren junto al aula 01 para ir a la ciudad y el tren del muelle para volver. La tecla T permite hacer el mismo viaje. El dibujo y las zonas de interacción están en [arte/tren.js](arte/tren.js). El campo `mundo` de cada nivel filtra sus edificios en `mapa.js`. Los niveles del campus conservan sus identificadores y sus partidas. La ciudad tiene su propio escenario en [arte/ciudad.js](arte/ciudad.js).
+Toca el tren junto al aula 01 para ir a la ciudad y el tren del muelle para volver. La tecla T permite hacer el mismo viaje. [arte/tren.js](arte/tren.js) coordina el viaje, la cámara y las puertas. [arte/anden.js](arte/anden.js) define las poses del personal, los letreros, las llamadas y las zonas de interacción. Las coordenadas de la puerta son comunes al dibujo y a la detección de toques. Los sonidos de la estación están en [sonido.js](sonido.js). El campo `mundo` de cada nivel filtra sus edificios en `mapa.js`. Los niveles del campus conservan sus identificadores y sus partidas. La ciudad tiene su propio escenario en [arte/ciudad.js](arte/ciudad.js).
 
 Para añadir un encargo, inserta un objeto en `encargosRutas` o `vecinos` en [niveles/ciudad.js](niveles/ciudad.js). Dale un ID estable. Escribe la introducción, las consultas con sus variantes y las acciones en orden. `despacho` calcula el siguiente salto por prefijo y métrica total. `cable` enlaza fichas con tomas, `sello` aplica una dirección en el recorrido NAT y `decidir` pide interpretar un resultado. Hay tres tomas por panel. Los datos son ficticios y las consultas no salen del navegador.
 
