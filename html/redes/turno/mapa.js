@@ -13,8 +13,11 @@ function updatePins(dx, dy) {
     pin.style.top = Math.max(mobile ? 148 : 106, y) + 'px';
   });
 }
+let enCiudad = escenario.mundo === 'ciudad';
 const edificiosCampus = {
-  aula: { x: 320, centroY: 169, puerta: 137, pin: 235 },
+  rutas: { x: 320, centroY: 150, puerta: 170, pin: 195 },
+  vecinos: { x: 838, centroY: 150, puerta: 170, pin: 195 },
+  aula: { x: 320, centroY: 145, puerta: 137, pin: 235 },
   oficina: { x: 1510, centroY: 105, puerta: 158, pin: 201 },
   guardia: { x: 2070, centroY: 120, puerta: 156, pin: 204 },
   taller: { x: 934, centroY: 135, puerta: 145, pin: 192 },
@@ -61,7 +64,7 @@ function mostrarDestinos() {
   const ruta = $('campusRoute');
   ruta.replaceChildren();
   for (const nivel of niveles.values()) {
-    if (nivel === escenario || !edificiosCampus[nivel.id]) continue;
+    if (nivel.mundo !== escenario.mundo || nivel === escenario || !edificiosCampus[nivel.id]) continue;
     let datos;
     try { datos = JSON.parse(localStorage.getItem(clavePartida(nivel))); } catch {}
     const partida = restaurar(nivel, datos);
@@ -81,6 +84,7 @@ function mostrarDestinos() {
     destino.querySelector('.mapTitle').textContent = nivel.nombre;
     destino.querySelector('.mapCount').textContent = hechos + ' / ' + nivel.casos.length;
     destino.querySelector('.mapInfo').textContent = partida.fin ? 'Ver informe' :
+      hechos === nivel.casos.length ? 'Continuar repaso' :
       partida.puestos.some((p) => p.iniciado) ? 'Continuar' : 'Empezar nivel';
     pin.onclick = () => accederNivel(nivel.id);
     destino.querySelector('.shortExam').onclick = () => accederNivel(nivel.id, 'examen');
@@ -110,9 +114,13 @@ function showCampus() {
   scene('map');
   sizeMap();
   document.body.classList.remove('debian');
-  $('number').textContent = 'REDES · MAPA';
-  $('aula').textContent = 'Menú principal';
-  $('hour').textContent = juego.puestos.some((p) => p.iniciado) ? hora() : '08:00';
+  $('number').textContent = enCiudad ? 'REDES · MUNDO 02' : 'REDES · MAPA';
+  $('campusRoute').ariaLabel = enCiudad ? 'Edificios de la ciudad' : 'Edificios del instituto';
+  $('campus').ariaLabel = enCiudad
+    ? 'Ciudad del Río. Toca el tren o pulsa T para volver al campus.'
+    : 'Mapa del instituto. Toca el tren junto al aula 01 o pulsa T para ir a la ciudad.';
+  $('aula').textContent = enCiudad ? 'Ciudad del Río' : 'Menú principal';
+  $('hour').textContent = enCiudad || juego.puestos.some((p) => p.iniciado) ? hora() : '08:00';
   $('place').title = 'Centrar mapa';
   const count = casos.filter((n) => saved(n)).length;
   $('medal').textContent = escenario.numero;
@@ -125,7 +133,7 @@ function showCampus() {
     : completos()
       ? 'Continuar repaso'
       : pendiente >= 0
-        ? 'Continuar con ' + casos[pendiente].nombre
+        ? (enCiudad ? 'Retomar · ' : 'Continuar con ') + casos[pendiente].nombre
         : juego.puestos.some((p) => p.iniciado)
           ? 'Continuar nivel'
           : 'Empezar nivel';
@@ -215,8 +223,9 @@ function enterRoom() {
 let viajeActivo = false;
 function navigate(i, { historial = true, reemplazar = false, alLlegar } = {}) {
   if (viajeActivo) return;
+  if (i === -2 && escenario.tablero) i = etapaActual();
   if (i >= 0 && bloqueado(casos[i])) {
-    note('Termina las otras mesas para abrir el caso final.');
+    note(escenario.tablero ? 'Termina primero el encargo pendiente.' : 'Termina las otras mesas para abrir el caso final.');
     return;
   }
   const cambiar = () => {
@@ -249,8 +258,9 @@ async function cruzarPuerta(alPatio, cambiar, alLlegar) {
   viajeActivo = true;
   const telon = $('doorway');
   const lienzo = telon.getContext('2d');
-  const salida = alPatio ? room : campus;
-  const llegada = alPatio ? campus : room;
+  const interior = escenario.tablero ? $('tablero') : room;
+  const salida = alPatio ? interior : campus;
+  const llegada = alPatio ? campus : interior;
   const interfaz = $('mapActions');
   const edificio = edificioActual();
   const origenPatio = () =>
@@ -335,4 +345,37 @@ async function cruzarPuerta(alPatio, cambiar, alLlegar) {
   }
   alLlegar?.();
   if (fromHash() !== index) recuperarRuta();
+}
+
+// Se conserva el documento y el contexto de audio durante todo el viaje.
+// El mapa de destino ya está pintado antes de que se abra el túnel.
+function cambiarMundo(nivel) {
+  cargarNivel(nivel);
+  enCiudad = escenario.mundo === 'ciudad';
+  prepararSelector();
+  buildCampus();
+  showCampus();
+}
+
+async function viajarMundo() {
+  if (viajeActivo || phase !== 'map') return;
+  viajeActivo = true;
+  desplazamiento = mapDrag = null;
+  guardar();
+  const destino = niveles.get(enCiudad ? 'aula' : 'rutas');
+  const url = new URL(location.href);
+  url.searchParams.set('nivel', destino.id);
+  url.hash = 'mapa';
+  const cambiar = () => {
+    history.pushState(null, '', url.href);
+    cambiarMundo(destino);
+  };
+  try {
+    fx('tren');
+    if (quiet) cambiar();
+    else await recorridoTren(cambiar);
+  } finally {
+    viajeActivo = false;
+    if (nivelDeURL() !== escenario) recuperarRuta();
+  }
 }

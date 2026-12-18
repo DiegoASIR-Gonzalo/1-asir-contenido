@@ -351,6 +351,7 @@ function renderLaboratorio(paso, progreso) {
 }
 
 function abrirExamenCorto() {
+  if (escenario.tablero) return examenCiudad();
   if (escenario.diagnostico) return examenGuardia();
   abrir('Examen corto');
   pieza(paper, 'small', 'PRÁCTICA INDEPENDIENTE · ' + escenario.nombre);

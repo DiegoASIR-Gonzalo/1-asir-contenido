@@ -21,7 +21,7 @@ function motor(almacen = {}) {
     if (file === 'partida.js') break;
   }
   return vm.runInContext(
-    '({niveles,ejecutarOrden,completarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego,puestoPendiente,guiaCaso,reiniciarNivel,redTaller})',
+    '({niveles,ejecutarOrden,completarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego,puestoPendiente,guiaCaso,reiniciarNivel,redTaller,redCiudad})',
     ctx,
   );
 }
@@ -322,4 +322,45 @@ test('Las consultas repetidas reflejan la renovación y el contacto con la impre
     progreso.hechos.push(clave);
     assert.equal(ejecutar(despues)[0], actual);
   }
+});
+
+test('Ciudad · el prefijo gana a la métrica incluso cuando no termina en un octeto', () => {
+  const rutas = [['0.0.0.0/0','A',2],['10.4.0.0/16','B',5],['10.4.8.128/25','C',95],['10.4.8.128/25','D',50]];
+  const elegir = (ip) => api.redCiudad.elegirRuta(ip,rutas);
+  assert.equal(elegir('10.4.8.127'),1);
+  assert.equal(elegir('10.4.8.128'),3);
+  assert.equal(elegir('200.1.1.1'),0);
+  assert.equal(api.redCiudad.elegirRuta('192.168.9.9',rutas.slice(1)),undefined);
+});
+
+test('Ciudad · todos los encargos tienen consultas, pistas, acciones y cierre', () => {
+  for (const id of ['rutas','vecinos']) {
+    const nivel = api.niveles.get(id);
+    assert.equal(nivel.mundo,'ciudad');
+    assert.equal(nivel.casos.length,5);
+    for (const caso of nivel.casos) {
+      assert.ok(caso.consultas.length && caso.acciones.length && caso.resumen);
+      for (const q of caso.consultas) {
+        assert.ok(q.salida && q.pista && api.guiaCaso(caso).get(q.comandos[0]));
+        assert.ok(api.redCiudad.acepta('  '+q.comandos[0]+' ',q.comandos,caso.so==='debian'));
+        assert.ok(!api.redCiudad.acepta('echo '+q.comandos[0],q.comandos));
+      }
+      for (const a of caso.acciones) assert.ok(a.opciones[a.ok] && a.pista && a.razon);
+    }
+    assert.equal(nivel.corto.length,5);
+  }
+  assert.ok(api.redCiudad.acepta('GET-NETROUTE   -AddressFamily IPv4',['Get-NetRoute -AddressFamily IPv4']));
+  assert.ok(!api.redCiudad.acepta('IP NEIGH',['ip neigh'],true));
+});
+
+test('Ciudad · al salir se conservan el cable conectado, la consulta y el borrador', () => {
+  const nivel=api.niveles.get('vecinos');
+  const partida=api.restaurar(nivel,null);
+  Object.assign(partida.puestos[0],{iniciado:true,fase:'pc',hist:['Get-NetIPAddress'],log:['captura'],hechos:[1],draft:'ipcon'});
+  const copia=api.restaurar(nivel,JSON.parse(api.serializar(nivel,partida)));
+  assert.equal(api.puestoPendiente(nivel,copia),0);
+  assert.equal(copia.puestos[0].hechos[0],1);
+  assert.equal(copia.puestos[0].log[0],'captura');
+  assert.equal(copia.puestos[0].draft,'ipcon');
+  assert.equal(api.reiniciarNivel(nivel,copia).puestos[0].hechos.length,0);
 });

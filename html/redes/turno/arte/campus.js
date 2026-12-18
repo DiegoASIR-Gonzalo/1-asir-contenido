@@ -2,14 +2,15 @@
 
 // MAPA · maqueta isométrica del instituto. El terreno se dibuja una vez.
 // Las personas, las copas, los equipos y el agua se animan por separado.
-const terrain = document.createElement('canvas');
+const terrenos = new Map();
+let terrain;
 const campus = $('campus'),
   ctx = campus.getContext('2d');
 // Cada tramo contiene x inicial, y inicial, x final, y final sobre el suelo.
 const grove = [],
   walkers = [
     [124, 204, 194, 239],
-    [470, 160, 543, 124],
+    [455, 168, 505, 143],
     [360, 291, 426, 324],
     [235, 292, 150, 250],
   ];
@@ -291,6 +292,13 @@ function court(x, y) {
   });
 }
 function buildCampus() {
+  if (terrenos.has(enCiudad)) {
+    terrain = terrenos.get(enCiudad);
+    return;
+  }
+  terrain = document.createElement('canvas');
+  terrenos.set(enCiudad, terrain);
+  if (enCiudad) return construirCiudad();
   const prev = g;
   terrain.width = 2840;
   terrain.height = 860;
@@ -343,6 +351,7 @@ function buildCampus() {
   stripe(550, 134, 628, 95, 22, '#535976');
   for (let x = 555; x < 625; x += 10)
     stripe(x, 409 - x / 2, x + 5, 406.5 - x / 2, 18, '#fff5ce');
+  construirVia();
   court(60, 313);
   for (let i = 0; i < 4; i++) {
     hedge(298 + i * 44, 18 + i * 22, 40, 10);
@@ -468,7 +477,14 @@ function mapFrame() {
     dx = round(W / 2 - mapX),
     dy = round(H / 2 - mapY);
   g.setTransform(1, 0, 0, 1, dx, dy);
+  if (enCiudad) {
+    pintarCiudad(dx, dy, W, H);
+    colocarAccesos(dx, dy);
+    g = prev;
+    return;
+  }
   g.drawImage(terrain, -174, -240);
+  if (-dx < 880 && W-dx > 350) trenCampus();
   // Árboles y peatones comparten profundidad: manda la base del tronco o los pies.
   for (const { x, y, luz } of farolas) if (luz) {
     oval(x, y, 18, 8, '#fff19166');
@@ -549,6 +565,8 @@ function mapFrame() {
   animarPatioNuevo();
   animarAnexos();
   sprites.sort((a, b) => a.y - b.y).forEach((sprite) => sprite.paint());
+  // El cartel del andén queda delante de las ramas también en vertical.
+  cartelTren(...rotuloCampus(), 'CIUDAD');
   for (const [x, y] of [
     [74, 303],
     [50, 316],
@@ -598,7 +616,8 @@ campus.onpointermove = (e) => {
     y = (e.clientY - innerHeight / 2) / mapScale + mapY;
   campus.style.cursor = mapDrag
     ? 'grabbing'
-    : Math.abs(x - 320) < 130 && y > 35 && y < 231 || sobreInstituto(x, y) || anexoEn(x, y) || objetoPatio(x, y)
+    : enCiudad ? (objetoCiudad(x, y) ? 'pointer' : 'grab')
+    : sobreTrenCampus(x, y) || Math.abs(x - 320) < 130 && y > 35 && y < 231 || sobreInstituto(x, y) || anexoEn(x, y) || objetoPatio(x, y)
       ? 'pointer'
       : 'grab';
   if (!mapDrag) return;
@@ -606,14 +625,24 @@ campus.onpointermove = (e) => {
     v = e.clientY - mapDrag.y;
   if (Math.abs(u) + Math.abs(v) < 5) return;
   mapDrag.moved = true;
-  mapX = clamp(mapDrag.a - u / mapScale, 245, 2210);
-  mapY = clamp(mapDrag.b - v / mapScale, 105, 240);
+  mapX = clamp(mapDrag.a - u / mapScale, 245, enCiudad ? 915 : 2210);
+  mapY = clamp(mapDrag.b - v / mapScale, 105, enCiudad ? 184 : 240);
 };
 campus.onpointercancel = () => (mapDrag = null);
 campus.onpointerup = (e) => {
   if (mapDrag && !mapDrag.moved) {
     const x = (e.clientX - innerWidth / 2) / mapScale + mapX,
       y = (e.clientY - innerHeight / 2) / mapScale + mapY;
+    if (enCiudad) {
+      tocarCiudad(objetoCiudad(x, y));
+      mapDrag = null;
+      return;
+    }
+    if (sobreTrenCampus(x, y)) {
+      mapDrag = null;
+      viajarMundo();
+      return;
+    }
     const objeto = objetoPatio(x, y);
     if (objeto) tocarPatio(objeto);
     else if (Math.abs(x - 320) < 130 && y > 35 && y < 231) accederNivel('aula');

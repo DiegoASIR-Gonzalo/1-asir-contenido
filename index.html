@@ -810,6 +810,60 @@
       .hub-order-row .hub-button { padding: .5rem; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    /* Destacados. El color se hereda de la asignatura. Todo el dibujo
+       queda dentro de la tarjeta al abrir y cerrar un tema. */
+    :is(.card, .hub-tree-resource).resource-featured {
+      --tinta: color-mix(in srgb, var(--accent) 54%, var(--text));
+      border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+      background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 9%, var(--surface)), var(--surface) 55%, color-mix(in srgb, var(--accent) 15%, var(--surface)));
+      box-shadow: inset 4px 0 var(--accent);
+    }
+    .grid > .card.resource-featured {
+      grid-column: 1 / -1; align-items: center; padding: 1.15rem 1.45rem;
+      gap: 1.1rem; overflow: hidden; isolation: isolate;
+    }
+    .card.resource-featured::before {
+      content: ""; position: absolute; inset: 0 0 0 48%; z-index: -1;
+      background: radial-gradient(var(--accent) 1px, transparent 1.3px) 0 0 / 13px 13px;
+      mask-image: linear-gradient(90deg, transparent, black); opacity: .24;
+    }
+    .card.resource-featured .card-body::before {
+      content: "★  DESTACADO"; display: block; color: var(--tinta);
+      font-size: .65rem; font-weight: 800; letter-spacing: .14em; margin-bottom: .28rem;
+    }
+    .card.resource-featured strong { font-size: 1.2rem; letter-spacing: -.025em; font-weight: 750; }
+    .card.resource-featured small { color: color-mix(in srgb, var(--text) 30%, var(--muted)); }
+    .card.resource-featured .icon {
+      width: 3.25rem; height: 3.25rem; border-radius: 14px; color: var(--tinta);
+      background: color-mix(in srgb, var(--accent) 15%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    }
+    .card.resource-featured .icon svg { width: 25px; height: 25px; }
+    .card.resource-featured .arrow {
+      display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+      color: var(--surface); background: var(--tinta); font-size: 1.25rem; flex-shrink: 0;
+    }
+    .card.resource-featured:is(:hover,:focus-visible) {
+      transform: none; box-shadow: inset 5px 0 var(--accent); border-color: var(--accent);
+    }
+    .hub-tree-resource.resource-featured::after { content: "★"; margin-left: auto; color: var(--tinta); }
+    .feature-art { display: none; object-fit: contain; }
+    @media (min-width: 860px) {
+      body:not([data-hub-density="compact"]):not([data-hub-view="list"]) .resource-featured .feature-art {
+        display: block; width: clamp(110px, 16vw, 190px); height: 84px; flex-shrink: 0;
+        margin-block: -10px; transition: transform .24s;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .card.resource-featured:hover .feature-art { transform: translateY(-3px); }
+    }
+    @media (max-width: 620px) {
+      .grid > .card.resource-featured { padding: .95rem .85rem; gap: .75rem; }
+      .card.resource-featured .icon { width: 2.25rem; height: 2.25rem; border-radius: 10px; }
+      .card.resource-featured .icon svg { width: 19px; height: 19px; }
+      .card.resource-featured strong { font-size: 1rem; }
+      .card.resource-featured .arrow { width: 1.7rem; height: 1.7rem; }
+    }
   </style>
 
   <!-- Tema navideño: capa visual independiente del CSS y las vistas del HUB. -->
@@ -859,28 +913,6 @@
     .christmas-hero .search-empty { color: #f4d8e4; }
     .christmas-hero .btn-primary { background: #e5e8ff; color: #252c50; }
     .christmas-hero .hero-cta { align-items: center; }
-    /* Resplandor de los recursos destacados. Ajusta la intensidad cambiando
-       el porcentaje de luz o la distancia del halo (30px). */
-    :is(.card, .hub-tree-resource).resource-featured {
-      --featured-light: #b87916;
-      box-shadow: 0 0 12px 3px color-mix(in srgb, var(--featured-light) 65%, transparent),
-        0 0 30px 6px color-mix(in srgb, var(--featured-light) 45%, transparent),
-        inset 0 0 25px color-mix(in srgb, var(--featured-light) 18%, transparent);
-    }
-    /* Las tarjetas destacadas ocupan toda la fila de su apartado. */
-    .grid > .card.resource-featured { grid-column: 1 / -1; }
-    :is(.card, .hub-tree-resource).resource-featured:is(:hover, :focus-visible) {
-      box-shadow: 0 0 16px 4px color-mix(in srgb, var(--featured-light) 80%, transparent),
-        0 0 36px 8px color-mix(in srgb, var(--featured-light) 55%, transparent),
-        inset 0 0 25px color-mix(in srgb, var(--featured-light) 23%, transparent);
-    }
-    .resource-star {
-      display: inline-block; margin-inline-start: .35em; color: #966300; font-size: .9em;
-    }
-    @media (prefers-color-scheme: dark) {
-      :is(.card, .hub-tree-resource).resource-featured { --featured-light: #ffd37b; }
-      .resource-star { color: #ffd37b; }
-    }
     .christmas-tree {
       position: absolute; inset: auto max(8%, calc(50% - 510px)) 1.2rem auto;
       width: clamp(120px, 16vw, 210px); height: auto; pointer-events: none;
@@ -1254,15 +1286,38 @@
         <div class="topic-title">General</div>
         <div class="topic-content">
           <div class="grid">
-          <!-- Cómo destacar otra tarjeta
-               1. Busca su enlace y cambia class="card" por class="card resource-featured".
-                  Con eso se activa el resplandor también en la vista Explorador.
-               2. Si quieres una estrella, copia el span resource-star del título de abajo
-                  y deja el texto del título dentro del span resource-name.
-               3. Guarda index.html y recarga la página. -->
-          <a class="card resource-featured" href="html/iso/linux-terminal.html" aria-label="Atajos y Comandos (destacado)">
+          <!-- PLANTILLA DE RECURSO. Copia el enlace dentro del .grid del tema.
+               Cambia href, título, descripción e icono. Para destacar cualquier
+               tarjeta añade resource-featured junto a card. Para quitar el
+               destacado borra esa clase. También funciona en el Explorador.
+
+               COLOR OPCIONAL
+               Cambia #a855f7 por el color que quieras. Para usar el color
+               de la asignatura, borra el atributo style completo del enlace.
+
+               DIBUJO OPCIONAL
+               Cambia src por la ruta de tu PNG, SVG o GIF desde index.html.
+               Queda mejor con fondo transparente y proporción 180 × 84.
+               También puedes sustituir la línea img por un SVG con la clase
+               feature-art, como en Atajos y Comandos. Si no quieres dibujo,
+               borra la línea img. En móvil y en la vista compacta se oculta.
+
+          <a class="card resource-featured" href="html/mi-recurso.html" style="--accent: #a855f7">
+            <span class="icon"><svg><use href="#i-play"/></svg></span>
+            <span class="card-body"><strong>Título</strong><small>Descripción breve.</small></span>
+            <img class="feature-art" src="imagenes/mi-dibujo.png" alt="">
+            <span class="arrow">→</span>
+          </a>
+          -->
+          <a class="card resource-featured" href="html/iso/linux-terminal.html">
             <span class="icon"><svg><use href="#i-tool"/></svg></span>
-            <span class="card-body"><strong><span class="resource-name">Atajos y Comandos</span> <span class="resource-star" aria-hidden="true">★</span></strong><small>Atajos y comandos útiles.</small></span>
+            <span class="card-body"><strong>Atajos y Comandos</strong><small>Atajos y comandos útiles.</small></span>
+            <svg class="feature-art" aria-hidden="true" viewBox="0 0 180 84">
+              <rect x="22" y="13" width="103" height="62" rx="6" fill="#32645e" stroke="#52bfa7" stroke-width="2"/>
+              <rect x="49" y="5" width="105" height="65" rx="6" fill="#132732" stroke="#58d2b3" stroke-width="2"/>
+              <path d="M50 20h103" stroke="#367b73"/><g fill="#7ef3c6"><circle cx="58" cy="13" r="2"/><circle cx="65" cy="13" r="2"/><circle cx="72" cy="13" r="2"/></g>
+              <path d="m60 29 6 5-6 5m12-5h32m-44 12h72m-72 7h46" stroke="#7cf2c4" fill="none" stroke-width="3"/><path d="M112 34h17M60 60h8" stroke="#ffca75" stroke-width="3"/>
+            </svg>
             <span class="arrow">→</span>
           </a>
           <!--
@@ -1411,9 +1466,19 @@
         <div class="topic-title">Tema 3 · TCP/IP</div>
         <div class="topic-content">
           <div class="grid">
-          <a class="card resource-featured" href="html/redes/turno.html" aria-label="Turno de mañana (destacado)">
+          <a class="card resource-featured" href="html/redes/turno.html">
             <span class="icon"><svg><use href="#i-play"/></svg></span>
-            <span class="card-body"><strong><span class="resource-name">Turno de mañana</span> <span class="resource-star" aria-hidden="true">★</span></strong><small>Dos casos de Redes en un aula de pixel art. Practica con Windows y Debian.</small></span>
+            <span class="card-body"><strong>Turno de mañana</strong><small>Seis niveles entre el campus y la ciudad para practicar redes con Windows y Debian.</small></span>
+            <svg class="feature-art" aria-hidden="true" viewBox="0 0 180 84">
+              <g shape-rendering="crispEdges">
+              <path fill="#fcb75e" d="M116 8h20v4h5v5h4v18h-4v5h-5v4h-20v-4h-5v-5h-4V17h4v-5h5z"/>
+              <path fill="#608ba9" d="M8 74V44h16v-8h8v8h14V22h15v16h16V17h23v32h14V35h16v13h19V24h8v-9h3v9h7v50z"/>
+              <path fill="#24395e" d="M5 74V58h14V48h22v12h17V33h28v28h11V45h26v14h16V43h22v31z"/>
+              <path stroke="#78e4ee" stroke-width="4" stroke-dasharray="5 4" d="M62 39h21m-21 8h21m-21 8h21m19-3h18m23-2h15m-15 7h15"/>
+              <path stroke="#ffd076" stroke-width="4" stroke-dasharray="4 4" d="M23 54h16m-16 8h16m63-2h17M62 63h22"/>
+              <path stroke="#35b3e8" stroke-width="3" d="M0 75h177m-156 5h37m45 0h46"/>
+              </g>
+            </svg>
             <span class="arrow">→</span>
           </a>
           <a class="card" href="pdfs/redes/ResumenTema3.pdf">
@@ -1874,9 +1939,9 @@
               const label = make('span', { textContent: r.name });
               if (r.node.classList.contains('resource-featured')) {
                 link.classList.add('resource-featured');
+                const accent = r.node.style.getPropertyValue('--accent');
+                if (accent) link.style.setProperty('--accent', accent);
                 link.setAttribute('aria-label', r.name + ' (destacado)');
-                const star = r.node.querySelector('.resource-star');
-                if (star) label.append(star.cloneNode(true));
               }
               link.append(label); resources.append(link);
             });

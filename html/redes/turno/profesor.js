@@ -7,7 +7,7 @@ function examen() {
       juego.fin = true;
       guardar();
       $('hour').textContent = hora();
-      buildRoom();
+      if (!escenario.tablero) buildRoom();
       if (ac && effects && sound)
         for (const [i, n] of [81, 76, 81, 76].entries())
           tone(fxBus, n, ac.currentTime + i * 0.35, 0.85, 0.16, 'sine');
@@ -17,7 +17,7 @@ function examen() {
   }
   const [pregunta, opciones, ok, razon] = repaso[juego.quiz];
   abrir('El profesor');
-  pieza(paper, 'small', 'ANTES DEL RECREO   ·   ' + (juego.quiz + 1) + ' DE ' + repaso.length);
+  pieza(paper, 'small', (escenario.tablero ? 'FIN DE TURNO   ·   ' : 'ANTES DEL RECREO   ·   ') + (juego.quiz + 1) + ' DE ' + repaso.length);
   pieza(paper, 'p', pregunta);
   const feedback = pieza(paper, 'p', '', 'evidence');
   feedback.hidden = true;
@@ -58,7 +58,7 @@ function examen() {
   );
   const seguir = boton(
     paper,
-    juego.quiz === repaso.length - 1 ? 'Salir al recreo' : 'Siguiente pregunta',
+    juego.quiz === repaso.length - 1 ? (escenario.tablero ? 'Ver resumen' : 'Salir al recreo') : 'Siguiente pregunta',
     examen,
     'action',
   );

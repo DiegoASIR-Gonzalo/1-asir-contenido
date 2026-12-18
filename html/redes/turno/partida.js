@@ -1,10 +1,19 @@
 'use strict';
 
 // El orden sirve para presentar los casos. Las partidas se recuperan por ID.
-const solicitado = new URLSearchParams(location.search).get('nivel');
-const escenario = niveles.get(solicitado) ?? niveles.values().next().value;
-const { casos, repaso, recursos = {} } = escenario;
-const slot = clavePartida(escenario);
+const nivelDeURL = () => niveles.get(new URLSearchParams(location.search).get('nivel')) ?? niveles.values().next().value;
+let escenario, casos, repaso, recursos, slot, juego, caso, casoEnPuesto, recursoEnPuesto;
+function cargarNivel(nivel) {
+  escenario = nivel;
+  ({ casos, repaso, recursos = {} } = nivel);
+  slot = clavePartida(nivel);
+  caso = casos[0];
+  casoEnPuesto = new Map(casos.map((c, i) => [c.puesto, i]));
+  recursoEnPuesto = new Map(Object.keys(recursos)
+    .filter(k => recursos[k].puesto != null)
+    .map(k => [recursos[k].puesto, k]));
+  juego = cargar();
+}
 const nuevo = () => ({
   fase: 'intro',
   iniciado: false,
@@ -90,21 +99,14 @@ function reiniciarNivel(nivel, partida) {
   return limpia;
 }
 
-let juego = cargar();
-let phase = 'intro',
-  caso = casos[0],
-  index = 0;
+cargarNivel(nivelDeURL());
+let phase = 'intro', index = 0;
 const part = (i = index) => juego.puestos[i];
 const saved = (n) => part(casos.indexOf(n)).fase === 'finish';
 const completos = () => casos.every(saved);
-const bloqueado = n => n.final && casos.some(c => !c.final && !saved(c));
+const etapaActual = () => completos() ? casos.length - 1 : casos.findIndex(n => !saved(n));
+const bloqueado = n => escenario.tablero ? casos.indexOf(n) > etapaActual() : n.final && casos.some(c => !c.final && !saved(c));
 const siguiente = () => siguienteCaso(casos, index, n => saved(n) || bloqueado(n));
-const casoEnPuesto = new Map(casos.map((c, i) => [c.puesto, i]));
-const recursoEnPuesto = new Map(
-  Object.keys(recursos)
-    .filter((k) => recursos[k].puesto != null)
-    .map((k) => [recursos[k].puesto, k]),
-);
 let sinGuardar = false;
 function guardar() {
   juego.quiet = quiet;
