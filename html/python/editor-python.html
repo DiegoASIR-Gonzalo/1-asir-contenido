@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor Python compartido</title>
+<style>
+:root{--cian:#c9f6ff;--glow:120,220,255}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#020d1c;color:var(--cian);font-family:system-ui,"Segoe UI",sans-serif}
+#mar{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.logo{position:fixed;z-index:1;width:var(--s);left:var(--x);top:var(--y);opacity:var(--o);filter:blur(var(--b));animation:flota var(--d) ease-in-out infinite alternate;pointer-events:none}
+.logo svg{width:100%;height:auto;display:block}
+@keyframes flota{from{transform:translate3d(0,0,0) rotate(-4deg)}to{transform:translate3d(14px,-26px,0) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.logo{animation:none}}
+#app{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:14px;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(var(--glow),.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+h1{font-size:1.05rem;font-weight:600;text-shadow:0 0 10px rgba(var(--glow),.8)}
+.sala b{letter-spacing:.12em;text-shadow:0 0 8px rgba(var(--glow),.9)}
+#users{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:140px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(var(--glow),.2);font-size:.82rem}
+.dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor;background:currentColor}
+#st{font-size:.82rem;opacity:.8}
+button{font:inherit;font-size:.85rem;color:var(--cian);background:rgba(255,255,255,.06);border:1px solid rgba(var(--glow),.3);border-radius:10px;padding:6px 12px;cursor:pointer;text-shadow:0 0 8px rgba(var(--glow),.7)}
+button:hover{background:rgba(var(--glow),.18)}
+button:focus-visible,textarea:focus-visible{outline:2px solid rgba(var(--glow),.8);outline-offset:2px}
+.editor{flex:1;min-height:0;display:flex;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(var(--glow),.16);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);box-shadow:inset 0 0 40px rgba(var(--glow),.06),0 0 40px rgba(0,40,80,.35);overflow:hidden}
+#gut,#ta{font:15px/1.6 "JetBrains Mono","Fira Code",Consolas,monospace;padding:16px 12px;white-space:pre;border:0}
+#gut{width:3.4rem;text-align:right;color:rgba(var(--glow),.4);overflow:hidden;padding-bottom:30px;user-select:none;text-shadow:0 0 6px rgba(var(--glow),.4)}
+#ta{flex:1;resize:none;overflow:auto;background:transparent;color:var(--cian);caret-color:#fff;outline:0;tab-size:4;text-shadow:0 0 4px rgba(var(--glow),.9),0 0 12px rgba(80,190,255,.45)}
+#ta::placeholder{color:rgba(var(--glow),.35)}
+#ta::selection{background:rgba(var(--glow),.28)}
+button:disabled{opacity:.4;cursor:default}
+#cons{flex:none;height:34%;min-height:150px;display:flex;flex-direction:column;border-radius:16px;background:rgba(255,255,255,.025);border:1px solid rgba(var(--glow),.16);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);box-shadow:inset 0 0 40px rgba(var(--glow),.06);overflow:hidden}
+#cons .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(var(--glow),.14)}
+#cons .bar span{flex:1;font-size:.85rem;opacity:.8}
+#out{flex:1;min-height:0;overflow:auto;padding:10px 14px;font:13.5px/1.55 "JetBrains Mono","Fira Code",Consolas,monospace;white-space:pre-wrap;word-break:break-word;text-shadow:0 0 4px rgba(var(--glow),.8)}
+#out .e{color:#ffb4c2;text-shadow:0 0 6px rgba(255,120,150,.6)}
+#inp{width:100%;height:3.2rem;resize:none;border:0;border-top:1px solid rgba(var(--glow),.14);background:transparent;color:var(--cian);font:13px/1.5 "JetBrains Mono",Consolas,monospace;padding:6px 14px;outline:0;text-shadow:0 0 4px rgba(var(--glow),.7)}
+#inp::placeholder{color:rgba(var(--glow),.35)}
+</style>
+</head>
+<body>
+<canvas id="mar"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b9fd6"/><stop offset="1" stop-color="#2b5f8e"/></linearGradient>
+<linearGradient id="gy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe273"/><stop offset="1" stop-color="#e0a800"/></linearGradient>
+<symbol id="py" viewBox="0 0 100 100">
+<path fill="url(#gb)" d="M49 4C30 4 31 12 31 12V20H50V23H24C24 23 4 21 4 50C4 79 21 78 21 78H31V66C31 66 30 49 47 49H66C66 49 82 50 82 34V19C82 19 85 4 49 4Z"/>
+<path fill="url(#gy)" d="M51 96C70 96 69 88 69 88V80H50V77H76C76 77 96 79 96 50C96 21 79 22 79 22H69V34C69 34 70 51 53 51H34C34 51 18 50 18 66V81C18 81 15 96 51 96Z"/>
+<circle cx="39" cy="13" r="3.6" fill="#e8f7ff"/><circle cx="61" cy="87" r="3.6" fill="#e8f7ff"/>
+</symbol></defs></svg>
+
+<div class="logo" style="--s:36vmin;--x:58%;--y:14%;--o:.38;--b:0px;--d:11s"><svg viewBox="0 0 100 100"><use href="#py"/></svg></div>
+<div class="logo" style="--s:9vmin;--x:6%;--y:68%;--o:.11;--b:3px;--d:17s"><svg viewBox="0 0 100 100"><use href="#py"/></svg></div>
+<div class="logo" style="--s:6vmin;--x:30%;--y:24%;--o:.08;--b:4px;--d:21s"><svg viewBox="0 0 100 100"><use href="#py"/></svg></div>
+<div class="logo" style="--s:7vmin;--x:84%;--y:72%;--o:.09;--b:4px;--d:19s"><svg viewBox="0 0 100 100"><use href="#py"/></svg></div>
+<div class="logo" style="--s:5vmin;--x:46%;--y:80%;--o:.07;--b:5px;--d:24s"><svg viewBox="0 0 100 100"><use href="#py"/></svg></div>
+<div class="logo" style="--s:6vmin;--x:92%;--y:12%;--o:.08;--b:4px;--d:22s"><svg viewBox="0 0 100 100"><use href="#py"/></svg></div>
+
+<div id="app">
+  <header>
+    <h1>Editor Python compartido</h1>
+    <span class="sala">Sala <b id="sala"></b></span>
+    <div id="users"></div>
+    <span id="st"></span>
+    <button id="copiar">Copiar enlace</button>
+    <button id="bajar">Descargar .py</button>
+  </header>
+  <div class="editor">
+    <pre id="gut">1</pre>
+    <textarea id="ta" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="# Escribe aquí tu código Python"></textarea>
+  </div>
+  <section id="cons">
+    <div class="bar">
+      <button id="run">Ejecutar</button>
+      <button id="stop" disabled>Detener</button>
+      <button id="limpia">Limpiar</button>
+      <span id="est">Consola · Ctrl+Enter para ejecutar</span>
+    </div>
+    <div id="out" aria-live="polite"></div>
+    <textarea id="inp" spellcheck="false" placeholder="Entrada para input(): una línea por cada input()"></textarea>
+  </section>
+</div>
+
+<script type="module">
+import * as Y from 'https://esm.sh/yjs@13.6.18';
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInAnonymously} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getDatabase,ref,set,onValue,onChildAdded,onChildChanged,onChildRemoved,onDisconnect} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+/* ===== Pega aquí la configuración de tu proyecto Firebase ===== */
+const firebaseConfig={
+  apiKey:"AIzaSyDpAlCzZezK03lPFgDIrkG01IK_9ZnoUrM",
+  authDomain:"python-shared-asir.firebaseapp.com",
+  databaseURL:"https://python-shared-asir-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"python-shared-asir",
+  appId:"1:103187490304:web:7446245b77f532a9ad5ae5"
+};
+
+const $=id=>document.getElementById(id);
+const ta=$('ta'),gut=$('gut'),st=$('st'),usersEl=$('users');
+
+/* ----- Sala y usuario temporal ----- */
+let room=(location.hash.slice(1)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);
+if(room.length<3){room=Math.random().toString(36).slice(2,7).toUpperCase();location.hash=room}
+$('sala').textContent=room;
+addEventListener('hashchange',()=>location.reload());
+const ANIM=['Delfín','Medusa','Pulpo','Manta','Coral','Nautilo','Caballito','Anémona','Tortuga','Ballena'];
+const miNombre=ANIM[Math.random()*ANIM.length|0]+'-'+(10+Math.random()*90|0);
+const miHue=Math.random()*360|0;
+const col=h=>`hsl(${Number(h)|0} 85% 70%)`;
+
+/* ----- Documento compartido (solo vive en los navegadores) ----- */
+const doc=new Y.Doc(),yt=doc.getText('py');
+const toB64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const fromB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const nums=()=>{gut.textContent=Array.from({length:ta.value.split('\n').length},(_,i)=>i+1).join('\n')};
+
+ta.addEventListener('input',()=>{
+  const old=yt.toString(),nw=ta.value;
+  let s=0;while(s<old.length&&s<nw.length&&old[s]===nw[s])s++;
+  let eo=old.length,en=nw.length;
+  while(eo>s&&en>s&&old[eo-1]===nw[en-1]){eo--;en--}
+  doc.transact(()=>{if(eo>s)yt.delete(s,eo-s);if(en>s)yt.insert(s,nw.slice(s,en))},'local');
+  nums();
+});
+ta.addEventListener('scroll',()=>{gut.scrollTop=ta.scrollTop});
+ta.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}
+  else if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey){
+    e.preventDefault();
+    const v=ta.value,p=ta.selectionStart,line=v.slice(v.lastIndexOf('\n',p-1)+1,p);
+    let ind=line.match(/^\s*/)[0];if(/:\s*$/.test(line))ind+='    ';
+    ta.setRangeText('\n'+ind,p,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));
+  }
+});
+
+function aplicar(b64){
+  const ra=Y.createRelativePositionFromTypeIndex(yt,ta.selectionStart),rb=Y.createRelativePositionFromTypeIndex(yt,ta.selectionEnd);
+  Y.applyUpdate(doc,fromB64(b64),'remote');
+  const t=yt.toString();
+  if(t!==ta.value){
+    ta.value=t;
+    const pa=Y.createAbsolutePositionFromRelativePosition(ra,doc),pb=Y.createAbsolutePositionFromRelativePosition(rb,doc);
+    ta.setSelectionRange(pa?pa.index:t.length,pb?pb.index:t.length);
+    nums();
+  }
+}
+
+/* ----- Personas conectadas ----- */
+const peers={};let online=false;
+function pintar(){
+  usersEl.replaceChildren();
+  const todos=[{n:miNombre+' (tú)',h:miHue},...Object.values(peers).map(p=>({n:p.name,h:p.hue}))];
+  for(const u of todos){
+    const c=document.createElement('span');c.className='chip';c.style.color=col(u.h);
+    const d=document.createElement('i');d.className='dot';
+    const t=document.createElement('span');t.style.color='var(--cian)';t.textContent=u.n;
+    c.append(d,t);usersEl.append(c);
+  }
+  st.textContent=online?`${todos.length} en la sala`:'Sin conexión';
+}
+
+/* ----- Transporte: Firebase solo como canal temporal, se borra al salir ----- */
+let meRef=null,timer;
+function enviar(){
+  if(!meRef)return;
+  set(meRef,{name:miNombre,hue:miHue,state:toB64(Y.encodeStateAsUpdate(doc))}).catch(()=>{});
+}
+doc.on('update',()=>{clearTimeout(timer);timer=setTimeout(enviar,90)});
+
+if(firebaseConfig.apiKey.startsWith('TU_')){
+  st.textContent='Modo local: pega tu configuración de Firebase para compartir';
+  pintar();
+}else{
+  (async()=>{
+    const app=initializeApp(firebaseConfig);
+    const uid=(await signInAnonymously(getAuth(app))).user.uid;
+    const db=getDatabase(app),sala=ref(db,`rooms/${room}/peers`);
+    meRef=ref(db,`rooms/${room}/peers/${uid}`);
+    const recibe=s=>{
+      if(s.key===uid)return;const v=s.val();if(!v)return;
+      peers[s.key]={name:String(v.name||'?').slice(0,24),hue:v.hue};
+      if(typeof v.state==='string'){try{aplicar(v.state)}catch(e){console.warn(e)}}
+      pintar();
+    };
+    onChildAdded(sala,recibe);onChildChanged(sala,recibe);
+    onChildRemoved(sala,s=>{delete peers[s.key];pintar()});
+    onValue(ref(db,'.info/connected'),s=>{
+      online=!!s.val();
+      if(online){onDisconnect(meRef).remove();enviar()}
+      pintar();
+    });
+  })().catch(e=>{st.textContent='Error de conexión: '+(e.code||e.message)});
+  pintar();
+}
+
+/* ----- Botones ----- */
+$('copiar').onclick=async e=>{
+  try{await navigator.clipboard.writeText(location.href);e.target.textContent='Enlace copiado'}catch{e.target.textContent='Copia la URL'}
+  setTimeout(()=>e.target.textContent='Copiar enlace',1500);
+};
+$('bajar').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ta.value],{type:'text/x-python'}));
+  a.download='codigo.py';a.click();URL.revokeObjectURL(a.href);
+};
+
+/* ----- Ejecutar Python en el navegador (Pyodide, en un worker propio de cada usuario) ----- */
+const out=$('out'),run=$('run'),stop=$('stop'),est=$('est'),inp=$('inp');
+const EST0='Consola · Ctrl+Enter para ejecutar';
+const WSRC=`
+importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+let py,lines=[];
+const ready=loadPyodide().then(p=>{py=p;
+  py.setStdout({batched:s=>postMessage({t:'out',s})});
+  py.setStderr({batched:s=>postMessage({t:'err',s})});
+  py.setStdin({stdin:()=>lines.length?lines.shift():undefined});
+});
+onmessage=async e=>{
+  postMessage({t:'st',s:'Cargando Python…'});
+  try{await ready}catch(x){postMessage({t:'err',s:'No se pudo cargar Python (¿sin conexión?)'});postMessage({t:'fin'});return}
+  lines=e.data.stdin;
+  postMessage({t:'st',s:'Ejecutando…'});
+  const g=py.runPython('{}');g.set('__name__','__main__');
+  try{await py.loadPackagesFromImports(e.data.code);await py.runPythonAsync(e.data.code,{globals:g})}
+  catch(err){postMessage({t:'err',s:String(err.message||err)})}
+  g.destroy();postMessage({t:'fin'});
+};`;
+let w=null,corre=false;
+const pinta=(s,err)=>{const d=document.createElement('div');if(err)d.className='e';d.textContent=s;out.append(d);out.scrollTop=out.scrollHeight};
+function fin(){corre=false;run.disabled=false;stop.disabled=true;est.textContent=EST0}
+function nuevo(){
+  w=new Worker(URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'})));
+  w.onmessage=e=>{const m=e.data;
+    if(m.t==='out')pinta(m.s);else if(m.t==='err')pinta(m.s,1);
+    else if(m.t==='st')est.textContent=m.s;else if(m.t==='fin')fin()};
+  w.onerror=e=>{pinta('No se pudo iniciar Python: '+(e.message||'revisa tu conexión'),1);fin()};
+}
+function ejecutar(){
+  if(corre)return;
+  corre=true;run.disabled=true;stop.disabled=false;
+  out.replaceChildren();if(!w)nuevo();
+  w.postMessage({code:ta.value,stdin:inp.value?inp.value.split('\n'):[]});
+}
+run.onclick=ejecutar;
+stop.onclick=()=>{if(w){w.terminate();w=null}pinta('Ejecución detenida.',1);fin()};
+$('limpia').onclick=()=>out.replaceChildren();
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();ejecutar()}});
+
+/* ----- Fondo: océano con rayos de luz ----- */
+const cv=$('mar'),cx=cv.getContext('2d');let W,H;
+const fit=()=>{W=cv.width=innerWidth>>1;H=cv.height=innerHeight>>1};fit();addEventListener('resize',fit);
+const rayos=Array.from({length:10},(_,i)=>({x:(i+.5)/10,w:.04+Math.random()*.06,f:Math.random()*6,v:.00025+Math.random()*.0004,a:.05+Math.random()*.07}));
+const bichos=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.2,v:.00002+Math.random()*.00005,f:Math.random()*6}));
+function mar(t){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a7ba3');g.addColorStop(.35,'#06476a');g.addColorStop(1,'#010a18');
+  cx.globalCompositeOperation='source-over';cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.globalCompositeOperation='lighter';
+  for(const r of rayos){
+    const x=(r.x+Math.sin(t*r.v+r.f)*.05)*W,w=r.w*(1+.4*Math.sin(t*r.v*1.7+r.f))*W,sk=(.18+.1*Math.sin(t*r.v*.8+r.f))*W;
+    const lg=cx.createLinearGradient(0,0,0,H*.9);
+    lg.addColorStop(0,`rgba(150,230,255,${r.a*(.7+.3*Math.sin(t*r.v*3+r.f))})`);lg.addColorStop(1,'rgba(150,230,255,0)');
+    cx.fillStyle=lg;cx.beginPath();cx.moveTo(x-w/2,-5);cx.lineTo(x+w/2,-5);cx.lineTo(x+w*2.4+sk,H*.9);cx.lineTo(x-w*2.4+sk,H*.9);cx.closePath();cx.fill();
+  }
+  const sg=cx.createRadialGradient(W*.5,-H*.1,0,W*.5,-H*.1,H*.7);sg.addColorStop(0,'rgba(170,240,255,.25)');sg.addColorStop(1,'rgba(170,240,255,0)');
+  cx.fillStyle=sg;cx.fillRect(0,0,W,H);
+  for(const b of bichos){
+    const y=((b.y-t*b.v)%1+1)%1;
+    cx.fillStyle=`rgba(180,235,255,${.15+.15*Math.sin(t*.001+b.f)})`;
+    cx.beginPath();cx.arc(b.x*W+Math.sin(t*.0004+b.f)*8,y*H,b.r,0,7);cx.fill();
+  }
+  requestAnimationFrame(mar);
+}
+requestAnimationFrame(mar);
+</script>
+</body>
+</html>
