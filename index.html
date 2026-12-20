@@ -182,10 +182,15 @@
     /* ---------- ESPACIO PUBLICITARIO ---------- */
     .alejandro { position: relative; max-width: 728px; margin: 2.2rem auto 0; }
     .alejandro-label {
-      display: inline-block; font-size: .72rem; font-weight: 600; margin-bottom: .6rem;
-      padding: .2rem .6rem; border-radius: 999px; color: var(--muted);
-      border: 1px solid var(--border); background: var(--surface);
+      display: inline-flex; align-items: center; gap: .45rem; margin-bottom: .9rem;
+      padding: .36rem .85rem; border-radius: 6px; color: #171526;
+      background: linear-gradient(110deg, #ffe981, #ffbd3c);
+      border: 2px solid #171526; box-shadow: 0 3px 0 #171526;
+      font: 800 .76rem/1.2 system-ui, sans-serif; letter-spacing: .11em;
+      text-transform: uppercase; transform: rotate(-2deg);
     }
+    .alejandro-label svg { position: static; width: 19px; height: 19px; }
+    .alejandro-label svg path { fill: none; }
     .alejandro-link {
       display: block; overflow: hidden; background: var(--surface);
       border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -1559,7 +1564,12 @@
     <p class="christmas-footer">Felices fiestas y que el próximo año venga cargado de nuevos aprendizajes.</p>
     <p id="visitas" aria-live="polite"></p>
     <div class="alejandro">
-      <span class="alejandro-label">Publicidad</span>
+      <span class="alejandro-label">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9h6l9-5v15l-9-5H3z M9 9v5 M5 14l2 6h3l-2-6 M21 9l1-1 M21 14l1 1"/>
+        </svg>
+        Publicidad
+      </span>
       <!-- Sustituye href por la web del anunciante y src por la ruta de su GIF animado -->
       <a class="alejandro-link" href="https://alejandro-portafolio.web.app/" target="_blank" rel="noopener sponsored" aria-label="Visitar la web del anunciante">
         <img src="alejandro.gif" alt="Portafolio Alejandro" loading="lazy" />
