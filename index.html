@@ -179,20 +179,18 @@
     footer svg path { fill: var(--wave1); }
     footer .f-bg { position: absolute; inset: 60px 0 0; background: var(--wave1); z-index: -1; }
 
-    /* ---------- ESPACIO PUBLICITARIO ---------- */
-    .ad { position: relative; max-width: 728px; margin: 2.2rem auto 0; }
-    .ad-label {
-      display: inline-block; font-size: .72rem; font-weight: 600; margin-bottom: .6rem;
-      padding: .2rem .6rem; border-radius: 999px; color: var(--muted);
-      border: 1px solid var(--border); background: var(--surface);
-    }
-    .ad-link {
+    #visitas { display: flex; justify-content: center; align-items: center; margin: .8rem 0 0; }
+    #visitas img { max-width: 100%; }
+    .friend-blog { position: relative; max-width: 728px; margin: 1.6rem auto 0; }
+    .friend-blog-link {
       display: block; overflow: hidden; background: var(--surface);
       border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
-      transition: transform .25s;
+      color: var(--muted); text-decoration: none; transition: transform .25s;
     }
-    .ad-link:hover { transform: translateY(-2px); }
-    .ad-link img { display: block; width: 100%; height: auto; min-height: 90px; }
+    .friend-blog-link:hover { transform: translateY(-2px); color: var(--accent); }
+    .friend-blog-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .friend-blog-link img { display: block; width: 100%; height: auto; }
+    .friend-blog-link span { display: block; padding: .55rem .8rem; font-weight: 600; }
     .social { margin-top: 1.4rem; display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
     .social .btn svg { width: 18px; height: 18px; fill: currentColor; }
 
@@ -1557,12 +1555,14 @@
     <div class="f-bg"></div>
     HUB del estudio · 1º ASIR
     <p class="christmas-footer">Felices fiestas y que el próximo año venga cargado de nuevos aprendizajes.</p>
-    <p id="visitas" aria-live="polite"></p>
-    <div class="ad">
-      <span class="ad-label">Publicidad</span>
-      <!-- Sustituye href por la web del anunciante y src por la ruta de su GIF animado -->
-      <a class="ad-link" href="https://alejandro-portafolio.web.app/" target="_blank" rel="noopener sponsored" aria-label="Visitar la web del anunciante">
-        <img src="bannerale.gif" alt="Portafolio Alejandro" width="728" height="90" loading="lazy" />
+    <p id="visitas">
+      <img src="https://hits.sh/hub-asir.vercel.app.svg?style=flat-square&amp;label=Visitas&amp;color=238636" alt="Contador de visitas al HUB" onerror="this.hidden = true; this.nextElementSibling.hidden = false" />
+      <span hidden>Visitas al HUB · contador no disponible</span>
+    </p>
+    <div class="friend-blog">
+      <a class="friend-blog-link" href="https://alejandro-portafolio.web.app/" target="_blank" rel="noopener noreferrer">
+        <img src="bannerale.gif" alt="" width="728" height="90" loading="lazy" />
+        <span>Blog de Alejandro ↗</span>
       </a>
     </div>
     <div class="social">
@@ -2926,21 +2926,6 @@
       dlg.addEventListener('close', reset);
     })();
   </script>
-  <script id="contador-visitas">
-    fetch('https://countapi.mileshilliard.com/api/v1/hit/diegoasir_gonzalo_1_asir_contenido_hub', { cache: 'no-store' })
-      .then(response => {
-        if (!response.ok) throw new Error('Contador no disponible');
-        return response.json();
-      })
-      .then(data => {
-        const total = Number(data.value);
-        if (Number.isSafeInteger(total) && total >= 0) {
-          document.getElementById('visitas').textContent = `Visitas: ${total.toLocaleString('es-ES')}`;
-        }
-      })
-      .catch(() => {});
-  </script>
-
   <div class="snowfall" id="christmas-snow" aria-hidden="true" hidden></div>
   <script id="christmas-effects">
     (() => {
