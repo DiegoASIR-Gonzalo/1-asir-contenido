@@ -105,7 +105,7 @@ const centroExamen = (() => {
     };
     tarjeta('Terminal libre','Windows y tres máquinas Debian','terminal',()=>terminal(),'menta');
     tarjeta('¿Qué comando usarías?','Escribe la orden sin pistas','exam',()=>practicar('orden'),'oro');
-    tarjeta('Interpreta la pantalla','Encuentra la prueba en la salida','pc',()=>practicar('lectura'),'cielo');
+    tarjeta('Interpreta la pantalla','Lee el resultado y señala el dato que te piden','pc',()=>practicar('lectura'),'cielo');
     tarjeta('Simulacro del profesor',datos.simulacro?'Retomar la prueba pendiente':'20 preguntas · Nota sobre 10','trophy',preparar,'coral');
     const lado=pieza(d,'div','','ex-lado');
     const todos=temas.slice(1,27).filter((_,i)=>ejercicio(i+1).every(dominada)).length;
@@ -124,7 +124,7 @@ const centroExamen = (() => {
   function indice(){
     abrirVista('Práctica 4 · Tu cuaderno');
     const p=caja();
-    texto(p,'Cada apartado cuenta cuando lo resuelves. Si fallas, vuelve a quedar pendiente. Las tres últimas fichas completan los objetivos generales del PDF.');
+    texto(p,'Cada acierto cuenta para el progreso del tema. Si vuelves a fallar, la pregunta queda pendiente. Las tres últimas fichas cubren IPv6, capturas e informes.');
     for(const [a,b,nombre] of [[1,12,'Windows 11'],[13,26,'Debian 13'],[27,29,'Objetivos generales y entrega']]){
       cabecera(p,nombre);
       const grupo=pieza(p,'div','','ex-lista');
@@ -142,7 +142,7 @@ const centroExamen = (() => {
     abrirVista('Repaso inteligente');
     const p=caja(),fallos=banco.filter(pendiente);
     cabecera(p,fallos.length?fallos.length+' pendientes':'Sin fallos pendientes');
-    texto(p,'Los errores vuelven antes que los aciertos. Cuando resuelves una pregunta sale de la lista, pero se conserva el historial.');
+    texto(p,'Practica primero las preguntas que fallaste. Al acertar una, desaparece de pendientes y queda registrada en tu historial.');
     if(fallos.length) accion(p,'Repetir mis fallos',()=>comenzar(seleccionar(fallos,fallos.length,h),'Mis fallos',false,'repaso'),'oro');
     accion(p,'10 preguntas a mi medida',()=>comenzar(seleccionar(banco,10,h),'Repaso inteligente',false,'repaso'),'menta');
     cabecera(p,'Aciertos por tema');
@@ -174,7 +174,7 @@ const centroExamen = (() => {
     sala();
     const p=caja();
     cabecera(p,'Diez de Windows y diez de Debian');
-    texto(p,'Órdenes, salidas y configuración. Cada acierto suma medio punto. Verás la corrección al entregar. Si sales, el reloj sigue corriendo.');
+    texto(p,'Responde a 20 preguntas sobre comandos, resultados y configuración. Cada acierto vale 0,5 puntos. Verás la corrección al entregar. El tiempo sigue corriendo si sales.');
     if(datos.simulacro){
       accion(p,'Continuar el simulacro guardado',()=>jugar(datos.simulacro),'oro');
       return;
@@ -496,8 +496,8 @@ const centroExamen = (() => {
     const p=caja(mesa,'ex-historia');
     if(i===0){
       cabecera(p,'07:55 · IES Gonzalo Nazareno');
-      texto(p,'«La clase está esperando fuera. El puesto de Debian solo tiene red local y en el servidor Windows hay algo ocupando el 443. Vamos a abrir el examen aquí antes de dejarles pasar.»','bocata');
-      texto(p,'Tienes tiempo para pensar. Tus pruebas se guardan al salir.');
+      texto(p,'«El portal del examen no abre. Primero revisa la conexión del PC con Debian. Después averigua qué programa usa el puerto 443 del servidor Windows.»','bocata');
+      texto(p,'Completa nueve pruebas y comprueba que puedes abrir el examen por HTTPS. No hay límite de tiempo. Puedes salir y continuar después.');
       accion(p,'Subir la persiana y empezar',()=>{nivel.paso++;guardarCentro();historia();},'oro');
       accion(p,'Examen corto',examenFinal);
       return;
@@ -506,7 +506,7 @@ const centroExamen = (() => {
     guardarCentro();
     if(i>guion.length){
       cabecera(p,'08:00 · Ya pueden pasar');
-      texto(p,'«Ahora sí. Has demostrado dónde fallaba y has dejado apuntado cómo lo comprobaste. Abro la puerta.»','bocata');
+      texto(p,'«Ya veo el formulario del examen. Gracias por dejar las pruebas en el informe. Voy a abrir el aula.»','bocata');
       texto(p,'Portal del aula · HTTP 200   ✓    |    Intentos fallidos · '+nivel.fallos+'    |    Ayudas · '+nivel.pistas);
       for(const evidencia of nivel.pruebas)texto(p,'✓ '+evidencia);
       accion(p,'Repetir el nivel',()=>{delete datos.final;guardarCentro();historia();});

@@ -28,7 +28,7 @@
       },
       prompt: 'PS C:\\Aula> ',
       inicio:
-        '¿Te abre el aula virtual? Llevo diez minutos con la práctica lista y la página sigue en blanco.',
+        'Tengo la práctica lista, pero aula.test no abre en mi ordenador. ¿Me ayudas a entrar para entregarla?',
       charla: [
         [
           '¿Desde cuándo?',
@@ -44,11 +44,11 @@
         ],
       ],
       detalle:
-        'Te dejo mi sitio. Apunta lo que descubras, que luego el profe pregunta por qué hemos cambiado cada cosa.',
+        'Comprueba si mi PC llega al router y a Internet. Luego mira si el DNS encuentra la dirección de aula.test.',
       desenlace:
         '¡Entregada! Mira, hasta tengo el justificante. Ahora sí que puedo cerrar las diecisiete pestañas que tenía abiertas.',
       resumen:
-        'Lucía entregó la práctica. Su equipo llegaba al router y a una IP externa. Tras corregir el DNS, aula.test resolvió y la web cargó.',
+        'Lucía entregó la práctica. Su equipo llegaba al router y a una IP externa. Al cambiar de DNS, el PC obtuvo la IP de aula.test y pudo abrir la web.',
       pasos: [
         {
           id: 'conexion',
@@ -77,7 +77,7 @@
             ],
             [
               'dns',
-              'Pregunta al DNS configurado por aula.test.',
+              'Consulta qué IP devuelve el servidor DNS para aula.test.',
               'Usa nslookup seguido de aula.test, sin https://. El tiempo de espera también es una pista.',
               'nslookup aula.test',
               'El DNS 192.168.1.2 no responde a la consulta.',
@@ -90,14 +90,14 @@
           comparar: 'nora',
           accion: 'Comparar con el PC de Nora',
           voz: 'Nora acaba de subir la suya. ¿Miramos qué tiene puesto ella?',
-          pregunta: '¿Qué comprobarías antes de tocar nada?',
+          pregunta: 'A Nora sí le abre la página. ¿Qué servidor DNS usa su equipo?',
           pista:
-            'Necesitas un equipo en el que sí cargue la página. Puedes consultar el de Nora aquí o desde el aula.',
+            'En el PC de Nora, busca «DNS preferido». Compáralo con 192.168.1.2, el de Lucía.',
         },
         {
           id: 'diagnostico',
           titulo: 'El diagnóstico',
-          pregunta: 'Lucía usa 192.168.1.2. Nora usa 192.168.1.10. ¿Qué cambio probarías primero?',
+          pregunta: 'El DNS de Lucía (192.168.1.2) no responde. El de Nora (192.168.1.10) sí. ¿Qué cambiarías en el PC de Lucía?',
           pista: 'La puerta de enlace responde. Fíjate en el servidor que traduce los nombres.',
           opciones: [
             'Sustituir el DNS por el del aula',
@@ -108,7 +108,7 @@
           fallos: [
             '',
             'Dos equipos con la misma IP tendrían un conflicto. Conserva la dirección propia.',
-            'El router responde y ya alcanzas 1.1.1.1.',
+            'La puerta de enlace ya funciona. El PC llega al router y a 1.1.1.1.',
           ],
         },
         {
@@ -143,7 +143,7 @@
             [
               'resuelve',
               'Repite la consulta DNS de aula.test con la nueva configuración.',
-              'Pulsa ↑ para recuperar una orden anterior. Busca la que consultaba el nombre.',
+              'Pulsa ↑ hasta recuperar nslookup aula.test. Ahora debería aparecer la IP de la web.',
               'nslookup aula.test',
               'El DNS del aula devuelve 192.168.1.80 para aula.test.',
             ],
@@ -162,7 +162,7 @@
             accion: 'Entregar la práctica',
             mensaje: 'El navegador abre el aula virtual. Práctica entregada.',
           },
-          pregunta: 'Ya conocemos la IP. ¿Le abre la página a Lucía?',
+          pregunta: 'Abre aula.test en el navegador de Lucía y comprueba si puede entregar la práctica.',
           pista: 'Resolver el nombre no garantiza que la web abra. Compruébalo en el navegador.',
         },
       ],
@@ -195,7 +195,7 @@
       },
       prompt: 'marcos@debian:~$ ',
       inicio:
-        'He conseguido que la máquina virtual navegue, pero el escritorio no me deja configurar la tarjeta. ¿Tú entiendes esto?',
+        'Tengo Internet en Debian, pero la tarjeta aparece «sin gestión». ¿Me ayudas a configurarla desde el escritorio?',
       charla: [
         [
           '¿Qué has cambiado?',
@@ -211,7 +211,7 @@
         ],
       ],
       detalle:
-        'El profe quiere que la gestione NetworkManager. Dejé preparado un perfil llamado Aula DHCP. Si pierdo Internet, te cambio el sitio.',
+        'Averigua qué programa configura enp0s3. Quiero que NetworkManager use el perfil Aula DHCP y seguir teniendo conexión al reiniciar.',
       desenlace:
         '¡Ya puedo cambiar la red desde el escritorio! Sigue la misma IP, pero ahora sí sale Aula DHCP. Menos mal que no tocamos otra vez el puente.',
       resumen:
@@ -219,7 +219,7 @@
       pasos: [
         {
           id: 'interfaz',
-          titulo: '¿Quién lleva la tarjeta?',
+          titulo: '¿Qué programa gestiona enp0s3?',
           pruebas: [
             [
               'ip',
@@ -237,8 +237,8 @@
             ],
             [
               'estado',
-              'Consulta cómo ve NetworkManager a enp0s3.',
-              'Usa nmcli para ver el estado de los dispositivos.',
+              'Comprueba si NetworkManager gestiona la tarjeta enp0s3.',
+              'Usa nmcli device status. Busca enp0s3 y fíjate en la columna STATE.',
               'nmcli device status',
               'NetworkManager muestra enp0s3 sin gestión.',
             ],
@@ -249,7 +249,7 @@
           titulo: 'El gestor de red',
           voz: 'Pero si pone «active» aquí arriba… ¿cómo va a estar sin gestión?',
           pregunta: '¿Cómo le explicarías a Marcos que la interfaz tiene IP y figura sin gestión?',
-          pista: 'Una cosa es que la tarjeta funcione y otra quién la configura.',
+          pista: '«active» indica que NetworkManager está en marcha. Mira qué dice nmcli sobre enp0s3 en concreto.',
           opciones: [
             'NetworkManager está apagado',
             'La tarjeta no tiene enlace',
@@ -261,7 +261,7 @@
         {
           id: 'leer',
           titulo: 'Leer antes de editar',
-          voz: 'ifupdown es la herramienta que usa Debian para configurar la red con el fichero /etc/network/interfaces. ¿Y si ya tiene apuntada mi tarjeta?',
+          voz: '¿Y si la configura ifupdown? Es otra herramienta de red de Debian. Guarda la configuración en /etc/network/interfaces.',
           pruebas: [
             [
               'fichero',
@@ -290,14 +290,14 @@
           titulo: 'Nano · /etc/network/interfaces',
           editor: 'GNU nano    /etc/network/interfaces',
           pregunta:
-            'En esta VM, NetworkManager ignora las interfaces declaradas aquí. ¿Qué bloque comentarías para liberar solo la tarjeta de Marcos?',
+            'En esta máquina, NetworkManager ignora las tarjetas de este archivo. ¿Qué líneas comentarías para que pueda gestionar enp0s3?',
           opciones: [
             'auto lo\niface lo inet loopback',
             'allow-hotplug enp0s3\niface enp0s3 inet dhcp',
             'source /etc/network/interfaces.d/*',
           ],
           ok: 1,
-          pista: 'Busca las dos líneas que nombran enp0s3. Comentar equivale a poner # delante.',
+          pista: 'Busca las dos líneas de enp0s3. Con # al principio de cada línea, ifupdown dejará de leerlas.',
           fallos: [
             'lo es el bucle local. No es la tarjeta Ethernet.',
             '',
@@ -333,9 +333,9 @@
             [
               'finalip',
               'Comprueba qué IPv4 tiene enp0s3 ahora.',
-              'Usa ip para volver a mirar la dirección. Puede ser la misma.',
+              'Usa ip -br addr y busca la fila de enp0s3. La IP puede seguir siendo la misma.',
               'ip -br addr show enp0s3',
-              'La IP sigue siendo 192.168.1.43/24. Ha cambiado el gestor.',
+              'NetworkManager ya gestiona enp0s3 y la tarjeta conserva la IP 192.168.1.43/24.',
             ],
           ],
         },
@@ -394,13 +394,14 @@
     id: 'aula',
     numero: '01',
     nombre: 'Aula de informática',
+    bienvenida: '«Ayuda a Lucía a entrar en aula.test y a Marcos a configurar la red desde Debian. Elige por quién empezar.»',
     practica: 'REDES   /   PRÁCTICA 06',
     inicio: 495,
     repasoDesde: 615,
     fin: 630,
     despedida: 'Suena el timbre. Lucía recoge su mochila y Marcos se gira. «¿Bajamos? Esta vez invito yo».',
     aprendizaje:
-      'Has practicado cómo separar conectividad y DNS, y cómo distinguir un servicio activo de una tarjeta gestionada.',
+      'El PC de Lucía llegaba a Internet, pero su DNS fallaba. En el de Marcos, NetworkManager estaba activo y otra herramienta configuraba la tarjeta.',
     simular: terminalAula.simular,
     sugerir: terminalAula.sugerir,
     casos,

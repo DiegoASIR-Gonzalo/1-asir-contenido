@@ -214,7 +214,7 @@ function showRoom() {
       ? '¿Con quién sigues?'
       : casos.length === 1
         ? 'Acércate al puesto'
-        : '¿A quién ayudas primero?';
+        : escenario.id === 'taller' ? '3 PC con IP fija y 3 con DHCP' : '¿A quién ayudas primero?';
   $('pick').classList.toggle('ready', completos());
   $('pick').disabled = !completos();
   $('pick').onclick = examen;
@@ -223,8 +223,7 @@ function showRoom() {
     juego.bienvenida = true;
     guardar();
     teacherStop = t;
-    if (escenario.diagnostico) aside(escenario.bienvenida, 'prof');
-    else if (escenario.id !== 'taller') aside('«Buenos días. Hoy os toca investigar. Si os perdéis, aquí estoy.»', 'prof');
+    if (escenario.bienvenida) aside(escenario.bienvenida, 'prof');
   }
 }
 function enterRoom() {
