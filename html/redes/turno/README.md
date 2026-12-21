@@ -82,7 +82,7 @@ Para añadir un encargo, inserta un objeto en `encargosRutas` o `vecinos` en [ni
 
 ## Centro de exámenes y nivel 07
 
-El edificio del reloj en Ciudad del Río abre el Centro. También se puede entrar desde el menú del juego o con `?nivel=rutas#centro`. El episodio final se abre desde el mismo edificio, el selector de nivel o `?nivel=rutas#final7`. Las máquinas son simulaciones locales. No ejecutan órdenes del sistema ni envían consultas a la red.
+El marcador 07, el edificio del reloj en Ciudad del Río y el selector de nivel abren el Centro de exámenes (`?nivel=rutas#centro`). Desde el Centro se puede elegir «Cinco minutos para abrir» o acceder directamente al episodio con `?nivel=rutas#final7`. Las máquinas son simulaciones locales. No ejecutan órdenes del sistema ni envían consultas a la red.
 
 - `examen/banco.js` agrupa los ejercicios 1 a 26 de Comandos 2026 y tres fichas de objetivos generales (IPv6, captura y entrega). Para añadir una pregunta, usa `cmd`, `dato`, `leer`, `elegir`, `ficha` o `archivo` con un identificador estable. Cada tipo tiene ejemplos en el archivo. Las variantes de una orden se separan con `|`.
 - `examen/terminal.js` genera salidas de Windows y Debian. Comparte las máquinas de `niveles/taller-red.js` con el taller.
