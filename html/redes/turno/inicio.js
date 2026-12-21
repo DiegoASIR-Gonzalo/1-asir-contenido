@@ -5,12 +5,12 @@ for (const nivel of niveles.values()) {
   if (nivel.casos.some((c) => !students[c.puesto])) throw new Error('Puesto fuera del aula: ' + nivel.id);
   $('level').add(new Option(nivel.numero + ' · ' + nivel.nombre, nivel.id));
 }
-$('level').add(new Option('07 · Cinco minutos para abrir', 'final7'));
+$('level').add(new Option(destinoCentro.numero + ' · ' + destinoCentro.nombre, destinoCentro.id));
 $('level').hidden = niveles.size < 2;
 $('level').onchange = () => {
-  if ($('level').value === 'final7') {
+  if ($('level').value === destinoCentro.id) {
     $('level').value = escenario.id;
-    centroExamen.entrar(true);
+    centroExamen.entrar();
     return;
   }
   const url = new URL(location.href);

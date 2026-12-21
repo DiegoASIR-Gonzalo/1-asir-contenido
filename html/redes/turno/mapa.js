@@ -23,6 +23,7 @@ const edificiosCampus = {
   guardia: { x: 2070, centroY: 120, puerta: 156, pin: 204 },
   taller: { x: 934, centroY: 135, puerta: 145, pin: 192 },
 };
+const destinoCentro = { id: 'centro', numero: '07', nombre: 'Centro de exámenes' };
 const accesos = [];
 function colocarAccesos(dx, dy) {
   for (const { nodo, flecha, sitio, numero } of accesos) {
@@ -99,17 +100,19 @@ function mostrarDestinos() {
     ruta.append(destino);
   }
   if (enCiudad) {
-    const nodo=pieza(ruta,'div','','mapActions accesoCentro');
-    nodo.dataset.nivel='centro';
-    const abrir=boton(nodo,'Centro de exámenes',()=>centroExamen.entrar(),'entradaCentro');
-    abrir.insertAdjacentHTML('afterbegin',icon('exam'));
-    boton(nodo,'07 · Cinco minutos para abrir',()=>centroExamen.entrar(true),'entradaFinal');
+    const nodo = pieza(ruta, 'div', '', 'mapActions');
+    nodo.dataset.nivel = destinoCentro.id;
+    const pin = boton(nodo, '', () => centroExamen.entrar(), 'campusPin');
+    pin.setAttribute('aria-label', 'Abrir ' + destinoCentro.nombre + ' · ' + destinoCentro.numero);
+    pieza(pin, 'span', destinoCentro.numero, 'medal');
+    const etiqueta = pieza(pin, 'span', '', 'plate mapLabel');
+    pieza(etiqueta, 'span', destinoCentro.nombre, 'mapTitle');
   }
   $('mapActions').dataset.nivel = escenario.id;
   accesos.length = 0;
   for (const nodo of document.querySelectorAll('.mapActions')) {
     const id = nodo.dataset.nivel;
-    const nivel = id==='centro' ? {nombre:'Centro de exámenes',numero:'Exámenes'} : niveles.get(id);
+    const nivel = id === destinoCentro.id ? destinoCentro : niveles.get(id);
     const flecha = document.createElement('button');
     flecha.className = 'action rumbo';
     flecha.setAttribute('aria-label', 'Centrar mapa en ' + nivel.nombre);

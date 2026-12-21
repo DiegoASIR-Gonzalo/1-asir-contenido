@@ -2246,14 +2246,6 @@ body.debian #labPanel .labLog { background: #1b1729; }
 .enTren :is(header, #mapActions, #campusRoute, #note) { visibility: hidden; }
 
 /* Centro de exámenes. Una capa independiente conserva la escena al volver. */
-.accesoCentro { width:max-content; }
-.entradaCentro,.entradaFinal {
-  display:flex; align-items:center; justify-content:center; gap:9px; padding:9px 16px;
-  background:#263150; color:#fff5da; border:4px solid var(--ink); font:25px/1 var(--pixel);
-  box-shadow:inset 0 -4px #10183055,0 5px #1718326e; clip-path:var(--cut);
-}
-.entradaCentro {background:var(--mint);color:var(--ink)}
-.entradaFinal {font-size:21px;color:#ffdd83}
 #centro {
   position:fixed;inset:0;z-index:28;overflow:auto;overscroll-behavior:contain;
   background:repeating-linear-gradient(0deg,#ffffff03 0 2px,transparent 2px 6px),#15182f;
