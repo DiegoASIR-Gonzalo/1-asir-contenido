@@ -37,3 +37,9 @@ Usar datos ficticios. La terminal, los cambios y los reinicios son simulados.
 NIVEL 01 · Dos puestos simulados, un cuaderno y repaso final.
 Las pistas incluyen la solución. Guardado local por navegador.
 Arte, fuentes, sonidos y lógica en la carpeta turno/.
+
+Actualización del 21 de diciembre de 2026
+La referencia del Centro es Comandos 2026.pdf, Práctica 4. Supervisión y diagnóstico de redes.
+Los 26 ejercicios conservan su numeración. IPv6, captura de tráfico e informe son objetivos
+generales. El nivel 07 propone un caso de entrenamiento sobre esos contenidos. Todas las
+direcciones y capturas del juego son simuladas. Para la entrega se necesitan pruebas propias.

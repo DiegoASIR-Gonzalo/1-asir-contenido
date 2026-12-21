@@ -79,3 +79,15 @@ Toca el tren junto al aula 01 para ir a la ciudad y el tren del muelle para volv
 Para añadir un encargo, inserta un objeto en `encargosRutas` o `vecinos` en [niveles/ciudad.js](niveles/ciudad.js). Dale un ID estable. Escribe la introducción, las consultas con sus variantes y las acciones en orden. `despacho` calcula el siguiente salto por prefijo y métrica total. `cable` enlaza fichas con tomas, `sello` aplica una dirección en el recorrido NAT y `decidir` pide interpretar un resultado. Hay tres tomas por panel. Los datos son ficticios y las consultas no salen del navegador.
 
 [central.js](central.js) gestiona los controles, el examen corto y la ayuda. [arte/central.js](arte/central.js) dibuja cada escena. Solo se guardan las respuestas confirmadas, el borrador y las capturas. Las animaciones se reconstruyen al entrar. El examen corto es independiente del progreso.
+
+## Centro de exámenes y nivel 07
+
+El edificio del reloj en Ciudad del Río abre el Centro. También se puede entrar desde el menú del juego o con `?nivel=rutas#centro`. El episodio final se abre desde el mismo edificio, el selector de nivel o `?nivel=rutas#final7`. Las máquinas son simulaciones locales. No ejecutan órdenes del sistema ni envían consultas a la red.
+
+- `examen/banco.js` agrupa los ejercicios 1 a 26 de Comandos 2026 y tres fichas de objetivos generales (IPv6, captura y entrega). Para añadir una pregunta, usa `cmd`, `dato`, `leer`, `elegir`, `ficha` o `archivo` con un identificador estable. Cada tipo tiene ejemplos en el archivo. Las variantes de una orden se separan con `|`.
+- `examen/terminal.js` genera salidas de Windows y Debian. Comparte las máquinas de `niveles/taller-red.js` con el taller.
+- `examen/final.js` crea las nueve pruebas de la historia. El puesto y el PID se sortean una vez por partida. El episodio usa su propio avance, independiente de las mesas de los seis niveles anteriores.
+- `examen/centro.js` maneja el cuaderno, las tandas, el simulacro, la corrección y el guardado local en `turno-redes:centro-v1`. El reloj del simulacro se basa en la hora de entrega, incluso si se cierra la pestaña. La corrección se muestra al regresar.
+- `arte/examen.js` dibuja el exterior, el aula y sus animaciones. Respeta el ajuste de movimiento reducido.
+
+Desde la raíz se ejecutan las pruebas con `node html/redes/turno/turno.test.cjs`. Incluyen la cobertura por ejercicio, las soluciones y variantes, las máquinas, el reparto del simulacro y la continuidad del nivel 07.

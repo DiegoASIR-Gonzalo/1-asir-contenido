@@ -15,6 +15,7 @@ function updatePins(dx, dy) {
 }
 let enCiudad = escenario.mundo === 'ciudad';
 const edificiosCampus = {
+  centro: { x: 579, centroY: 145, pin: 195 },
   rutas: { x: 320, centroY: 150, puerta: 170, pin: 195 },
   vecinos: { x: 838, centroY: 150, puerta: 170, pin: 195 },
   aula: { x: 320, centroY: 145, puerta: 137, pin: 235 },
@@ -31,7 +32,11 @@ function colocarAccesos(dx, dy) {
     const fuera = x < margen || x > innerWidth - margen;
     nodo.style.visibility = fuera ? 'hidden' : 'visible';
     nodo.style.left = x + 'px';
-    nodo.style.top = clamp(y, 65, innerHeight - nodo.offsetHeight - 12) + 'px';
+    const alto=nodo.offsetHeight;
+    // Deja el cartel del tren y la llamada del maquinista fuera de las fichas.
+    const ancla=sitio===edificiosCampus.centro && !viaInferior()
+      ? Math.max(innerWidth<620?100:90,(38+dy)*innerHeight/campus.height-alto) : y;
+    nodo.style.top = clamp(ancla, 65, innerHeight - alto - 12) + 'px';
     flecha.hidden = !fuera || !!desplazamiento;
     if (!flecha.hidden) {
       const izquierda = x < innerWidth / 2;
@@ -93,11 +98,18 @@ function mostrarDestinos() {
     guia.onclick = () => accederNivel(nivel.id, 'resumen');
     ruta.append(destino);
   }
+  if (enCiudad) {
+    const nodo=pieza(ruta,'div','','mapActions accesoCentro');
+    nodo.dataset.nivel='centro';
+    const abrir=boton(nodo,'Centro de exámenes',()=>centroExamen.entrar(),'entradaCentro');
+    abrir.insertAdjacentHTML('afterbegin',icon('exam'));
+    boton(nodo,'07 · Cinco minutos para abrir',()=>centroExamen.entrar(true),'entradaFinal');
+  }
   $('mapActions').dataset.nivel = escenario.id;
   accesos.length = 0;
   for (const nodo of document.querySelectorAll('.mapActions')) {
     const id = nodo.dataset.nivel;
-    const nivel = niveles.get(id);
+    const nivel = id==='centro' ? {nombre:'Centro de exámenes',numero:'Exámenes'} : niveles.get(id);
     const flecha = document.createElement('button');
     flecha.className = 'action rumbo';
     flecha.setAttribute('aria-label', 'Centrar mapa en ' + nivel.nombre);

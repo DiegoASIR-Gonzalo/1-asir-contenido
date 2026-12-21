@@ -15,6 +15,9 @@
     <script defer src="./turno/niveles/oficina.js"></script>
     <script defer src="./turno/niveles/guardia.js"></script>
     <script defer src="./turno/niveles/ciudad.js"></script>
+    <script defer src="./turno/examen/banco.js"></script>
+    <script defer src="./turno/examen/terminal.js"></script>
+    <script defer src="./turno/examen/final.js"></script>
     <script defer src="./turno/partida.js"></script>
     <script defer src="./turno/iconos.js"></script>
     <script defer src="./turno/arte/pixel.js"></script>
@@ -37,6 +40,8 @@
     <script defer src="./turno/equipo.js"></script>
     <script defer src="./turno/laboratorio.js"></script>
     <script defer src="./turno/central.js"></script>
+    <script defer src="./turno/arte/examen.js"></script>
+    <script defer src="./turno/examen/centro.js"></script>
     <script defer src="./turno/inicio.js"></script>
   </head>
   <body>
@@ -227,6 +232,7 @@
         <option value="" disabled>Ir a un puesto…</option>
       </select>
       <button class="option" id="music"></button><button class="option" id="effects"></button>
+      <button class="option" id="irCentro">Centro de exámenes</button>
       <button class="option" id="motion"></button><button class="option" id="reset">Reiniciar caso</button>
       <button class="option danger" id="resetLevel">Reiniciar nivel</button>
       <button class="option" id="backRoom">Elegir alumno</button>
@@ -234,5 +240,14 @@
       <button class="action" id="resume">Continuar</button>
       <a href="../../index.html#redes">Volver a Redes</a>
     </dialog>
+    <section id="centro" aria-label="Centro de exámenes" hidden>
+      <div class="ex-bar">
+        <button id="exVolver"></button>
+        <span id="exTitulo"></span>
+        <span id="exReloj"></span>
+        <button id="exAudio"></button>
+      </div>
+      <main id="exMesa"></main>
+    </section>
   </body>
 </html>

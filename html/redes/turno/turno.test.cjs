@@ -21,7 +21,7 @@ function motor(almacen = {}) {
     if (file === 'partida.js') break;
   }
   return vm.runInContext(
-    '({niveles,ejecutarOrden,completarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego,puestoPendiente,guiaCaso,reiniciarNivel,redTaller,redCiudad})',
+    '({niveles,ejecutarOrden,completarOrden,restaurar,serializar,registrarNivel,siguienteCaso,clavePartida,juego,puestoPendiente,guiaCaso,reiniciarNivel,redTaller,redCiudad,temario,laboratorioExamen,capituloFinal})',
     ctx,
   );
 }
@@ -393,4 +393,180 @@ test('Andenes · el maquinista, la flecha y el panel permiten viajar en ambos ta
       }
     }
   }
+});
+
+test('Cuaderno de la práctica · todos los apartados tienen corrección y los IDs no se repiten', () => {
+  const { banco, corregir } = api.temario;
+  assert.equal(new Set(banco.map(q=>q.id)).size,banco.length);
+  for (let e=1;e<=29;e++) {
+    const lista=banco.filter(q=>q.e===e);
+    assert.ok(lista.length>=2,'Falta el apartado '+e);
+    if(e<=26) assert.ok(lista.some(q=>q.tipo==='lectura'),'Falta lectura '+e);
+  }
+  for(const q of banco){
+    assert.ok(q.pregunta && q.motivo,q.id);
+    assert.ok(corregir(q,q.respuesta),q.id);
+    assert.equal(corregir(q,''),false,q.id);
+    assert.equal(corregir(q,'inventado'),false,q.id);
+    if(q.tabla) assert.ok(corregir(q,q.tabla.map(f=>f[1]).join('\n')));
+    for(const otra of q.otras||[])assert.ok(corregir(q,otra),q.id+' '+otra);
+    for(const otra of q.opciones||q.lineas||[])assert.equal(corregir(q,otra),otra===q.respuesta,q.id);
+  }
+});
+
+test('El corrector admite variantes reales y distingue sistema, opciones y configuración',()=>{
+  const {banco,corregir}=api.temario;
+  const acepta=(id,s)=>corregir(banco.find(q=>q.id===id),s);
+  assert.ok(acepta('7-abno','NETSTAT -noab'));
+  assert.ok(acepta('25-proc','ss -panut'));
+  assert.ok(acepta('19-log',"sudo journalctl -u systemd-networkd.service --since '10 minutes ago'"));
+  assert.ok(acepta('24-size','ping -s 1200 -c 4 192.168.10.1'));
+  assert.ok(acepta('16-manual','nmcli con mod "Puesto" ipv4.gateway 192.168.10.1 ipv4.dns 192.168.10.53,1.1.1.1 ipv4.addresses 192.168.10.42/24 ipv4.method manual'));
+  assert.ok(acepta('12-tcp','tnc -ComputerName example.com -Port 443'));
+  assert.ok(!acepta('24-tiempo','ping -c 2 -w 1 1.1.1.1'));
+  assert.ok(!acepta('4-diez','ping -c 10 1.1.1.1'));
+  assert.ok(!acepta('18-dhcp','[Match]\nDHCP=ipv4\n[Network]\nName=enp0s3'));
+  assert.ok(!acepta('19-reload','networkctl reload'));
+});
+
+test('Simulacro equilibrado, sin repeticiones, y recuperación de errores',()=>{
+  const {simulacro,registrar}=api.temario;
+  const historial={};
+  for(let i=0;i<30;i++){
+    const lote=simulacro(historial);
+    assert.equal(new Set(lote.map(q=>q.id)).size,20);
+    assert.equal(lote.filter(q=>q.e<=12).length,10);
+    assert.equal(lote.filter(q=>q.tipo==='orden').length,10);
+    assert.equal(lote.filter(q=>q.tipo==='lectura').length,4);
+    const q=lote[0];
+    registrar(historial,q,false);
+    assert.ok(historial[q.id].pendiente);
+    registrar(historial,q,true);
+    assert.equal(historial[q.id].pendiente,false);
+    assert.ok(historial[q.id].errores>0);
+  }
+});
+
+test('Terminal Windows · concesión, vecinos, ejecutable y resolución de nombres',()=>{
+  const {crear,orden}=api.laboratorioExamen,m=crear('win');
+  const run=s=>orden(m,s)[0];
+  const antes=run('ipconfig /all');
+  run('ipconfig /renew');
+  assert.notEqual(run('ipconfig /all'),antes);
+  assert.doesNotMatch(run('arp -a'),/10\.80/);
+  run('ping 192.168.10.80');
+  assert.match(run('arp -a'),/02-44-11-55-00-80/);
+  assert.match(run('netstat -abno'),/aula.exe/);
+  assert.match(run('Get-Process -Id 4216'),/aula/);
+  m.activa.dns='';
+  assert.match(run('ping 1.1.1.1'),/Respuesta/);
+  assert.match(run('ping example.com'),/encontrar/);
+  run('ipconfig /release');
+  assert.match(run('ping 1.1.1.1'),/100%/);
+  run('ipconfig /renew');
+  assert.match(run('Test-NetConnection example.com -Port 443'),/True/);
+});
+
+test('Taller · conteo de ping, IPv4 sin ruta, cesión DHCP y aislamiento de gestores',()=>{
+  const {crear,orden}=api.redTaller;
+  const m=crear('interfaces','auto');
+  const run=s=>orden(m,s)[0];
+  const salida=run('ping -c 10 -s 1200 -i 2 1.1.1.1');
+  assert.equal((salida.match(/1208 bytes from/g)||[]).length,10);
+  assert.match(salida,/10 packets transmitted, 10 received, 0% packet loss, time 18000ms/);
+  assert.match(run('command -v dhclient'),/dhclient/);
+  run('sudo dhclient -r enp0s3');
+  assert.match(run('ping -c 1 1.1.1.1'),/Network is unreachable/);
+  assert.match(run('sudo dhclient -v enp0s3'),/DHCPACK/);
+  assert.ok(m.activa.ip);
+  const nm=crear('nm','auto');
+  assert.match(orden(nm,'nmcli general status')[0],/connected/);
+  assert.match(orden(nm,'nmcli device show')[0],/IP4.DNS/);
+  assert.match(orden(nm,'sudo dhclient -r enp0s3')[0],/gestor/);
+  assert.ok(nm.activa.ip);
+});
+
+test('El laboratorio ejecuta las órdenes del cuaderno con la máquina adecuada',()=>{
+  const {crear,orden}=api.laboratorioExamen;
+  const vms={};
+  for(const q of api.temario.banco.filter(q=>q.tipo==='orden')){
+    const m=vms[q.e]??=crear(q.e<=12?'win':q.e>=17&&q.e<=20?'networkd':q.e>=21?'interfaces':'nm');
+    const [salida,evento]=orden(m,q.respuesta);
+    assert.notEqual(evento,'error',q.id);
+    assert.doesNotMatch(salida,/fuera de esta simulación|no encontrada|No existe el archivo|no disponible|Uso:|Permiso denegado/i,q.id);
+  }
+  assert.equal(vms[16].activa.modo,'auto');
+  assert.equal(vms[16].activa.conservaManual,false);
+  assert.match(orden(vms[26],'dig +short example.com AAAA')[0],/2001:db8/);
+});
+
+test('07 · se conservan el puesto, el PID y las nueve pruebas de la historia',()=>{
+  const partida={};
+  const pasos=api.capituloFinal(partida);
+  const vuelta=api.capituloFinal(JSON.parse(JSON.stringify(partida)));
+  assert.equal(pasos.length,9);
+  assert.deepEqual(pasos.map(q=>q.respuesta),vuelta.map(q=>q.respuesta));
+  for (const q of pasos) {
+    assert.ok(q.evidencia && q.pista && q.motivo);
+    assert.ok(api.temario.corregir(q,q.respuesta));
+    assert.ok(!api.temario.corregir(q,'?'));
+  }
+  assert.match(pasos[6].respuesta,new RegExp(partida.pid+'$'));
+});
+
+test('El examen acepta variantes válidas y rechaza una interfaz con una barra de más',()=>{
+  const {banco,corregir}=api.temario;
+  const acepta=(id,s)=>corregir(banco.find(q=>q.id===id),s);
+  assert.ok(acepta('9-tcp','Test-NetConnection -Port 443 -ComputerName example.com'));
+  assert.ok(acepta('24-count','ping -c10 1.1.1.1'));
+  assert.ok(acepta('26-dns','dig example.com -t MX @1.1.1.1'));
+  assert.ok(!acepta('19-ip','ip addr show enp0s3/'));
+});
+
+test('Windows rechaza cantidades e IP inválidas sin inventar vecinos',()=>{
+  const {crear,orden}=api.laboratorioExamen,m=crear('win');
+  const run=s=>orden(m,s)[0];
+  for(const s of ['ping -n hola 1.1.1.1','ping 999.1.1.1','ping 192.168.10.999','ping -c 3 192.168.10.80'])
+    assert.doesNotMatch(run(s),/Respuesta desde/);
+  assert.match(run('ping localhost'),/127\.0\.0\.1/);
+  assert.equal(m.arp.length,0);
+  assert.match(run('ping -n 10 1.1.1.1'),/recibidos = 10/);
+});
+
+test('El perfil automático no borra campos fijos ni confunde un DNS público con el del aula',()=>{
+  const {crear,orden}=api.laboratorioExamen,m=crear('nm');
+  const run=s=>orden(m,s)[0];
+  run('nmcli con mod Puesto ipv4.method manual ipv4.addresses 192.168.10.64/24 ipv4.gateway 192.168.10.1 ipv4.dns 1.1.1.1');
+  run('nmcli con mod Puesto ipv4.method auto ipv4.ignore-auto-dns yes');
+  run('nmcli con up Puesto');
+  assert.equal(m.activa.dns,'1.1.1.1');
+  assert.equal(m.activa.ipAdicional,'192.168.10.64/24');
+  assert.ok(m.activa.conservaManual);
+  assert.match(run('ping -c2 example.com'),/2 received/);
+  assert.match(run('ping -c1 taller.test'),/resolución/);
+  assert.match(run('dig taller.test'),/NXDOMAIN/);
+  assert.match(run('dig @192.168.10.53 taller.test'),/192\.168\.10\.80/);
+});
+
+test('El DNS inverso usa la dirección consultada y no inventa un PTR para otra IP',()=>{
+  const {crear,orden}=api.laboratorioExamen,m=crear('interfaces');
+  assert.match(orden(m,'dig -x 192.168.10.80')[0],/80\.10\.168\.192\.in-addr\.arpa.*PTR +taller\.test/);
+  assert.match(orden(m,'dig -x 192.168.10.98')[0],/NXDOMAIN/);
+  assert.match(orden(m,'dig -x 1.1.1.1 +short')[0],/one\.one\.one\.one/);
+});
+
+test('networkd reconfigura desde memoria, y solo vuelve a leer los archivos al recargar',()=>{
+  const {crear,orden}=api.laboratorioExamen,m=crear('networkd');
+  const run=s=>orden(m,s)[0];
+  m.archivos[api.redTaller.rutas.archivoDHCP]=api.redTaller.textoNetwork(true);
+  m.activa.gateway='';
+  run('sudo networkctl reconfigure enp0s3');
+  assert.equal(m.activa.gateway,'192.168.10.1');
+  assert.equal(m.activa.modo,'auto');
+  run('sudo networkctl reload');
+  assert.equal(m.activa.modo,'manual');
+  assert.doesNotMatch(run('ip -br addr show enp0s3'),/127\.0\.0\.1/);
+  assert.doesNotMatch(run('ip addr show lo'),/enp0s3/);
+  for(const s of ['ip addr show enp0s8','networkctl status enp0s8','ip -6 addr show enp0s8'])
+    assert.doesNotMatch(run(s),/enp0s3/);
 });
