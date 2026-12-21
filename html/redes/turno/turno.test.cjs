@@ -426,7 +426,24 @@ test('El corrector admite variantes reales y distingue sistema, opciones y confi
   assert.ok(!acepta('24-tiempo','ping -c 2 -w 1 1.1.1.1'));
   assert.ok(!acepta('4-diez','ping -c 10 1.1.1.1'));
   assert.ok(!acepta('18-dhcp','[Match]\nDHCP=ipv4\n[Network]\nName=enp0s3'));
-  assert.ok(!acepta('19-reload','networkctl reload'));
+  assert.ok(acepta('19-reload','networkctl reload'));
+  assert.ok(!acepta('19-reload','networkctl restart'));
+});
+
+test('El centro acepta omitir sudo en todos los comandos previstos y conserva el acierto',()=>{
+  const {banco,corregir,registrar}=api.temario;
+  const historial={};
+  const preguntas=banco.filter(q=>q.respuesta.startsWith('sudo '));
+  assert.ok(preguntas.length);
+  for(const q of preguntas){
+    for(const orden of [q.respuesta,...(q.otras||[])]){
+      const sinSudo=orden.replace(/^sudo\s+/,'');
+      assert.ok(corregir(q,sinSudo),q.id+' '+sinSudo);
+    }
+    registrar(historial,q,corregir(q,q.respuesta.slice(5)));
+    assert.equal(historial[q.id].errores,0);
+    assert.equal(historial[q.id].pendiente,false);
+  }
 });
 
 test('Simulacro equilibrado, sin repeticiones, y recuperación de errores',()=>{
