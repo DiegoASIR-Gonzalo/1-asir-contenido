@@ -190,6 +190,13 @@ const centroExamen = (() => {
     guardarCentro();
     jugar(ronda);
   }
+  const faltaSudo=(q,valor)=>q.respuesta.startsWith('sudo ') && !/^sudo\s+/.test(valor.trim());
+  function avisoSudo(p,q,valor){
+    if(!faltaSudo(q,valor))return;
+    const aviso=pieza(p,'div','','ex-respuesta');
+    texto(aviso,'Cuenta como acierto. En Debian, si tu usuario necesita permisos de administrador, añade sudo al principio.');
+    pieza(aviso,'pre','sudo '+valor.trim());
+  }
   function solucion(p,q,valor,ok){
     const box=pieza(p,'div','','ex-respuesta '+(ok?'bien':'mal'));
     pieza(box,'strong',ok?'Bien hecho':'Para repasar');
@@ -200,6 +207,7 @@ const centroExamen = (() => {
       pieza(box,'pre',q.respuesta);
     }
     texto(box,q.motivo);
+    if(ok)avisoSudo(p,q,valor);
   }
   function campo(p,etiqueta,tipo='input'){
     const el=pieza(p,tipo,'');
@@ -350,7 +358,8 @@ const centroExamen = (() => {
       pieza(d,'summary',(ok?'✓ ':'× ')+q.pregunta);
       if(q.pantalla||q.lineas)pieza(d,'pre',q.pantalla||q.lineas.join('\n'),'ex-negro');
       if(ok)pieza(d,'pre',valor);
-      solucion(d,q,valor,ok);d.open=!ok;
+      solucion(d,q,valor,ok);
+      d.open=!ok || faltaSudo(q,valor);
     });
   }
 
@@ -535,6 +544,7 @@ const centroExamen = (() => {
       p.querySelector('form').remove();
       herramientas.remove();
       aviso.className='ex-respuesta bien';aviso.textContent=q.motivo;
+      avisoSudo(p,q,v);
       if(q.salida)pieza(p,'pre',q.salida,'ex-negro');
       const b=accion(p,i===guion.length?'Abrir el aula':'Continuar  ›',()=>{historia();if(i===guion.length)fx('finish');},'menta');
       b.focus();

@@ -273,8 +273,6 @@ const temario = (() => {
   function corregir(q,valor) {
     if(q.tabla&&valor===q.tabla.map(f=>f[1]).join('\n'))return true;
     if(typeof valor!=='string' || !valor.trim()) return false;
-    if(q.respuesta.startsWith('sudo ') && !/^sudo\s+/.test(valor.trim()) &&
-       !/^sudo (ss|netstat|nmcli) /.test(q.respuesta))return false;
     if(q.tipo==='orden'||q.tipo==='lectura') return [q.respuesta,...q.otras].some(a=>canon(a,q.e<=12)===canon(valor,q.e<=12));
     if(q.tipo==='archivo') {
       const limpio=s=>s.split('\n').map(l=>l.trim().replace(/\s+/g,' ').replace(/\s*=\s*/g,'=')).filter(l=>l&&!l.startsWith('#')).join('\n');
