@@ -96,8 +96,9 @@ function construirCiudad() {
       r(d*34-3,-24,7,14,ink);r(d*34-2,-23,5,11,'#ffde82');
     }
   });
+  fachadaExamen();
   for(let x=-184; x<1380; x+=88) {
-    if(Math.min(Math.abs(x-320),Math.abs(x-838))<96) continue;
+    if(Math.min(Math.abs(x-320),Math.abs(x-838),Math.abs(x-579))<96) continue;
     r(x,151,3,42,ink);r(x-4,145,11,13,ink);r(x-2,147,7,9,'#ffed93');
     oval(x+1,151,12,12,'#ffc26533');
     r(x+18,172,4,20,'#462648');
@@ -163,6 +164,7 @@ function pintarCiudad(dx,dy,W,H) {
     r(x,y,3+rand(i)*19,1+rand(i)*2,Math.abs((x+44)%88-44)<14?'#f8a87599':'#61acc47a');
   }
   g.drawImage(terrain,-200,-80);
+  lucesExamen();
   for(const [x,y] of [[322,-13],[322,38],[770,52],[902,52]]) {
     if(sin(t*4+x)>.05) {oval(x,y,6,6,'#ff5d6444');r(x-1,y-2,3,4,'#fff593');}
   }
@@ -190,11 +192,13 @@ function posBarco() { return (t*16+325)%1560-200; }
 function objetoCiudad(x,y) {
   if(trenEn(x,y)!==null) return 'tren';
   if(Math.abs(x-posBarco())<36 && Math.abs(y-247)<14) return 'barco';
+  if(y<191 && y>45 && Math.abs(x-579)<(y<104?36:89)) return 'centro';
   if(y<191 && y>-16 && Math.abs(x-320)<(y<98?37:92)) return 'rutas';
   if(y<191 && y>50 && Math.abs(x-838)<103) return 'vecinos';
 }
 function tocarCiudad(objeto,x,y) {
   if(objeto==='tren') viajarMundo(trenEn(x,y));
+  else if(objeto==='centro') centroExamen.entrar();
   else if(objeto==='barco') { bocina=t; fx('barco'); }
   else if(objeto) accederNivel(objeto);
 }

@@ -5,8 +5,14 @@ for (const nivel of niveles.values()) {
   if (nivel.casos.some((c) => !students[c.puesto])) throw new Error('Puesto fuera del aula: ' + nivel.id);
   $('level').add(new Option(nivel.numero + ' · ' + nivel.nombre, nivel.id));
 }
+$('level').add(new Option('07 · Cinco minutos para abrir', 'final7'));
 $('level').hidden = niveles.size < 2;
 $('level').onchange = () => {
+  if ($('level').value === 'final7') {
+    $('level').value = escenario.id;
+    centroExamen.entrar(true);
+    return;
+  }
   const url = new URL(location.href);
   url.searchParams.set('nivel', $('level').value);
   url.hash = 'mapa';
@@ -24,6 +30,7 @@ function recuperarRuta() {
     sheet.close();
     cambiarMundo(nivelDeURL());
   }
+  if (centroExamen.ruta()) return;
   const next = fromHash();
   if (index === next) return;
   menu.close();
@@ -108,6 +115,10 @@ $('full').onclick = async () => {
   }
 };
 document.onkeydown = (e) => {
+  if (!$('centro').hidden) {
+    if (e.key === 'Escape' && !e.repeat) $('exVolver').click();
+    return;
+  }
   if (viajeActivo) {
     e.preventDefault();
     return;
@@ -149,6 +160,7 @@ else if (fromHash() === -2) showRoom();
 else start(fromHash());
 if (quiet) cam = { ...target };
 else cam = { x: target.x - 22, y: target.y - 12, z: 1.13 };
+centroExamen.ruta();
 requestAnimationFrame(draw);
 
 if (['#entrar', '#examen', '#resumen'].includes(location.hash)) {

@@ -230,6 +230,8 @@ function fx(key) {
 }
 function audioUI() {
   $('sound').innerHTML = icon(sound ? 'audio' : 'mute');
+  $('exAudio').innerHTML = $('sound').innerHTML;
+  $('exAudio').setAttribute('aria-label',sound ? 'Silenciar' : 'Activar sonido');
   $('sound').title = sound ? 'Silenciar' : 'Activar sonido';
   $('sound').setAttribute('aria-label', $('sound').title);
   $('music').textContent = 'Música · ' + (music ? 'Sí' : 'No');
@@ -237,7 +239,7 @@ function audioUI() {
   volumes();
 }
 function unlock(e) {
-  if (!ac && !e.target.closest('#sound')) audioStart();
+  if (!ac && !e.target.closest('#sound, #exAudio')) audioStart();
 }
 document.addEventListener('pointerdown', unlock);
 document.addEventListener('keydown', unlock);
