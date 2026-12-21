@@ -85,7 +85,7 @@ function probarToma(i) {
   const a=tareaRed(), p=part(), acierto=i===a.ok;
   puntaRed=null;
   const msg = acierto ? a.razon : a.tipo==='ruta'
-    ? 'Esa salida no es la que elegiría el equipo. '+a.pista : a.pista;
+    ? 'Revisa la ruta elegida. '+a.pista : a.pista;
   if (!acierto) anotarFallo(p,a.texto,a.opciones[i],msg);
   else {
     p.hechos.push(i);
@@ -116,7 +116,7 @@ function mandoRed(box, i, titulo, clase) {
 // Se puede arrastrar la dirección al sobre, o seleccionarla y confirmar con teclado.
 function prepararSellos(lateral,mandos,botones) {
   let elegido = -1;
-  const confirmar = boton(lateral,'Sellar el sobre',()=>probarToma(elegido),'action sellarRed');
+  const confirmar = boton(lateral,'Confirmar IP',()=>probarToma(elegido),'action sellarRed');
   confirmar.disabled=true;
   const seleccionar = i => {
     elegido=i;
@@ -205,13 +205,13 @@ function refrescarRed(mensaje='',error=false) {
   if(!q && a) {
     if(a.tipo==='cable') prepararCable(numero);
     if(a.tipo==='ruta' || a.tipo==='cable') {
-      pieza(objetivo,'p',a.tipo==='cable'?'Arrastra el cable a una toma o elige su etiqueta.':'Pulsa A, B o C en el mapa o elige una ruta.');
+      pieza(objetivo,'p',a.tipo==='cable'?'Elige A, B o C en la lista o arrastra el cable a la toma correspondiente.':'Selecciona la fila A, B o C de la tabla en el mapa o en la lista.');
       a.opciones.forEach((op,i)=>mandoRed(mandos,i,redCiudad.letras[i],'tomaRed'));
     }
     const lista=pieza(lateral,'div','','opcionesRed');
     if(a.tipo==='sello') {
       lista.classList.add('sellosRed');
-      pieza(objetivo,'p','Arrastra la dirección al dibujo o elígela y pulsa «Sellar el sobre».');
+      pieza(objetivo,'p','Arrastra la IP al sobre o selecciona una de la lista y pulsa «Confirmar IP».');
     }
     const botones=a.opciones.map((op,i)=>mandoRed(lista,i,(a.tipo==='cable'?redCiudad.letras[i]+'   ':'')+op,'option'));
     if(a.tipo==='sello') prepararSellos(lateral,mandos,botones);
@@ -239,7 +239,7 @@ function refrescarRed(mensaje='',error=false) {
     pieza(log,'code','› '+p.hist[i]);
     pieza(log,'pre',salida);
   });
-  if(!p.log.length) pieza(log,'span','Escribe la orden y pulsa Intro.');
+  if(!p.log.length) pieza(log,'span','Escribe el comando y pulsa Intro.');
   if(q) {
     const form=pieza(consola,'form','');
     pieza(form,'label',caso.so==='debian'?'$':'›').htmlFor='ordenRed';

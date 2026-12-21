@@ -28,6 +28,7 @@ function apuntar(text, i = index) {
 function libro() {
   abrir('Mi cuaderno');
   pieza(paper, 'small', escenario.practica + '    ·    ' + hora());
+  if (escenario.bienvenida) pieza(paper, 'p', escenario.bienvenida);
   casos.forEach((n, i) => {
     const p = part(i);
     pieza(
@@ -35,11 +36,11 @@ function libro() {
       'h3',
       n.nombre + ' · ' + (saved(n) ? 'Resuelto' : p.iniciado ? n.pasos[p.paso].titulo : 'Pendiente'),
     );
-    if (!p.iniciado) pieza(paper, 'p', escenario.tablero ? 'Encargo pendiente.' : 'Acércate a su mesa para hablar.');
+    if (!p.iniciado) pieza(paper, 'p', escenario.tablero ? n.inicio : escenario.id === 'taller' ? n.pasos[0].pregunta + '. ' + n.nota : n.detalle);
     else {
       const d = document.createElement('details');
       paper.append(d);
-      pieza(d, 'summary', escenario.tablero ? 'Parte de trabajo' : 'Conversación con ' + n.nombre);
+      pieza(d, 'summary', escenario.tablero ? 'Objetivo y datos del encargo' : 'Conversación con ' + n.nombre);
       pieza(d, 'p', n.inicio);
       for (const k of p.charla) {
         pieza(d, 'strong', n.charla[k][0]);
@@ -52,7 +53,7 @@ function libro() {
     for (const texto of p.notas) pieza(paper, 'p', '✓ ' + texto, 'evidence');
     if (p.hist.length) {
       const d = pieza(paper, 'details', '');
-      pieza(d, 'summary', 'Órdenes probadas');
+      pieza(d, 'summary', 'Comandos utilizados');
       pieza(d, 'pre', [...new Set(p.hist)].join('\n'));
     }
     if (escenario.tablero && bloqueado(n)) return;

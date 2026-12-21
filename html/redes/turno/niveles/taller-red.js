@@ -357,12 +357,12 @@ const redTaller = (() => {
     const r = conectividad(maquina);
     const fallos = [];
     if (a.modo !== objetivo.modo) fallos.push('El método activo en la tarjeta todavía es «' + a.modo + '».');
-    if (!a.ip || (objetivo.modo === 'manual' && a.ip !== ipFija)) fallos.push('La IPv4 o el prefijo activos no coinciden con el encargo.');
-    if (a.conservaManual) fallos.push('Quedan valores manuales o DNS automático desactivado en la configuración DHCP.');
+    if (!a.ip || (objetivo.modo === 'manual' && a.ip !== ipFija)) fallos.push('Comprueba que enp0s3 tiene una IPv4. Si es fija, revisa también el prefijo de la ficha.');
+    if (a.conservaManual) fallos.push('Borra los valores manuales de IP, puerta de enlace y DNS. Activa el DNS automático.');
     if (!r.fuera) fallos.push('Falta una ruta predeterminada que funcione por ' + puerta + '.');
-    if (!r.nombres) fallos.push('El DNS activo no resuelve los nombres de este puesto.');
+    if (!r.nombres) fallos.push('El DNS del equipo no encuentra taller.test. Revisa qué servidor DNS está usando.');
     if (objetivo.reinicio && maquina.reinicios <= (maquina.reinicioInicial ?? 0)) fallos.push('Falta reiniciar la máquina y comprobar lo que quedó guardado.');
-    if (exigirPruebas && !['estado', 'ruta', 'nombres'].every((p) => maquina.pruebas[p])) fallos.push('Faltan pruebas desde el último cambio: método activo, ruta o resolución de nombres.');
+    if (exigirPruebas && !['estado', 'ruta', 'nombres'].every((p) => maquina.pruebas[p])) fallos.push('Tras el último cambio, comprueba el método activo, la ruta con ip route y el DNS con dig taller.test.');
     return fallos;
   }
 

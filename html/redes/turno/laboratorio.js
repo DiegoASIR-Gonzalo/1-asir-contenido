@@ -33,7 +33,7 @@ function terminalPractica(box, prompt, historial, ejecutar, { borrador = '', alE
   salida.tabIndex = 0;
   salida.setAttribute('aria-label', 'Salida de la terminal');
   const pintar = () => {
-    pintarANSI(salida, historial.slice(-45).join('\n\n') || 'Terminal del banco de prácticas');
+    pintarANSI(salida, historial.slice(-45).join('\n\n') || 'Terminal del equipo');
     salida.scrollTop = salida.scrollHeight;
   };
   pintar();
@@ -247,7 +247,7 @@ function puestoInteractivo(box, datos, paso, maquina, hooks) {
       if (!grado) return;
       pieza(panel, 'p', paso.pista);
       if (grado !== 2) return;
-      pieza(panel, 'p', 'Usa la terminal para ejecutar los comandos y abrir Nano. Escribe el archivo allí; guarda con Ctrl+O y sal con Ctrl+X.');
+      pieza(panel, 'p', 'Ejecuta los comandos en orden. Si aparece una ruta de archivo, ábrela con sudo nano seguido de la ruta. Guarda con Ctrl+O y sal con Ctrl+X.');
       const lista = pieza(panel, 'ol', '');
       for (const { archivo, texto } of solucionTaller(datos.gestor, paso.laboratorio, maquina)) {
         const item = pieza(lista, 'li', '');
@@ -359,9 +359,11 @@ function abrirExamenCorto() {
   const opciones = pieza(paper, 'div', '', 'examChoices');
   if (escenario.id === 'taller') {
     for (const alumno of casos) {
-      for (const modo of ['auto', 'manual']) {
+      for (const paso of alumno.pasos) {
+        const { modo } = paso.laboratorio;
         const tipo = modo === 'auto' ? 'DHCP' : 'IP fija';
-        boton(opciones, redTaller.nombres[alumno.gestor] + ' · ' + tipo, () => examenTaller(alumno, modo), 'option');
+        const gestor = alumno.gestor === 'interfaces' ? 'ifupdown' : redTaller.nombres[alumno.gestor];
+        boton(opciones, alumno.nombre + ' · ' + gestor + ' · ' + tipo, () => examenTaller(alumno, paso), 'option');
       }
     }
   } else {
@@ -369,9 +371,9 @@ function abrirExamenCorto() {
   }
 }
 
-function examenTaller(alumno, modo) {
-  const clase = alumno.pasos.find((p) => p.laboratorio.modo === modo);
-  const paso = { ...clase, ficha: clase.ficha.split('\n')[0], laboratorio: { modo } };
+function examenTaller(alumno, clase) {
+  const { modo } = clase.laboratorio;
+  const paso = { ...clase, ficha: clase.requisitos + '\nComprueba la configuración activa, la ruta y el DNS de taller.test.', laboratorio: { modo } };
   const maquina = redTaller.crear(alumno.gestor, modo === 'auto' ? 'manual' : 'auto');
   const intentos = [];
   abrir(redTaller.nombres[alumno.gestor] + ' · ' + (modo === 'auto' ? 'DHCP' : 'IP fija'));
