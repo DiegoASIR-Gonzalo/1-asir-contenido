@@ -430,6 +430,44 @@ test('El corrector admite variantes reales y distingue sistema, opciones y confi
   assert.ok(!acepta('19-reload','networkctl restart'));
 });
 
+test('Centro · abreviaturas y orden de parámetros sin cambiar el sentido del comando',()=>{
+  const {banco,corregir}=api.temario;
+  const comprobar=(id,cmd,ok)=>assert.equal(corregir(banco.find(q=>q.id===id),cmd),ok,id+' '+cmd);
+  for(const [id,cmd] of [
+    ['2-all','IPCONFIG.EXE /ALL'],['4-diez','ping 1.1.1.1 -n 10'],['5-renovar','ipconfig -renew'],
+    ['6-antes','arp -g'],['7-abno','netstat -n -oa -b'],['7-pid','gps -Id:4216'],
+    ['8-MX','nslookup -q=mx EXAMPLE.COM.'],['9-tcp','tnc -Port:443 -ComputerName example.com'],
+    ['10-v6','route -6 print'],['11-publica','irm -Uri https://api.ipify.org'],
+    ['12-solo6','Get-NetNeighbor -AddressFam IPv6'],['12-tcp','tnc -po 443 -cn example.com'],
+    ['13-nm','systemctl is-active NetworkManager.service'],['13-general','nmcli g status'],
+    ['14-estado','nmcli d st'],['14-detalle','nmcli dev sh'],['14-perfiles','nmcli c'],
+    ['15-ver','nmcli con sh id Puesto'],['15-probar','nmcli d sh enp0s3'],
+    ['16-ip','ip -brief address list'],['16-up','nmcli c u id Puesto'],
+    ['16-manual','nmcli c m Puesto gw4 192.168.10.1 ip4 192.168.10.42/24 ipv4.dns "192.168.10.53, 1.1.1.1" ipv4.method manual'],
+    ['17-ls','ls /etc/systemd/network/ -la'],['17-servicio','systemctl --no-pager status systemd-networkd.service'],
+    ['18-editar','nano "/etc/systemd/network/10-dhcp.network"'],
+    ['19-ip','ip a sh dev enp0s3'],['19-ruta','ip -4 r list table main'],
+    ['19-log','journalctl --since="10 minutes ago" --unit=systemd-networkd.service'],
+    ['19-log',"journalctl -S '10 minutes ago' -u systemd-networkd"],
+    ['21-stats','ip -statistics l show'],['21-tools','apt-get -y install net-tools'],
+    ['22-web','curl https://example.com/ --head'],['23-solicitar','dhclient enp0s3 -v'],
+    ['24-size','ping -s1200 -c4 192.168.10.1'],['25-proc','ss --all -un --tcp --processes'],
+    ['25-clasico','netstat --program -lnut'],['26-dns','dig -t mx @1.1.1.1 -q example.com.'],
+    ['26-aaaa','dig +short -t AAAA example.com'],['26-apt','apt install dnsutils --yes']
+  ])comprobar(id,cmd,true);
+  for(const [id,cmd] of [
+    ['7-pid','Get-Process -Name 4216'],['9-tcp','tnc -Port 80 example.com'],
+    ['12-solo6','Get-NetNeighbor -AddressFamily IPv4'],['14-detalle','nmcli d status'],
+    ['15-ver','nmcli con sh puesto'],['16-ip','ip -br -4 addr'],['19-ip','ip a sh dev enp0s8'],
+    ['19-copia','cp /etc/systemd/network/10-dhcp.network.bak /etc/systemd/network/10-dhcp.network'],
+    ['19-log','journalctl -u systemd-networkd --since "20 minutes ago"'],
+    ['21-tools','apt remove net-tools -y'],['22-web','curl -i https://example.com'],
+    ['23-solicitar','dhclient -r enp0s3'],['24-size','ping -s4 -c1200 192.168.10.1'],
+    ['25-listen','ss -tunap'],['26-dns','dig @8.8.8.8 example.com MX'],
+    ['26-aaaa','dig +short example.com A']
+  ])comprobar(id,cmd,false);
+});
+
 test('El centro acepta omitir sudo en todos los comandos previstos y conserva el acierto',()=>{
   const {banco,corregir,registrar}=api.temario;
   const historial={};

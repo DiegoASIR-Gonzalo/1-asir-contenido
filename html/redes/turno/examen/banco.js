@@ -247,26 +247,110 @@ const temario = (() => {
   dato(26,'ttl','¿Cuántos segundos de caché quedan para esta respuesta?',';; ANSWER SECTION:\nexample.com.   248   IN   A   192.0.2.80\n;; Query time: 7 msec','248','En DNS el TTL se expresa en segundos. Es distinto del TTL de un paquete IP.');
 
 
+  // Solo se normalizan opciones equivalentes de la herramienta correspondiente.
+  // Los argumentos posicionales (origen/destino, interfaz, etc.) conservan su orden.
+  function abreviatura(texto, palabra, minimo=1) {
+    return texto.length>=minimo && palabra.startsWith(texto);
+  }
+  function windows(v) {
+    v=v.toLowerCase().replace(/^(ipconfig|ping|tracert|arp|netstat|nslookup|route)\.exe(?= |$)/,'$1')
+      .replace(/^(ipconfig|ping|tracert|arp|netstat) \//,'$1 -')
+      .replace(/^ipconfig -/,'ipconfig /').replace(/^arp -g$/,'arp -a')
+      .replace(/^route -6 print$/,'route print -6')
+      .replace(/^nslookup -(?:q|querytype|type)=/,'nslookup -type=')
+      .replace(/^nslookup (.+)\.$/,'nslookup $1')
+      .replace(/^tnc /,'test-netconnection ').replace(/^(ps|gps) /,'get-process ')
+      .replace(/^irm /,'invoke-restmethod ').replace(/^invoke-restmethod -uri[ :]/,'invoke-restmethod ')
+      .replace(/^get-process -id:/,'get-process -id ')
+      .replace(/^resolve-dnsname -name[ :]/,'resolve-dnsname ')
+      .replace(/^get-netneighbor -(\w+)[ :]/,(op,k)=>abreviatura(k,'addressfamily',3)?'get-netneighbor -addressfamily ':op);
+    if(v.startsWith('test-netconnection ')) {
+      v=v.replace(/ -(\w+)[ :]/g,(op,k)=>{
+          if(k==='cn'||k==='remoteaddress'||abreviatura(k,'computername',4))return ' ';
+          if(abreviatura(k,'port',2))return ' -port ';
+          return op;
+        })
+        .replace(/^test-netconnection -port (\d+) (\S+)$/, 'test-netconnection $2 -port $1');
+    }
+    return v;
+  }
+  function ip(v) {
+    return v.replace(/^ip -(\w+) /,(op,k)=>{
+        if(abreviatura(k,'brief',2))return 'ip -br ';
+        if(abreviatura(k,'statistics'))return 'ip -s ';
+        return op;
+      })
+      .replace(/^ip (-br |-6 )?(?:a|ad|add|addr|addre|addres|address)\b/,'ip $1addr')
+      .replace(/^ip (?:-4 )?(?:r|ro|rou|rout|route)\b/,'ip route')
+      .replace(/^ip (-s )?(?:l|li|lin|link)\b/,'ip $1link')
+      .replace(/^(ip (?:-\S+ )?(?:addr|link|route)) (?:s|sh|sho|show|lst|list)(?= |$)/,'$1 show')
+      .replace(/^(ip (?:-\S+ )?(?:addr|link|route)) show$/,'$1')
+      .replace(/^ip route show table main$/,'ip route')
+      .replace(/^(ip (?:-6 )?addr show) dev /,'$1 ');
+  }
+  function nmcli(v) {
+    v=v.replace(/^nmcli (\w+)\b/,(op,k)=>{
+        const objeto=['connection','device','general'].find(nombre=>abreviatura(k,nombre));
+        return objeto?'nmcli '+objeto:op;
+      })
+      .replace(/^nmcli (device|general) (?:s|st|sta|stat|statu|status)$/,'nmcli $1')
+      .replace(/^nmcli (device|connection) (?:sh|sho)\b/,'nmcli $1 show')
+      .replace(/^nmcli connection s\b/,'nmcli connection show')
+      .replace(/^nmcli connection (?:m|mo|mod|modi|modif)\b/,'nmcli connection modify')
+      .replace(/^nmcli connection u\b/,'nmcli connection up')
+      .replace(/^nmcli connection (show|up|modify) id /,'nmcli connection $1 ')
+      .replace(/^nmcli connection$/,'nmcli connection show');
+    if(!v.startsWith('nmcli connection modify '))return v;
+    const tokens=v.match(/"[^"]*"|\S+/g);
+    const pares=[], alias={ip4:'ipv4.addresses',gw4:'ipv4.gateway'};
+    for(let i=4;i<tokens.length;i+=2) {
+      const clave=alias[tokens[i]]||tokens[i], valor=tokens[i+1];
+      if(valor===undefined)return v;
+      let dato=valor.replace(/^"(.+)"$/,'$1');
+      if(clave==='ipv4.dns')dato=dato.replace(/\s*,\s*|\s+/g,',');
+      if(clave==='ipv4.ignore-auto-dns' && /^(false|0|off)$/.test(dato))dato='no';
+      pares.push(clave+'='+dato);
+    }
+    return tokens.slice(0,4).join(' ')+' '+pares.sort().join(' ');
+  }
+  function debian(v) {
+    v=v.replace(/^sudo /,'');
+    if(v.startsWith('ip '))return ip(v);
+    if(v.startsWith('nmcli '))return nmcli(v);
+    if(v.startsWith('journalctl ')){
+      return v.replace(/ --no-pager(?= |$)/g,'').replace(/ --unit[= ]| -u ?/g,' -u ').replace(/ --since[= ]| -S ?/g,' --since ')
+        .replace(/ -u (\S+)\.service\b/,' -u $1')
+        .replace(/^journalctl --since ("[^"]+") -u (\S+)$/,'journalctl -u $2 --since $1');
+    }
+    if(/^(systemctl|networkctl|resolvectl) /.test(v)){
+      v=v.replace(/ --no-pager(?= |$)/g,'');
+      return v.startsWith('systemctl ')?v.replace(/\.service$/,''):v;
+    }
+    if(v.startsWith('dhclient '))return v.replace(/^dhclient (enp0s3) (-[rv])$/,'dhclient $2 $1');
+    if(v.startsWith('ls '))return v.replace(/(\/etc\/systemd\/network)\/?(?= |$)/,'$1')
+      .replace(/^ls (\/\S+) (-\w+)$/,'ls $2 $1').replace(/^ls -[ahA]*l[ahA]* /,'ls -l ');
+    if(/^apt(-get)? /.test(v))return v.replace(/ (?:-y|--yes|--assume-yes)(?= |$)/g,'');
+    if(v.startsWith('curl '))return v.replace(/ --head\b/,' -I').replace(/^curl (\S+) -I$/,'curl -I $1').replace(/^(curl -I https:\/\/example\.com)\/$/,'$1');
+    if(v.startsWith('ping '))return v.replace(/ (-[csiW])(?=\d)/g,'$& ').replace(/ (-[iW]) (\d+)\.0+\b/g,' $1 $2');
+    if(v.startsWith('dig ')&&!v.includes(' -x ')){
+      const args=v.slice(4).replace(/(?:^| )-t ([a-zA-Z]+)\b/g,' $1')
+        .replace(/(?:^| )-q (?=[\w.-]+\.)/g,' ').trim().split(' ');
+      return 'dig '+args.map(t=>t.startsWith('-')?t:t.toLowerCase().replace(/\.$/,'')).sort().join(' ');
+    }
+    return v;
+  }
   function canon(s,win) {
-    let v=s.trim().replace(/\\\s*\n/g,' ').replace(/\s+/g,' ').replace(/'/g,'"').replace(/"([^"\s]+)"/g,'$1');
-    if (win) v=v.toLowerCase().replace(/^tnc /,'test-netconnection ').replace(/ -computername /,' ').replace(/ -name /,' ');
-    else v=v.replace(/^sudo /,'').replace(/\.service(?= |$)/g,'').replace(/(\/etc\/systemd\/network)\/$/,'$1')
-      .replace(/^ip (-br |-6 )?(a|address)\b/,'ip $1addr').replace(/^ip r\b/,'ip route').replace(/^ip l\b/,'ip link')
-      .replace(/^nmcli (c|con) /,'nmcli connection ').replace(/^nmcli (d|dev) /,'nmcli device ').replace(' connection mod ',' connection modify ')
-      .replace(/^nmcli connection (show|up|modify) id /,'nmcli connection $1 ');
-    if (win) v=v.replace(/^test-netconnection -port (\d+) (\S+)$/, 'test-netconnection $2 -port $1');
-    if (!win && v.startsWith('ping ')) v=v.replace(/ (-[csiW])(?=\d)/g,' $1 ');
+    const entrada=s.trim().replace(/\\\s*\n/g,' ').replace(/\s+/g,' ').replace(/'/g,'"').replace(/"([^"\s]+)"/g,'$1');
+    let v=win?windows(entrada):debian(entrada);
+    if(!win&&/^(ss|netstat) /.test(v)){
+      const largos={tcp:'t',udp:'u',numeric:'n',listening:'l',all:'a'};
+      largos[v.startsWith('ss ')?'processes':'program']='p';
+      v=v.replace(/ --([a-z]+)\b/g,(op,k)=>Object.hasOwn(largos,k)?' -'+largos[k]:op);
+    }
     if (/^(ss|netstat) (-[a-z]+ ?)+$/.test(v)) return v.split(' ')[0]+' -'+[...v.slice(v.indexOf(' ')).replace(/[- ]/g,'')].sort().join('');
     if (/^ping /.test(v)) {
       const flags=v.match(/-[a-zA-Z] \d+(?:\.\d+)?/g)||[];
       return v.replace(/-[a-zA-Z] \d+(?:\.\d+)?/g,'').replace(/\s+/g,' ').trim()+(flags.length?' '+flags.sort().join(' '):'');
-    }
-    if (/^dig /.test(v) && !v.includes(' -x ')) return 'dig '+v.slice(4).replace(/(?:^| )-t (A|AAAA|MX|CNAME|NS|PTR)\b/gi,' $1').trim().toLowerCase().split(' ').sort().join(' ');
-    if (v.startsWith('nmcli connection modify ')) {
-      const tokens=v.match(/"[^"]*"|\S+/g);
-      const pares=[];
-      for(let i=4;i<tokens.length;i+=2) pares.push(tokens[i]+'='+tokens[i+1]?.replace(/[, ]+/g,',').replace(/^"(.+)"$/,'$1'));
-      return tokens.slice(0,4).join(' ')+' '+pares.sort().join(' ');
     }
     return v;
   }
